@@ -382,3 +382,10 @@ Continuar automáticamente con la siguiente tarea aprobada y desbloqueada. Si ap
 - [x] El estado prospectivo distingue ledger de señales (sin evidencia por señal importada) de un informe congelado publicado independiente: 8 ciclos, 789 pronósticos, 689 resueltos, 100 pendientes, corte #37009, integridad clean. No se mezclan ni se atribuyen esos resultados a hipótesis del plan.
 - [ ] CI TypeScript/build y despliegue de este checkpoint.
 - [ ] Inspección runtime/browser y confirmar que el plan y estado del reporte aparecen en la UI.
+
+
+### H-TRIS-007 — visualización de dependencia por pares (28-11-2026)
+- [x] Añadir grafo de cinco nodos R1–R5 y las 10 aristas de MI por pares (bits) al panel de dependencia conjunta.
+- [x] Alternar ventana Discovery / Validation; ancho de arista proporcional a MI; estilo distingue significación FDR; tooltip con MI y q.
+- [ ] CI/build y despliegue sobre el commit del grafo.
+- [ ] Inspección visual runtime (disposición de aristas/etiquetas) y comprobación con output real.
