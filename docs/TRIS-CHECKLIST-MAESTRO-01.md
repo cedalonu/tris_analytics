@@ -1,7 +1,7 @@
 # TRIS Analytics — Checklist maestro de control y continuidad
 
 **Versión:** 1.5  
-**Fecha:** 2026-11-28 (Etapa 1: validaciones ampliadas aprobadas)  
+**Fecha:** 2026-11-28 (H-TRIS-006 conectado a ledger prospectivo publicado)  
 **Rama obligatoria:** `research-core-v1`  
 **Documento rector:** `docs/TRIS-MASTER-EXECUTION-PLAN-v2.md`  
 **Matriz visual:** `docs/MATRIZ-INVESTIGACION-VISUAL-01.md`
@@ -355,3 +355,11 @@ Continuar automáticamente con la siguiente tarea aprobada y desbloqueada. Si ap
 - [x] Fase 4: pruebas sintéticas; paridad numérica independiente sobre el histórico completo pendiente.
 - [x] Auditoría de fases live `46188347254`: 4 parciales, 78 sin verificar, 0 bloqueados.
 - [x] Despliegue de la vista previa con el índice público de auditoría: run `46188347255`, success.
+
+### H-TRIS-006 — Valor incremental de señales combinadas (checkpoint de integración)
+- [x] Conectar la hipótesis con `research.prospective-evaluation` publicado, sin importar JSON manualmente.
+- [x] Reutilizar `InaProspectivePanel` para baseline/candidato, muestras resueltas/pendientes y diferencia pareada por configuración.
+- [ ] Inspección real de navegador: gráfica y tabla visibles, filtros cambian los datos y corte/hash se muestran.
+- [ ] Separar y evaluar holdout cronológico independiente; no inferir mejora predictiva con las tasas prospectivas descriptivas.
+- [ ] Validación CI y deploy del commit de integración.
+- **Estado:** integración de código realizada; checkpoint abierto hasta runtime/CI/holdout.
