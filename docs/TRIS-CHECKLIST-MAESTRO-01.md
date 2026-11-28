@@ -363,3 +363,13 @@ Continuar automáticamente con la siguiente tarea aprobada y desbloqueada. Si ap
 - [ ] Separar y evaluar holdout cronológico independiente; no inferir mejora predictiva con las tasas prospectivas descriptivas.
 - [ ] Validación CI y deploy del commit de integración.
 - **Estado:** integración de código realizada; checkpoint abierto hasta runtime/CI/holdout.
+
+
+### H-TRIS-007 — Integración y checkpoint
+- [x] Conectar engine de dependencia conjunta/validación temporal a histórico canónico verificado.
+- [x] Output versionado y visual específica: 26 subconjuntos; TC discovery/validation, q-values, percentil nulo y estado de replicación.
+- [x] Nulo de permutación y control de multiplicidad por ventana (BH-FDR).
+- [ ] CI, runtime browser y confirmación de cifras/corte/hash.
+- [ ] Sensibilidad (permutaciones/ventanas) y nulo temporal por bloques que preserve autocorrelación.
+- [ ] Holdout prospectivo separado; no interpretar replicación retrospectiva como predicción.
+- **Estado:** integración de código; checkpoint abierto hasta pruebas y runtime.
