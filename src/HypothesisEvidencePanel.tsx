@@ -28,7 +28,7 @@ export default function HypothesisEvidencePanel({selectedHypothesis}:{selectedHy
    const transitionTop=transitions.result.edges.slice().sort((a,b)=>b.n-a.n).slice(0,15);
    const regimeStart=Math.max(50,draws.length-120);
    const regimeResult=analyzePositionalChangePoints([...draws],draws[regimeStart].drawId,draws[draws.length-1].drawId,{referenceWindow:25,recentWindow:25,minimumSupport:20,changeThreshold:0.2,returnThreshold:0.1});
-   const motifPersistence=analyzeCanonicalPositionalMotifPersistence(draws,{windowDraws:200,stepDraws:100,permutations:199,seed:850528,fdr:0.05,minimumMutualInformationBits:0.01});
+   const motifPersistence=analyzeCanonicalPositionalMotifPersistence([...draws],{windowDraws:200,stepDraws:100,permutations:199,seed:850528,fdr:0.05,minimumMutualInformationBits:0.01});
    const regimeSeries=regimeResult.observations.map((o:any)=>({drawId:o.drawId,positions:o.positions.map((p:any)=>({position:p.position,localDistance:p.localDistance,baselineDistance:p.baselineDistance}))}));
    const regimeEvents=regimeResult.perPosition.map((p:any)=>({position:p.position,episodes:p.episodes,events:p.events,state:p.state}));
    const absencePositions=absence.result.positions.length;
