@@ -51,8 +51,10 @@ export function assertCanonicalManifestMatchesDraws(
 }
 
 export async function loadCanonicalTrisDataset(fetcher: typeof fetch = fetch): Promise<CanonicalTrisDataset> {
-  const bundledCsvUrl = `${import.meta.env.BASE_URL}data/canonical/Tris.csv`;
-  const bundledManifestUrl = `${import.meta.env.BASE_URL}data/canonical/source-manifest.json`;
+  // Vite injects BASE_URL in browser builds; Node-based audits use the root fallback.
+  const baseUrl = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/";
+  const bundledCsvUrl = `${baseUrl}data/canonical/Tris.csv`;
+  const bundledManifestUrl = `${baseUrl}data/canonical/source-manifest.json`;
   let source: CanonicalTrisDataset["source"] = "remote";
   let csvResponse: Response;
   let manifestResponse: Response;
