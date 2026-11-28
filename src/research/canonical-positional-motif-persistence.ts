@@ -13,7 +13,7 @@ export type PositionalMotifPersistenceReport = {
   limitations:string[];
 };
 const positions=["R1","R2","R3","R4","R5"];
-function mutualInformation(a:number[],b:number):number{
+function mutualInformation(a:number[],b:number[]):number{
  const n=a.length;if(!n)return 0;const joint=Array.from({length:10},()=>Array(10).fill(0)),ca=Array(10).fill(0),cb=Array(10).fill(0);
  for(let i=0;i<n;i++){joint[a[i]][b[i]]++;ca[a[i]]++;cb[b[i]]++;}
  let result=0;for(let x=0;x<10;x++)for(let y=0;y<10;y++){const c=joint[x][y];if(c)result+=(c/n)*Math.log2((c*n)/(ca[x]*cb[y]));}return Math.max(0,result);
