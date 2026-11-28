@@ -160,3 +160,12 @@ La ficha de cambios de régimen ahora ejecuta el detector `positional-change-poi
 ### Actualización H-TRIS-005 (2026-11-28)
 
 Panel gráfico añadido: importación y validación básica de ventanas estructurales, ejecución local de persistencia y visualización de episodios/corridas. Se considera puente de datos, no vínculo INA automatizado. No subir de nivel de evidencia hasta controles temporales/nulos y paridad.
+
+
+### Actualización H-TRIS-005 — conexión automática al histórico (2026-11-28)
+
+- Importador JSON manual retirado del panel H-005; cálculo automático con `loadCanonicalTrisDataset` y snapshot SHA-256 verificado.
+- Motor versionado: `canonical-positional-motif-persistence-v1`. Fuente: sorteos TRIS canónicos; cinco nodos posicionales R1–R5, diez aristas posibles y diez tríadas por ventana. Ventana 200 sorteos, paso 100, 199 permutaciones, BH-FDR por ventana y MI mínima 0.01 bits.
+- Salida vinculada: composición topológica por ventana, número de aristas filtradas, episodios formación/disolución/reconfiguración, persistencia ≥2 ventanas y corridas estables. Output key: `ina.structural-motif-persistence.canonical-positional-v1`.
+- Estados de trazabilidad: investigación **conectada** → motor **implementado** → entrada canónica **SHA-256 verificada por loader** → salida/visual **montadas en panel H-005** → paridad numérica **pendiente** → calibración de cadena nula/holdout **pendiente** → browser/runtime **pendiente**.
+- No reutiliza ni simula el expediente histórico de redes de hipótesis Fases 83–85; es un análisis posicional empírico separado, rotulado como tal.
