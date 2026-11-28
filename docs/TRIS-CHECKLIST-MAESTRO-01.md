@@ -389,3 +389,13 @@ Continuar automáticamente con la siguiente tarea aprobada y desbloqueada. Si ap
 - [x] Alternar ventana Discovery / Validation; ancho de arista proporcional a MI; estilo distingue significación FDR; tooltip con MI y q.
 - [ ] CI/build y despliegue sobre el commit del grafo.
 - [ ] Inspección visual runtime (disposición de aristas/etiquetas) y comprobación con output real.
+
+
+### Montaje de Memoria de señales y ciclos prospectivos — checkpoint (28-11-2026)
+
+- [x] Localizar `InaMemoryPanel` y `buildInaMemoryState`; confirmar que el componente estaba creado pero no montado en `HypothesisEvidencePanel`.
+- [x] Conectar la memoria temporal/contextual con el contexto INA validado compartido (mismo snapshot canónico que el panel de evidencia).
+- [x] Montar el panel de memoria dentro del bloque H-TRIS-006 junto al panel de ciclos prospectivos congelados.
+- [ ] CI/build del commit de montaje y despliegue.
+- [ ] Verificación visual en navegador; confirmar cifras, corte y controles de alcance/rezago/contexto.
+- **Estado:** montaje realizado en código; todavía no se declara verificado en runtime.
