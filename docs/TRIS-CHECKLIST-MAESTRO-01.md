@@ -373,3 +373,12 @@ Continuar automáticamente con la siguiente tarea aprobada y desbloqueada. Si ap
 - [ ] Sensibilidad (permutaciones/ventanas) y nulo temporal por bloques que preserve autocorrelación.
 - [ ] Holdout prospectivo separado; no interpretar replicación retrospectiva como predicción.
 - **Estado:** integración de código; checkpoint abierto hasta pruebas y runtime.
+
+
+### Memoria y razonamiento — inicialización automática (28-11-2026)
+
+- [x] El estado vacío `Plan de hipótesis · Pendiente de plan` se corrige: el dashboard crea un plan inicial determinista, sin resultados, de 80 candidatos seleccionados de un catálogo de 1,095 (20 por familia), priorización exclusivamente de complejidad/diversidad, sin mirar sorteos ni resultados.
+- [x] El plan queda explícitamente en evaluación pendiente; la importación de un plan JSON externo sigue permitida para reemplazarlo.
+- [x] El estado prospectivo distingue ledger de señales (sin evidencia por señal importada) de un informe congelado publicado independiente: 8 ciclos, 789 pronósticos, 689 resueltos, 100 pendientes, corte #37009, integridad clean. No se mezclan ni se atribuyen esos resultados a hipótesis del plan.
+- [ ] CI TypeScript/build y despliegue de este checkpoint.
+- [ ] Inspección runtime/browser y confirmar que el plan y estado del reporte aparecen en la UI.
