@@ -18,6 +18,7 @@ export interface CanonicalTrisDataset {
   manifest: CanonicalSourceManifest;
   ina: InaCoreResult;
   status: "verified";
+  source: "remote" | "bundled-fallback";
 }
 
 
@@ -50,12 +51,35 @@ export function assertCanonicalManifestMatchesDraws(
 }
 
 export async function loadCanonicalTrisDataset(fetcher: typeof fetch = fetch): Promise<CanonicalTrisDataset> {
-  const [csvResponse, manifestResponse] = await Promise.all([
-    fetcher(CANONICAL_TRIS_CSV_URL, { cache: "no-store" }),
-    fetcher(CANONICAL_TRIS_MANIFEST_URL, { cache: "no-store" }),
-  ]);
-  if (!csvResponse.ok) throw new Error("CSV canónico HTTP " + csvResponse.status);
-  if (!manifestResponse.ok) throw new Error("Manifiesto canónico HTTP " + manifestResponse.status);
+  const bundledCsvUrl = `${import.meta.env.BASE_URL}data/canonical/Tris.csv`;
+  const bundledManifestUrl = `${import.meta.env.BASE_URL}data/canonical/source-manifest.json`;
+  let source: CanonicalTrisDataset["source"] = "remote";
+  let csvResponse: Response;
+  let manifestResponse: Response;
+  try {
+    [csvResponse, manifestResponse] = await Promise.all([
+      fetcher(CANONICAL_TRIS_CSV_URL, { cache: "no-store" }),
+      fetcher(CANONICAL_TRIS_MANIFEST_URL, { cache: "no-store" }),
+    ]);
+    if (!csvResponse.ok || !manifestResponse.ok) {
+      throw new Error(`Remote source HTTP ${csvResponse.status}/${manifestResponse.status}`);
+    }
+  } catch (remoteError) {
+    source = "bundled-fallback";
+    try {
+      [csvResponse, manifestResponse] = await Promise.all([
+        fetcher(bundledCsvUrl, { cache: "no-store" }),
+        fetcher(bundledManifestUrl, { cache: "no-store" }),
+      ]);
+      if (!csvResponse.ok || !manifestResponse.ok) {
+        throw new Error(`Bundled fallback HTTP ${csvResponse.status}/${manifestResponse.status}`);
+      }
+    } catch (fallbackError) {
+      const remoteMessage = remoteError instanceof Error ? remoteError.message : String(remoteError);
+      const fallbackMessage = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
+      throw new Error(`No se pudo cargar fuente remota ni respaldo local. Remoto: ${remoteMessage}. Respaldo: ${fallbackMessage}`);
+    }
+  }
 
   const bytes = new Uint8Array(await csvResponse.arrayBuffer());
   const manifest = await manifestResponse.json() as CanonicalSourceManifest;
@@ -77,5 +101,5 @@ export async function loadCanonicalTrisDataset(fetcher: typeof fetch = fetch): P
   assertCanonicalManifestMatchesDraws(manifest, imported.validation.valid, bytes.byteLength);
   const ina = buildInaCore({ snapshot, validation: imported.validation });
   if (ina.status !== "ready") throw new Error("INA puso el histórico en cuarentena: " + ina.blockers.join("; "));
-  return { draws: imported.validation.valid, manifest, ina, status: "verified" };
+  return { draws: imported.validation.valid, manifest, ina, status: "verified", source };
 }
