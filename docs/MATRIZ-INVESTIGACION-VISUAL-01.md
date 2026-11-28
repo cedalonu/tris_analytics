@@ -172,3 +172,7 @@ Panel gráfico añadido: importación y validación básica de ventanas estructu
 
 
 **Corrección metodológica H-005:** ventana y paso por defecto 200/200 sorteos; ventanas no solapadas, remanente incompleto excluido. El panel ya no interpreta la persistencia entre ventanas superpuestas.
+
+
+### H-TRIS-007 — actualización visual / output
+La visualización H007 ahora consume cálculo conectado al dataset canónico verificado, usando 2 ventanas cronológicas disjuntas (máximo 600 sorteos cada una), 199 permutaciones independientes y 26 subconjuntos posicionales con BH-FDR por ventana. Output `ina.joint-digit-dependence.walk-forward-v1`: TC (bits), q discovery/validation, control 95% y estado por subconjunto. Es inferencia retrospectiva exploratoria; autocorrelación destruida por el nulo, calibración temporal por bloques y holdout prospectivo aún pendientes. Runtime/CI/paridad no confirmados.
