@@ -23,10 +23,9 @@ function shuffle<T>(arr:T[],random:()=>number){const out=[...arr];for(let i=out.
 function bh(values:number[]){const ordered=values.map((p,i)=>({p,i})).sort((a,b)=>a.p-b.p),q=Array(values.length).fill(1);let min=1;for(let k=ordered.length-1;k>=0;k--){min=Math.min(min,ordered[k].p*ordered.length/(k+1));q[ordered[k].i]=min;}return q;}
 function windowsOf(draws:Draw[],size:number,step:number){const out:Array<{start:number;end:number;rows:Draw[]}>=[];
  for(let end=size;end<=draws.length;end+=step)out.push({start:end-size,end,rows:draws.slice(end-size,end)});
- if(draws.length>=size&&(!out.length||out.at(-1)!.end!==draws.length))out.push({start:draws.length-size,end:draws.length,rows:draws.slice(-size)});
  return out;}
 export function analyzeCanonicalPositionalMotifPersistence(draws:Draw[],o:{windowDraws?:number;stepDraws?:number;permutations?:number;seed?:number;fdr?:number;minimumMutualInformationBits?:number}={}):PositionalMotifPersistenceReport{
- const windowDraws=Math.max(100,Math.floor(o.windowDraws??200)),stepDraws=Math.max(25,Math.floor(o.stepDraws??100)),permutations=Math.max(99,Math.min(1999,Math.floor(o.permutations??199))),seed=o.seed??850528,fdr=o.fdr??0.05,minimumMutualInformationBits=Math.max(0,o.minimumMutualInformationBits??0.01);
+ const windowDraws=Math.max(100,Math.floor(o.windowDraws??200)),stepDraws=Math.max(windowDraws,Math.floor(o.stepDraws??windowDraws)),permutations=Math.max(99,Math.min(1999,Math.floor(o.permutations??199))),seed=o.seed??850528,fdr=o.fdr??0.05,minimumMutualInformationBits=Math.max(0,o.minimumMutualInformationBits??0.01);
  if(draws.length<windowDraws)throw new Error("Se requieren al menos "+windowDraws+" sorteos validados para ventanas estructurales.");
  for(let i=0;i<draws.length;i++){const d=draws[i];if(!Number.isInteger(d.drawId)||d.digits.length!==5||d.digits.some(x=>!Number.isInteger(x)||x<0||x>9))throw new Error("Histórico inválido en el concurso "+d.drawId);if(i&&d.drawId!==draws[i-1].drawId+1)throw new Error("Hay salto de concursos; se bloquea análisis estructural.");}
  const chunks=windowsOf(draws,windowDraws,stepDraws),allWindows:MotifWindow[]=[],windowEdges:PositionalMotifPersistenceReport["windowEdges"]=[];
