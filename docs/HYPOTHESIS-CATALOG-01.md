@@ -91,3 +91,8 @@ Se corrigió el comportamiento: los títulos del catálogo ahora seleccionan la 
 - El panel representa composición topológica, aristas significativas, tríadas rastreadas, episodios y corridas estables; reporta el snapshot y corte del histórico canónico.
 - **Interpretación delimitada:** esta construcción de red posicional es una operacionalización exploratoria nueva, distinta de las redes de hipótesis por paquetes de las fases 83–85. Las ventanas se solapan y la persistencia no es replicación independiente.
 - Pendiente: calibrar el proceso completo contra nulos, bootstrap por bloques, sensibilidad, holdout cronológico, paridad numérica y verificación visual real. No es señal predictiva.
+
+
+### Corrección de ventana (H-TRIS-005)
+
+- El paso se ajusta como mínimo al tamaño de ventana (200/200 por defecto), para evitar solapamiento que inflaría artificialmente persistencia. El resto final incompleto se excluye, sin imputación.
