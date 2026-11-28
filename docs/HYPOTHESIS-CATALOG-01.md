@@ -82,3 +82,12 @@ Se corrigió el comportamiento: los títulos del catálogo ahora seleccionan la 
 - Visualiza resumen de ventanas, motivos, episodios, persistentes (mínimo 2 ventanas), tasas por categoría formación/disolución/reconfiguración y corridas estables.
 - Datos deben venir de artefacto real, no de valores de ejemplo. El panel marca el análisis como descriptivo.
 - Pendiente: automatizar conexión del expediente INA versionado; calibrar control aleatorio emparejado, bloques, sensibilidad, holdout, paridad, CI y runtime. Importar JSON es puente de integración, no cierre de validación.
+
+
+## Corrección 02-E — H-TRIS-005: integración empírica canónica (2026-11-28)
+
+- Sustituye el importador manual de ventanas JSON por cálculo automático desde el CSV canónico verificado de INA.
+- Nuevo motor `src/research/canonical-positional-motif-persistence.ts`: red de dependencia entre R1–R5 por ventanas móviles de 200 sorteos, paso de 100, MI por permutación (199), BH-FDR dentro de cada ventana y umbral MI mínimo de 0.01 bits; enumera 10 tríadas y ejecuta el motor de persistencia.
+- El panel representa composición topológica, aristas significativas, tríadas rastreadas, episodios y corridas estables; reporta el snapshot y corte del histórico canónico.
+- **Interpretación delimitada:** esta construcción de red posicional es una operacionalización exploratoria nueva, distinta de las redes de hipótesis por paquetes de las fases 83–85. Las ventanas se solapan y la persistencia no es replicación independiente.
+- Pendiente: calibrar el proceso completo contra nulos, bootstrap por bloques, sensibilidad, holdout cronológico, paridad numérica y verificación visual real. No es señal predictiva.
