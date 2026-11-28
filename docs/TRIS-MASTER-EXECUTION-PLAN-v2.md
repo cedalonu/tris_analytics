@@ -331,3 +331,18 @@ Los gates de propagación automática de la fuente a todos los consumidores, per
 TRIS Analytics estará integralmente desarrollado cuando INA sea la memoria y autoridad común del conocimiento observado; cada módulo analítico esté conectado a ella; cada hallazgo tenga evaluación y representación visual fiel; cada actualización oficial se propague de manera trazable; y la predicción del próximo sorteo pueda auditarse antes y después del resultado.
 
 **La prioridad es la integridad y la evidencia. La interfaz debe hacer visible el trabajo real de INA, no sustituirlo.**
+
+
+## Checkpoint H-TRIS-005 — conexión empírica canónica (2026-11-28)
+
+- [x] Retirar la dependencia del archivo JSON importado manualmente para la vista H-005.
+- [x] Conectar motor H-005 al snapshot canónico INA verificado.
+- [x] Implementar análisis de MI entre posiciones, permutación por par y BH-FDR por ventana.
+- [x] Visualizar composición topológica, episodios y estabilidad; mostrar corte del dataset en la ficha.
+- [ ] Ejecutar y confirmar CI de la nueva integración.
+- [ ] Validar numericamente el output y runtime real en browser.
+- [ ] Calibrar el pipeline completo con control nulo y bootstrap por bloques.
+- [ ] Sensibilidad de ventana/paso/permutaciones y holdout cronológico.
+- [ ] Resolver y documentar la diferencia de alcance respecto a fases 83–85 (redes de hipótesis por paquetes).
+
+El nuevo output es exploratorio, no predictor. La persistencia entre ventanas móviles superpuestas no equivale a replicación independiente.
