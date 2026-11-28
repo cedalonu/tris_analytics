@@ -169,3 +169,6 @@ Panel gráfico añadido: importación y validación básica de ventanas estructu
 - Salida vinculada: composición topológica por ventana, número de aristas filtradas, episodios formación/disolución/reconfiguración, persistencia ≥2 ventanas y corridas estables. Output key: `ina.structural-motif-persistence.canonical-positional-v1`.
 - Estados de trazabilidad: investigación **conectada** → motor **implementado** → entrada canónica **SHA-256 verificada por loader** → salida/visual **montadas en panel H-005** → paridad numérica **pendiente** → calibración de cadena nula/holdout **pendiente** → browser/runtime **pendiente**.
 - No reutiliza ni simula el expediente histórico de redes de hipótesis Fases 83–85; es un análisis posicional empírico separado, rotulado como tal.
+
+
+**Corrección metodológica H-005:** ventana y paso por defecto 200/200 sorteos; ventanas no solapadas, remanente incompleto excluido. El panel ya no interpreta la persistencia entre ventanas superpuestas.
