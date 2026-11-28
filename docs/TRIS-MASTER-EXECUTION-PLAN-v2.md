@@ -349,3 +349,7 @@ El nuevo output es exploratorio, no predictor. La persistencia entre ventanas m�
 
 ### Checkpoint H-TRIS-006 — Valor incremental de señales combinadas (28-11-2026)
 El catálogo de hipótesis conecta H006 con `research.prospective-evaluation` y monta `InaProspectivePanel` para mostrar ledger congelado, integridad, candidato vs baseline y diferencia pareada por familia/configuración. Snapshot del payload público al momento de la integración: corte 37009; 8 ciclos, 789 pronósticos, 689 resueltos, 100 pendientes, 206 grupos; ledger clean. Es descriptivo; el holdout independiente no está separado ni evaluado. Cierre condicionado a CI/deploy y verificación real del gráfico en navegador.
+
+
+### H-TRIS-007 — integración de evidencia
+H007 deja de estar como placeholder: el panel INA enlaza el motor `joint-digit-dependence-walk-forward-validation-v1` con el histórico canónico. Ejecuta discovery/validation disjuntos, nulo de permutación independiente y BH-FDR en cada ventana, mostrando resultados por subconjunto. El control no conserva autocorrelación; se requiere nulo por bloques, sensibilidad, paridad y runtime antes de cerrar checkpoint. No implica pronóstico.
