@@ -96,3 +96,12 @@ Se corrigió el comportamiento: los títulos del catálogo ahora seleccionan la 
 ### Corrección de ventana (H-TRIS-005)
 
 - El paso se ajusta como mínimo al tamaño de ventana (200/200 por defecto), para evitar solapamiento que inflaría artificialmente persistencia. El resto final incompleto se excluye, sin imputación.
+
+
+## H-TRIS-007 — Integración automática de dependencia conjunta (28-11-2026)
+- Conectado al histórico canónico SHA-256 en `HypothesisEvidencePanel`; no requiere importación JSON manual.
+- Motor reutilizado `joint-digit-dependence-validation.ts`, método `tris-joint-digit-dependence-walk-forward-validation-v1`.
+- Ventanas cronológicas disjuntas: hasta 600 sorteos de discovery y hasta 600 posteriores de validation (si el histórico disponible lo permite); 199 permutaciones independientes por ventana; 26 subconjuntos de 2–5 posiciones; Benjamini–Hochberg FDR α=0.05 aplicado en cada ventana.
+- Output INA: `ina.joint-digit-dependence.walk-forward-v1`; panel conectado muestra TC en bits por subconjunto, q-values, percentil 95 nulo, replicación/estado y tamaños de ventana.
+- Limitación: el nulo permuta columnas independientemente y destruye autocorrelación; 199 permutaciones son calibración preliminar. No es holdout prospectivo ni evidencia predictiva.
+- Gate pendiente: CI, paridad, confirmar cut/hash, inspección visual de browser, sensibilidad a n/permutaciones y calibración nula temporal por bloques. Checkpoint permanece abierto.
