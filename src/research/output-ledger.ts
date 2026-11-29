@@ -5,17 +5,17 @@
  */
 import {buildPool,digitStats,type Digit,type PoolMethod,type Draw} from "../research-core";
 
-export type MethodId = PoolMethod | "balanced-80-20" | "balanced-70-30";
-export const METHOD_IDS:MethodId[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
-export const METHOD_LABELS:Record<MethodId,string>={
+export type NewPoolId = PoolMethod | "balanced-80-20" | "balanced-70-30";
+export const NEW_POOL_IDS:NewPoolId[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
+export const NEW_POOL_LABELS:Record<NewPoolId,string>={
  frequency:"Frecuencia histórica","long-absence":"Ausencia larga","short-absence":"Ausencia corta",
  balanced:"Balanceado base","recent-frequency":"Frecuencia reciente",
  "balanced-80-20":"Balanceado 80/20","balanced-70-30":"Balanceado 70/30"
 };
-export type PoolId="final"|"p2"|"p3"|"p4"|"p5"|"p6"|"p7";
+export type PoolId="final"|"p2"|"p3"|"p4"|"p5"|"p6"|"p7"|NewPoolId;
 export interface OutputByPosition {position:1|2|3|4|5;digits:Digit[]}
 export interface FrozenOutput {
- id:string;kind:"method"|"pool";methodId?:MethodId;poolId?:PoolId;label:string;
+ id:string;kind:"pool";poolId:PoolId;label:string;
  positions:OutputByPosition[];createdFromDrawId:number;targetDrawId:number;
  poolSize:number;windowSize:number;algorithmVersion:string;
 }
@@ -36,7 +36,7 @@ function weighted(history:Digit[],size:number,window:number,w:number):Digit[]{
   return score(b)-score(a)||a-b;
  }).slice(0,size);
 }
-function methodPool(history:Digit[],method:MethodId,size:number,window:number):Digit[]{
+function methodPool(history:Digit[],method:NewPoolId,size:number,window:number):Digit[]{
  if(method==="balanced-80-20")return weighted(history,size,window,.8);
  if(method==="balanced-70-30")return weighted(history,size,window,.7);
  return buildPool(history,method as PoolMethod,size,window);
@@ -56,9 +56,9 @@ export function createDrawSnapshot(args:{
  if(prior.some(d=>d.digits.length!==5||d.digits.some(n=>!isDigit(n))))throw new Error("Histórico previo contiene sorteos inválidos");
  const createdFromDrawId=prior[prior.length-1].drawId;
  const outputs:FrozenOutput[]=[];
- for(const methodId of METHOD_IDS){
-  const positions=Array.from({length:5},(_,p)=>({position:(p+1) as 1|2|3|4|5,digits:methodPool(prior.map(d=>d.digits[p]),methodId,poolSize,windowSize)}));
-  outputs.push({id:`method:${methodId}`,kind:"method",methodId,label:METHOD_LABELS[methodId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"tris-methods-v1"});
+ for(const poolId of NEW_POOL_IDS){
+  const positions=Array.from({length:5},(_,p)=>({position:(p+1) as 1|2|3|4|5,digits:methodPool(prior.map(d=>d.digits[p]),poolId,poolSize,windowSize)}));
+  outputs.push({id:`pool:${poolId}`,kind:"pool",poolId,label:NEW_POOL_LABELS[poolId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"tris-positional-pools-v1"});
  }
  const poolIds:PoolId[]=["final","p2","p3","p4","p5","p6","p7"];
  const labels:Record<PoolId,string>={final:"Final",p2:"Pool2",p3:"Pool3",p4:"Pool4",p5:"Pool5",p6:"Pool6",p7:"Pool7"};
