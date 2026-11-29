@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { resolve, basename } from 'node:path';
 import { importTrisCsv } from '../src/research/data-adapter';
 import { runPoolExperimentMatrix } from '../src/research/pool-method-experiment';
-import type { Pos, PoolMethod } from '../src/research-core';
+import type { Pos, ResearchPoolMethod } from '../src/research-core';
 
 const input = process.argv[2];
 if (!input) {
@@ -34,7 +34,7 @@ if (draws.length <= 1000) {
   process.exit(1);
 }
 const positions: Pos[] = [0, 1, 2, 3, 4];
-const methods: PoolMethod[] = ['frequency', 'long-absence', 'short-absence', 'balanced', 'recent-frequency'];
+const methods: ResearchPoolMethod[] = ['frequency', 'long-absence', 'short-absence', 'balanced', 'recent-frequency', 'balanced-80-20', 'balanced-70-30'];
 const sizes = [1,2,3,4,5,6,7,8,9,10];
 const windows = [20,50,100,200];
 const minTrain = 1000;
@@ -70,7 +70,7 @@ const report = `# TRIS offline pool matrix report
 
 ## Settings
 - Positions: 0–4 (R1–R5)
-- Methods: ${methods.join(', ')}
+- Pools: ${methods.join(', ')}
 - Pool sizes: 1–10
 - Rolling windows: ${windows.join(', ')}
 - The global-frequency method uses the full prior history; window settings are redundant for that method.
