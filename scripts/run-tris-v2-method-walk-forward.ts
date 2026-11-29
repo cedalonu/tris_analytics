@@ -56,13 +56,20 @@ const enriched=rows.map(r=>{
  return {...r,differenceVsPool1:baseline?r.hitRate-baseline.hitRate:null,
   differenceVsRollingFrequency:r.hitRate-r.rollingFrequencyRate};
 });
+const summaries=methods.flatMap(method=>phases.flatMap(phase=>sizes.flatMap(poolSize=>windows.map(window=>{
+ const group=enriched.filter(r=>r.method===method&&r.phase===phase.phase&&r.poolSize===poolSize&&r.window===window);
+ const mean=(key:string)=>group.length?group.reduce((sum,r)=>sum+(r[key]??0),0)/group.length:null;
+ return {method,label:labels[method],phase:phase.phase,poolSize,window,positions:group.length,
+  meanHitRate:mean("hitRate"),meanPool1Rate:mean("differenceVsPool1"),meanRollingFrequencyRate:mean("differenceVsRollingFrequency"),
+  totalHits:group.reduce((sum,r)=>sum+r.hits,0),totalTested:group.reduce((sum,r)=>sum+r.tested,0)};
+}))));
 const sha256=createHash("sha256").update(csv).digest("hex");
 const output={generatedAt:new Date().toISOString(),inputFile:basename(inputPath),sha256,
  provenance:imported.provenance,validDraws:draws.length,drawRange:[draws[0].drawId,draws.at(-1)!.drawId],
  algorithmVersion:"tris-positional-methods-v2",minimumTrainingDraws:minTrain,
  phases:phases.map(p=>({phase:p.phase,startDrawId:draws[p.start].drawId,endDrawId:draws[p.end-1].drawId,testedDraws:p.end-p.start})),
  positions,sizes,windows,methods:methods.map(method=>({method,label:labels[method],algorithmVersion:labels[method].startsWith("Pool 4")||labels[method].startsWith("Pool 5")||labels[method].startsWith("Pool 6")||labels[method].startsWith("Pool 7")?"v2":"baseline"})),
- rows:enriched};
+ rows:enriched,summaries};
 const dir=resolve("reports/v2-method-walk-forward");await mkdir(dir,{recursive:true});
 await writeFile(resolve(dir,"latest.json"),JSON.stringify(output,null,2)+"\n","utf8");
 const pct=(v:number|null)=>v===null?"n/a":(100*v).toFixed(2)+"%";
@@ -79,7 +86,7 @@ const lines=[
  "- Todos los métodos comparten exactamente los mismos sorteos objetivo, posición, tamaño y ventana dentro de cada comparación.",
  "- Tamaños: "+sizes.join(", ")+". Ventanas: "+windows.join(", ")+". Posiciones: R1–R5.",
  "",
- "## Resultados por fase",
+ "## Resumen medio de R1–R5",\n "| Pool | Fase | Tamaño | Ventana | Acierto medio | Δ vs Pool 1 | Δ vs frec. móvil |",\n "|---|---|---:|---:|---:|---:|---:|",\n ...summaries.map(r=>"| "+r.label+" | "+r.phase+" | "+r.poolSize+" | "+r.window+" | "+pct(r.meanHitRate)+" | "+pp(r.meanPool1Rate)+" | "+pp(r.meanRollingFrequencyRate)+" |"),\n "",\n "## Resultados por fase",
  "| Pool | Fase | Pos. | Tamaño | Ventana | Sorteos | Acierto | Pool 1 freq. | Δ vs Pool 1 | Frec. móvil | Δ vs frec. móvil |",
  "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
  ...enriched.map(r=>"| "+r.label+" | "+r.phase+" | R"+(r.position+1)+" | "+r.poolSize+" | "+r.window+" | "+r.tested+" | "+pct(r.hitRate)+" | "+pct(rows.find(x=>x.method==="frequency"&&baselineKey(x)===baselineKey(r))?.hitRate??null)+" | "+pp(r.differenceVsPool1)+" | "+pct(r.rollingFrequencyRate)+" | "+pp(r.differenceVsRollingFrequency)+" |"),
