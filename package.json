@@ -100,7 +100,8 @@
     "research:positional-pool-redundancy-audit": "tsx scripts/run-tris-positional-pool-redundancy-audit.ts",
     "research:fixed-budget-ablation": "tsx scripts/run-tris-fixed-budget-ablation.ts",
     "research:positional-ablation-audit": "tsx scripts/run-tris-positional-ablation-audit.ts",
-    "research:rank-complementarity-audit": "tsx scripts/run-tris-rank-complementarity-audit.ts"
+    "research:rank-complementarity-audit": "tsx scripts/run-tris-rank-complementarity-audit.ts",
+    "research:window-set-stability": "tsx scripts/run-tris-window-set-stability.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
