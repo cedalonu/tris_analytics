@@ -1,5 +1,5 @@
-import type { PoolMethod } from "../research-core";
-import { buildPool } from "../research-core";
+import type { PoolMethod, ResearchPoolMethod } from "../research-core";
+import { buildResearchPool } from "../research-core";
 import type { InaContext, ResearchOutput } from "./ina-contracts";
 import { createResearchOutput } from "./ina-contracts";
 import { buildInaPoolEvaluation } from "./ina-pool-evaluation";
@@ -24,7 +24,7 @@ export interface InaPoolSelectionKnowledge {
   poolSize: number;
   windowSize: number;
   method: InaPoolSelectionMethod;
-  selectedMethods: PoolMethod[];
+  selectedMethods: ResearchPoolMethod[];
   pools: number[][];
   primary: string;
   combinations: InaPoolCandidateCombination[];
@@ -66,7 +66,7 @@ export function buildInaPoolSelection(
   );
   const train = [...context.draws].slice(-historyLimit);
   const pools = selectedMethods.map((method, position) =>
-    buildPool(train.map(draw => draw.digits[position]), method, poolSize, windowSize),
+    buildResearchPool(train.map(draw => draw.digits[position]), method, poolSize, windowSize),
   );
   const primary = pools.map(pool => pool[0]).join("");
   const combinations = rankPoolCombinations(pools, poolSize);
