@@ -40,8 +40,8 @@ export function summarizeProspectiveFamilyConcordance(
  manifest:ProspectivePortfolioManifest, catalog:IntuitionCandidate[],
  forecasts:FrozenForecast[], results:ResolvedForecast[], lastObservedDrawId:number
 ):ProspectiveFamilyConcordance {
- if(!Number.isInteger(lastObservedDrawId)||lastObservedDrawId<manifest.firstTargetDrawId)
-  throw new Error("last observed contest precedes prospective start");
+ if(!Number.isInteger(lastObservedDrawId)||lastObservedDrawId<0)
+  throw new Error("invalid last observed contest ID");
  const catalogById=new Map(catalog.map(c=>[c.id,c]));
  const familyById=new Map<string,CandidateFamily>();
  for(const id of manifest.candidateIds){
@@ -92,7 +92,7 @@ export function summarizeProspectiveFamilyConcordance(
    const series=valueByFamily.get(family)??new Map<number,number>();series.set(drawId,difference);valueByFamily.set(family,series);
   }
   const mean=(xs:number[])=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0;
-  summaries.push({family,candidateCount:ids.length,expectedSignals:ids.length*(lastObservedDrawId-manifest.firstTargetDrawId+1),resolvedSignals,coveredDraws,coverage:ids.length*(lastObservedDrawId-manifest.firstTargetDrawId+1)?resolvedSignals/(ids.length*(lastObservedDrawId-manifest.firstTargetDrawId+1)):0,meanDrawHitRate:mean(drawHit),meanDrawBaselineRate:mean(drawBase),meanDrawDifference:mean(drawDiff),positiveDraws:drawDiff.filter(x=>x>0).length,negativeDraws:drawDiff.filter(x=>x<0).length,neutralDraws:drawDiff.filter(x=>x===0).length});
+  summaries.push({family,candidateCount:ids.length,expectedSignals:ids.length*Math.max(0,lastObservedDrawId-manifest.firstTargetDrawId+1),resolvedSignals,coveredDraws,coverage:ids.length*Math.max(0,lastObservedDrawId-manifest.firstTargetDrawId+1)?resolvedSignals/(ids.length*Math.max(0,lastObservedDrawId-manifest.firstTargetDrawId+1)):0,meanDrawHitRate:mean(drawHit),meanDrawBaselineRate:mean(drawBase),meanDrawDifference:mean(drawDiff),positiveDraws:drawDiff.filter(x=>x>0).length,negativeDraws:drawDiff.filter(x=>x<0).length,neutralDraws:drawDiff.filter(x=>x===0).length});
  }
  const pairs:FamilyPairConcordance[]=[];
  for(let i=0;i<summaries.length;i++)for(let j=i+1;j<summaries.length;j++){
