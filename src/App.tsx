@@ -1264,6 +1264,7 @@ function detectFrequencyTrendShift(draws: Draw[]): string | null {
 
 function calculateMLPools(draws: Draw[], poolSize: number = 6): PoolResult {
     const legacy = calculateLegacyPools(draws, poolSize);
+    if (!legacy.final.length) return { ...legacy, frequency: [], longAbsence: [], shortAbsence: [], balanced: [], recentFrequency: [], balanced8020: [], balanced7030: [] };
     const history = draws.map(d => d.win[0] as Digit);
     const windowSize = 150;
     const recent = history.slice(-windowSize);
