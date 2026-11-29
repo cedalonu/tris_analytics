@@ -6,6 +6,7 @@ import {createHash} from "node:crypto";
 import {importTrisCsv} from "../src/research/data-adapter";
 import {createDrawSnapshot,resolveSnapshot,type DrawSnapshot,type ResolvedOutput} from "../src/research/output-ledger";
 import {calculateLegacyPools} from "../src/research/legacy-pool-engine";
+import type {Digit} from "../src/research-core";
 
 const csvPath=process.argv[2],outDir=resolve(process.argv[3]??"data/method-output-ledger");
 if(!csvPath){console.error("Usage: npm run research:method-output-ledger -- <Tris.csv> [output-dir]");process.exit(2);}
@@ -35,11 +36,11 @@ const targetDrawId=draws.at(-1)!.drawId+1;
 const alreadyFrozen=snapshots.some(s=>s.targetDrawId===targetDrawId);
 let newSnapshot:DrawSnapshot|undefined;
 if(!alreadyFrozen){
- const legacyPools:Record<"final"|"p2"|"p3"|"p4"|"p5"|"p6"|"p7",number[][]>={final:[],p2:[],p3:[],p4:[],p5:[],p6:[],p7:[]};
+ const legacyPools:Record<"final"|"p2"|"p3"|"p4"|"p5"|"p6"|"p7",Digit[][]>={final:[],p2:[],p3:[],p4:[],p5:[],p6:[],p7:[]};
  for(let pos=0;pos<5;pos++){
   const positionHistory=draws.map(d=>({win:[d.digits[pos]]}));
   const pools=calculateLegacyPools(positionHistory,6);
-  (Object.keys(legacyPools) as (keyof typeof legacyPools)[]).forEach(key=>legacyPools[key].push(pools[key]));
+  (Object.keys(legacyPools) as (keyof typeof legacyPools)[]).forEach(key=>legacyPools[key].push(pools[key] as Digit[]));
  }
  newSnapshot=createDrawSnapshot({draws,targetDrawId,poolSize:6,windowSize:150,legacyPoolSize:6,legacyWindowSize:50,legacyPools,sourceSha256});
  await appendFile(snapshotsPath,JSON.stringify(newSnapshot)+"\\n");
