@@ -24,9 +24,9 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
  const pools=useMemo(()=>NEW_POOLS.map(pool=>{
   const pools=Array.from({length:5},(_,position)=>{
    const history=sorted.map(draw=>draw.digits[position]);
-   if(method.id==="balanced-80-20")return weightedBalanced(history,poolSize,windowSize,.8);
-   if(method.id==="balanced-70-30")return weightedBalanced(history,poolSize,windowSize,.7);
-   return buildPool(history as Digit[],method.id as PoolMethod,poolSize,windowSize);
+   if(pool.id==="balanced-80-20")return weightedBalanced(history,poolSize,windowSize,.8);
+   if(pool.id==="balanced-70-30")return weightedBalanced(history,poolSize,windowSize,.7);
+   return buildPool(history as Digit[],pool.id as PoolMethod,poolSize,windowSize);
   });
   return {...pool,positions:pools};
  }),[sorted,poolSize,windowSize]);
@@ -39,7 +39,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <label className="text-xs text-slate-300">Ventana de frecuencia/ausencia <select value={windowSize} onChange={e=>setWindowSize(Number(e.target.value))} className="ml-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5">{[50,100,150,200,500].map(n=><option key={n} value={n}>{n} sorteos</option>)}</select></label>
    <div className={sourceVerified?"ml-auto text-[10px] text-emerald-300":"ml-auto text-[10px] text-amber-300"}>{sourceVerified?"Fuente canónica verificada":"Fuente no verificada · pools provisionales"}</div>
   </div>
-  <div className="grid gap-3 xl:grid-cols-2">{pools.map((pool,index)=><article key={method.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 md:p-4">
+  <div className="grid gap-3 xl:grid-cols-2">{pools.map((pool,index)=><article key={pool.id} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 md:p-4">
    <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Pool nuevo {index+1}</div><h3 className="mt-1 font-bold text-slate-100">{pool.name}</h3><p className="mt-1 text-[11px] text-slate-500">{pool.detail}</p></div><span className="rounded-full border border-slate-700 px-2 py-1 text-[10px] text-slate-400">{poolSize} dígitos × 5 posiciones</span></div>
    <div className="mt-3 grid grid-cols-5 gap-1.5">{pool.positions.map((digits,position)=><div key={position} className="min-w-0 rounded-lg border border-slate-800 bg-slate-900/80 p-2"><div className="mb-2 text-center text-[10px] font-bold text-cyan-300">R{position+1}</div><div className="flex flex-wrap justify-center gap-1">{digits.map(digit=><span key={digit} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-cyan-500/30 bg-cyan-500/10 font-mono text-xs font-bold text-cyan-100">{digit}</span>)}</div></div>)}</div>
   </article>)}</div>
