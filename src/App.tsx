@@ -1231,8 +1231,8 @@ const getPoolDefinitions = () => [
     { id: 'shortAbsence', name: 'Pool 3', reference: 'Ausencia corta', color: '#ffcc80' },
     { id: 'balanced', name: 'Pool 4', reference: 'Balanceado base', color: '#b39ddb' },
     { id: 'recentFrequency', name: 'Pool 5', reference: 'Frecuencia reciente', color: '#a5d6a7' },
-    { id: 'balanced8020', name: 'Pool 6', reference: 'Balanceado 80/20', color: '#4dd0e1' },
-    { id: 'balanced7030', name: 'Pool 7', reference: 'Balanceado 70/30', color: '#f48fb1' },
+    { id: 'balanced8020', name: 'Pool 6', reference: 'Balanceado 20/80', color: '#4dd0e1' },
+    { id: 'balanced7030', name: 'Pool 7', reference: 'Balanceado 30/70', color: '#f48fb1' },
 ];
 
 const getPoolEntries = (pools: PoolResult) => getPoolDefinitions().map(pool => ({
@@ -1611,8 +1611,8 @@ export default function App() {
             { id: 'shortAbsence', label: 'Pool 3', border: '#ffcc80', accent: '#ffcc80', desc: 'Referencia: Ausencia corta · prioriza dígitos vistos más recientemente.' },
             { id: 'balanced', label: 'Pool 4', border: '#b39ddb', accent: '#b39ddb', desc: 'Referencia: Balanceado base · frecuencia reciente y ausencia normalizada.' },
             { id: 'recentFrequency', label: 'Pool 5', border: '#a5d6a7', accent: '#a5d6a7', desc: 'Referencia: Frecuencia reciente · ranking dentro de la ventana seleccionada.' },
-            { id: 'balanced8020', label: 'Pool 6', border: '#4dd0e1', accent: '#4dd0e1', desc: 'Referencia: Balanceado 80/20 · 80% frecuencia reciente y 20% ausencia.' },
-            { id: 'balanced7030', label: 'Pool 7', border: '#f48fb1', accent: '#f48fb1', desc: 'Referencia: Balanceado 70/30 · 70% frecuencia reciente y 30% ausencia.' },
+            { id: 'balanced8020', label: 'Pool 6', border: '#4dd0e1', accent: '#4dd0e1', desc: 'Referencia: Balanceado 20/80 · 20% frecuencia reciente y 80% ausencia.' },
+            { id: 'balanced7030', label: 'Pool 7', border: '#f48fb1', accent: '#f48fb1', desc: 'Referencia: Balanceado 30/70 · 30% frecuencia reciente y 70% ausencia.' },
         ];
         const list: any[] = [];
         for (let pos = 0; pos < 5; pos++) {
@@ -2222,8 +2222,8 @@ export default function App() {
                                                 { id: 'shortAbsence', label: 'Pool 3 · Ausencia corta' },
                                                 { id: 'balanced', label: 'Pool 4 · Balanceado base' },
                                                 { id: 'recentFrequency', label: 'Pool 5 · Frecuencia reciente' },
-                                                { id: 'balanced8020', label: 'Pool 6 · Balanceado 80/20' },
-                                                { id: 'balanced7030', label: 'Pool 7 · Balanceado 70/30' },
+                                                { id: 'balanced8020', label: 'Pool 6 · Balanceado 20/80' },
+                                                { id: 'balanced7030', label: 'Pool 7 · Balanceado 30/70' },
                                                 { id: 'final', label: 'Pool 8 · Final (legado)' },
                                                 { id: 'p2', label: 'Pool 9 · Pool2 HOT' },
                                                 { id: 'p3', label: 'Pool 10 · Pool3 REVERSIÓN' },
