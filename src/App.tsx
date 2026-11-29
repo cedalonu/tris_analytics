@@ -273,13 +273,34 @@ function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraw
 // a ese sorteo. Es lo que genera la matriz Opt. (las predicciones por celda
 // NO están guardadas, solo los aciertos y la predicción diagonal). Tarda
 // ~1 s, así que el modal la calcula en segundo plano con indicador.
+// Cachés de los popouts: la configuración óptima depende de la fila origen,
+// tamaño objetivo y versión del histórico; la predicción final añade el sorteo destino.
+const optRowConfigCache = new Map<string, ReturnType<typeof getOptimalSharedMultipoolConfig>>();
+const optRowPredictionCache = new Map<string, number[]>();
+
 function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number): number[] {
+    const latest = allDraws[allDraws.length - 1]?.num ?? 0;
+    const historyKey = `${allDraws.length}:${latest}`;
+    const predictionKey = `${historyKey}:${rowDrawNum}:${targetSize}:${drawNum}`;
+    const cachedPrediction = optRowPredictionCache.get(predictionKey);
+    if (cachedPrediction) return [...cachedPrediction];
+
     const rowDraw = allDraws.find(d => d.num === rowDrawNum);
     if (!rowDraw) return [];
-    const opt = getOptimalSharedMultipoolConfig(allDraws, rowDraw, targetSize);
+    const configKey = `${historyKey}:${rowDrawNum}:${targetSize}`;
+    let opt = optRowConfigCache.get(configKey);
+    if (!opt) {
+        opt = getOptimalSharedMultipoolConfig(allDraws, rowDraw, targetSize);
+        optRowConfigCache.set(configKey, opt);
+        // Evita crecimiento ilimitado si cambia el histórico o se exploran muchas filas.
+        if (optRowConfigCache.size > 120) optRowConfigCache.delete(optRowConfigCache.keys().next().value!);
+    }
     const activePoolSizes: Record<number, boolean> = { 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true };
-    const perPos = [0, 1, 2, 3, 4].map(pos => multipoolConsensusForPos(allDraws, drawNum, opt.configs, opt.finalFreqs, activePoolSizes, targetSize, pos));
-    return perPos.map(pp => pp.candidates[0] ?? -1);
+    const perPos = [0, 1, 2, 3, 4].map(pos => multipoolConsensusForPos(allDraws, drawNum, opt!.configs, opt!.finalFreqs, activePoolSizes, targetSize, pos));
+    const prediction = perPos.map(pp => pp.candidates[0] ?? -1);
+    optRowPredictionCache.set(predictionKey, prediction);
+    if (optRowPredictionCache.size > 500) optRowPredictionCache.delete(optRowPredictionCache.keys().next().value!);
+    return [...prediction];
 }
 
 // Modal de una celda de la Comparativa: muestra los números de esa
