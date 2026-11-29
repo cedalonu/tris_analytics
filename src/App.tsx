@@ -2233,7 +2233,7 @@ export default function App() {
                                             const topFinal = preds.map(pr => pr.final[0]);
                                             const pc = positionsCorrect(topFinal, s);
                                             const pcClass = pc >= 3 ? 'bg-[#7c4dff] text-white' : pc === 2 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pc === 1 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
-                                            // Top-1 de TODOS los pools (Final + Pool2–7): por posición, los
+                                            // Top-1 de TODOS los 14 pools: por posición, los
                                             // dígitos distintos que aparecen al frente de algún pool.
                                             const topAllSets: number[][] = preds.map(pr => Array.from(new Set([pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030].map(pl => pl[0]).filter(v => v !== undefined))));
                                             const pcAll = topAllSets.filter((set, pos) => set.includes(s.digits[pos])).length;
@@ -2514,7 +2514,7 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
                                             5: { pools: 'Final, Pool2, Pool3, Pool4, Pool6', freqs: 'Freq 4, 3, 2' },
                                             6: { pools: 'Final, Pool2, Pool4, Pool6 (Core 4)', freqs: 'Freq 4, 3, 2' },
                                             7: { pools: 'Final, Pool2, Pool3, Pool4, Pool5, Pool6', freqs: 'Freq 4, 3, 2' },
-                                            8: { pools: 'Todos (Final a Pool7)', freqs: 'Freq 5, 4, 3, 2, 1' },
+                                            8: { pools: 'Todos los 14 pools', freqs: 'Freq 5, 4, 3, 2, 1' },
                                             9: { pools: 'Todos los Pools', freqs: 'Freq 5, 4, 3, 2, 1' }
                                         }[r.sz] || { pools: 'Final, Pool2, Pool4, Pool6', freqs: 'Freq 4, 3, 2' };
 
