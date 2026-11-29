@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import {strict as assert} from "node:assert";
 import type {Draw} from "../research-core";
-import {buildPool} from "../research-core";
+import {buildPool,buildResearchPool} from "../research-core";
 import {summarizePositionalRegimeStability} from "./positional-regime-stability";
 import {analyzePositionalPoolConcordance} from "./positional-pool-concordance";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
@@ -30,7 +30,7 @@ test("incremental rankings match the direct buildPool reference",()=>{
   for(const target of targets){
    const index=draws.findIndex(d=>d.drawId===target.drawId);
    if(index<10)continue;
-   const pool=buildPool(draws.slice(0,index).map(d=>d.digits[row.position]),row.method,row.poolSize);
+   const pool=buildResearchPool(draws.slice(0,index).map(d=>d.digits[row.position]),row.method,row.poolSize);
    tested++;
    if(pool.includes(target.digits[row.position]))hits++;
    if(pool.includes(row.positionalDominantDigit!))included++;
