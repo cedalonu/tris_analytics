@@ -1,7 +1,7 @@
 /** Walk-forward pool method comparison against uniform and frequency baselines.
  * Descriptive research only; callers must supply validated, chronologically sorted draws.
  */
-import type { Draw, Digit, Pos, ResearchPoolMethod } from '../research-core';
+import { RESEARCH_POOL_METHODS, type Draw, type Digit, type Pos, type ResearchPoolMethod } from '../research-core';
 
 
 export interface PoolExperimentRow {
@@ -12,7 +12,7 @@ export interface PoolExperimentRow {
   pairedDiffVsRolling:number; pairedDiffCI95:[number,number];
   warnings:string[];
 }
-const METHODS:ResearchPoolMethod[]=['frequency','long-absence','short-absence','balanced','recent-frequency','balanced-80-20','balanced-70-30'];
+const METHODS:ResearchPoolMethod[]=RESEARCH_POOL_METHODS;
 const DIGITS:Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const topFrequency=(history:Digit[],size:number):Digit[]=>{
  const counts=Array(10).fill(0);
