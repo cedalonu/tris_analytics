@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createDrawSnapshot,resolveSnapshot,NEW_POOL_IDS} from "./output-ledger";
-import {buildResearchPool,type Draw} from "../research-core";
+import {buildResearchPool,type Digit,type Draw} from "../research-core";
 
 const draws:Draw[]=Array.from({length:45},(_,i)=>({
  drawId:100+i,date:"2026-01-01",digits:[i%10,(i+1)%10,(i+2)%10,(i+3)%10,(i+4)%10] as Draw["digits"]
@@ -83,11 +83,11 @@ import {calculateLegacyPools} from "./legacy-pool-engine";
 
 test("runner-equivalent legacy engine produces seven real positional pools for the fourteen-output ledger",()=>{
  const ids=["final","p2","p3","p4","p5","p6","p7"] as const;
- const legacyPools:Record<typeof ids[number],Draw["digits"][]>={final:[],p2:[],p3:[],p4:[],p5:[],p6:[],p7:[]};
+ const legacyPools:Record<typeof ids[number],Digit[][]>={final:[],p2:[],p3:[],p4:[],p5:[],p6:[],p7:[]};
  for(let position=0;position<5;position++){
   const positionHistory=draws.map(draw=>({win:[draw.digits[position]]}));
   const calculated=calculateLegacyPools(positionHistory,3);
-  for(const id of ids) legacyPools[id].push(calculated[id] as Draw["digits"]);
+  for(const id of ids) legacyPools[id].push(calculated[id] as Digit[]);
  }
  const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20,legacyPoolSize:3,legacyWindowSize:50,legacyPools});
  assert.equal(snapshot.outputs.length,14);
