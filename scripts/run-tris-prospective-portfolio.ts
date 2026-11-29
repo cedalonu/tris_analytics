@@ -53,6 +53,7 @@ const allForecasts=[...forecasts,...newForecasts];
 const summary=summarizeProspectivePortfolio(manifest,allForecasts,allResults,draws.at(-1)!.drawId);
 const familyConcordance=summarizeProspectiveFamilyConcordance(manifest,candidates,allForecasts,allResults,draws.at(-1)!.drawId);
 const sha256=createHash("sha256").update(csv,"utf8").digest("hex");
+const nextTargetForecasts=allForecasts.filter(f=>f.targetDrawId===nextTarget),nextTargetCandidateIds=new Set(nextTargetForecasts.map(f=>f.candidateId)),nextTargetOmitted=manifest.candidateIds.filter(id=>!nextTargetCandidateIds.has(id));
 const report=[
  "# TRIS — seguimiento prospectivo de portafolio congelado","",
  "- CSV local: "+basename(csvPath),
@@ -62,6 +63,8 @@ const report=[
  "- Primer concurso objetivo: "+manifest.firstTargetDrawId,
  "- Último concurso observado: "+draws.at(-1)!.drawId,
  "- Próximo objetivo: "+nextTarget,
+ "- Forecasts congelados para el próximo objetivo: "+nextTargetForecasts.length+" / "+manifest.candidateIds.length,
+ "- Candidatos omitidos para ese objetivo: "+(nextTargetOmitted.length?nextTargetOmitted.join(", "):"ninguno"),
  "- Bloques: "+manifest.blockSize+" concursos consecutivos",
  "",
  "## Acumulado prospectivo",
