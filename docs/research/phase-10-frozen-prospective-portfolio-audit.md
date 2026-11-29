@@ -1,7 +1,7 @@
 # Fase 10 — Cartera prospectiva congelada
 
 **Branch:** `research-core-v1`  
-**Estado al corte:** ledger/continuidad verificados; panel con lectura dinámica de snapshot publicado; CI y deploy aprobados para commit `90da4097` (run `46222007372`). La carga del ledger dentro del workflow y la presencia del reporte/manifest/JSONL en el Pages artifact fueron inspeccionadas. Browser visual externo no verificable con las herramientas disponibles.
+**Estado al corte:** ledger/continuidad verificados; panel con lectura dinámica de snapshot publicado; CI y deploy aprobados para commit `40f3d98f` (run `46222781672`). Pages artifact `15295060142` inspeccionado y reporta el resultado de 37012 (15 forecasts resueltos; 2 hits vs 5 baseline; siguiente objetivo 37013 con 17/20 forecasts). Se detectó que la copia `public/data/canonical` estaba atrasada en 37009 aunque `data/canonical` ya estaba en 37012; se corrigió el workflow de ciclo live para copiar el snapshot validado a ambos directorios. La validación de ese arreglo está en CI. Browser visual externo no verificable con las herramientas disponibles.
 
 ## Auditoría del motor
 - `src/research/prospective-portfolio-monitor.ts`: manifiesto de cartera congelada con IDs y configuraciones, validación de configuración, resumen por bloques y métricas descriptivas.
@@ -30,8 +30,12 @@
 - [x] Auditar los 5 candidatos que no produjeron forecast sobre CSV al corte 37011: 3 ausencia-retorno no encontraron dígito con ausencia exactamente igual al umbral (R5/20, R2/1, R3/8); 2 transición full5 tuvieron soporte contextual 1/5 (lag 3, contexto 13969) y 2/5 (lag 1, contexto 03790). No se retro-generan forecasts.
 - [x] Verificar continuidad del mismo manifiesto/ledger en workflow exitoso run 46219870301 (commit 918bab1c); artifact recuperado y restaurado con rutas aplanadas.
 - [x] Verificar forecast freeze antes del resultado en snapshot target 37012: 15 forecasts, 5 omisiones, 0 resolved al corte 37011; no backfill.
-- [x] Conexión de publicación de ledger snapshot al dashboard (CI/deploy run 46222007372; Pages artifact inspeccionado y contiene `data/phase10/latest-report.md`, manifest y forecasts JSONL).
-- [ ] Validar resolución, cobertura, pending/unforecasted y paired baseline con registros reales.
+- [x] Conexión de publicación de ledger snapshot al dashboard (CI/deploy run 46222781672; Pages artifact contiene reporte, manifiesto, forecasts, results y concordancia).
+- [x] Resolver prospectivamente el concurso 37012: 15/20 oportunidades congeladas, 15 forecasts resueltos, 75% cobertura; 2 hits (13.33%) contra 5 baseline (33.33%), delta -20 pp. Un solo concurso, evidencia descriptiva insuficiente.
+- [x] Forecast siguiente objetivo 37013: 17/20 miembros con forecast; 3 omitidos.
+- [ ] Validar el arreglo de sincronización `public/data/canonical` vs `data/canonical` en workflow live run después del commit `cc971a51`.
+- [x] Primera resolución prospectiva (37012) y cobertura/baseline pareado descriptivos; continuar acumulación, no inferencia.
+- [ ] Acumular bloques prospectivos con volumen suficiente; no inferir ventaja del resultado de un solo concurso.
 - [ ] Evidencia prospectiva suficiente; sin afirmaciones de edge ni EV.
 
 ## Automatización
@@ -53,9 +57,26 @@ Runner: `npm run research:prospective-portfolio -- ./data/Tris.csv ./data/prospe
 
 Los diagnósticos se basan en la historia canónica al sorteo 37011 y explican por qué el generador devolvió null. Si cambia el corte histórico, se deben recalcular; no se modifica el manifiesto ni se retro-generan pronósticos.
 
+## Resultado prospectivo inicial
+
+| Métrica, sorteo 37012 | Resultado |
+|---|---:|
+| Miembros congelados | 20 |
+| Forecasts generados | 15 |
+| Forecasts resueltos | 15 |
+| Cobertura | 75% |
+| Hits de forecasts | 2/15 (13.33%) |
+| Hits baseline pareado | 5/15 (33.33%) |
+| Diferencia | -20 pp |
+| Próximo target | 37013 |
+| Forecasts próximos | 17/20 |
+
+Resultado de un solo concurso, parcial por omisiones; no prueba ventaja ni calibración. Se conserva la cartera sin ajustes.
+
 ## Estado del panel actualizado
 - Panel mantiene snapshot inicial, enlaces a bootstrap/continuidad/deploy y diagnóstico gráfico de 5 omisiones.
 - Se añadió sección que carga el reporte Markdown del ledger publicado, con estados de carga, error y éxito.
 - Workflow deploy copia snapshot desde el artifact CI; Pages artifact `15294566379` inspeccionado y contiene `research-preview/data/phase10/latest-report.md`, manifiesto, forecasts JSONL y concordancia. Reporte confirma último sorteo 37011, target 37012, 15/20 forecasts, 5 omitidos y 0 resueltos.
-- Build y despliegue aprobados para commit `90da4097375903582f2fdc41faf5846df7f44e70` (run `46222007372`). El panel recibe snapshot publicado; no es live.
+- Build y despliegue aprobados para commit `40f3d98f` (run `46222781672`). El panel recibe snapshot publicado; no es live.
+- Hallazgo adicional: en el artifact desplegado el `public/data/canonical/source-manifest.json` todavía mostraba corte 37009, mientras el reporte del ledger ya estaba en 37012. Se añadió sincronización de `public/data/canonical/Tris.csv` y manifest al workflow `tris-live-prospective.yml` (commit `cc971a51`); checks y despliegue de esta corrección están pendientes.
 - Inspección visual del navegador continúa pendiente; no se declara verificación visual.
