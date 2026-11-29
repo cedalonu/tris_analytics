@@ -23,8 +23,10 @@
 - [x] Ciclo prospectivo CI completado exitosamente.
 - [ ] Validación integral de histórico real (workflow sigue en ejecución).
 - [ ] Inspección visual en navegador (no se pudo verificar la página externamente en esta sesión).
-- [x] Workflow automatizado creado para bootstrap/continuidad de manifiesto y ledger en artifact (90 días de retención; bootstrap automático al push de workflow, run pendiente de confirmar).
-- [ ] Verificar primer artifact, manifiesto y hash.
+- [x] Workflow automatizado creado para bootstrap/continuidad de manifiesto y ledger en artifact (90 días de retención; bootstrap inicial verificado: portfolioId `tris-portfolio-e47924e1`; target 37012; 15/20 forecasts congelados; 5 candidatos omitidos; 0 resultados).
+- [x] Primer artifact verificado: run `46219682929`, artifact `15293645003`; manifiesto `tris-portfolio-e47924e1` (20 miembros), target 37012.
+- [x] Hash de snapshot CSV en reporte y fingerprint de historia previa en forecasts.
+- [ ] Auditar los 5 candidatos que no produjeron forecast; no completar retrospectivamente.
 - [ ] Verificar continuidad del mismo manifiesto entre ejecuciones.
 - [ ] Verificar forecast freeze antes del resultado; no backfill.
 - [ ] Validar resolución, cobertura, pending/unforecasted y paired baseline con registros reales.
