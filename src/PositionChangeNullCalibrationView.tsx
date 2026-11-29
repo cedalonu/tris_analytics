@@ -1,6 +1,6 @@
 import React,{useState} from "react";
 import {simulatePositionChangeNull,simulatePositionChangeAlternative,type NullSimulationResult,type AlternativeSimulationResult,type AlternativeShape} from "./research/position-change-null-simulation";
-const pct=(v:number)=>\`\${(v*100).toFixed(1)}%\`;
+const pct=(v:number)=>(v*100).toFixed(1)+"%";
 const shapes:AlternativeShape[]=["abrupt-improvement","abrupt-deterioration","gradual-improvement","recovery"];
 const labels:Record<AlternativeShape,string>={"abrupt-improvement":"Mejora abrupta","abrupt-deterioration":"Deterioro abrupto","gradual-improvement":"Mejora gradual","recovery":"Recuperación"};
 export default function PositionChangeNullCalibrationView({onClose}:{onClose:()=>void}){
