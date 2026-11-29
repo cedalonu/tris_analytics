@@ -10,7 +10,7 @@ export interface PersistenceAuditRow {
 }
 export interface PersistenceAuditReport {
  method:"dual-null-plus-chronological-persistence-audit-v1";
- matchedGroups:number;totalRows:number;
+ matchedRows:number;totalRows:number;
  counts:Record<PersistenceAuditStatus,number>;
  byMetric:Array<{metric:string;counts:Record<PersistenceAuditStatus,number>}>;
  byMethod:Array<{method:string;counts:Record<PersistenceAuditStatus,number>}>;
@@ -38,12 +38,11 @@ export function auditPositionalPoolPersistence(nulls:PositionalPoolNullCompariso
   }
  }
  const counts=emptyCounts();for(const r of rows)counts[r.persistenceStatus]++;
- const toSummary=(key:(r:PersistenceAuditRow)=>string|number)=>aggregate(rows,key).map(x=>({[typeof x.value==="number"?"value":"name"]:x.value,counts:x.counts}));
  const byMetric=aggregate(rows,r=>r.metric).map(x=>({metric:String(x.value),counts:x.counts}));
  const byMethod=aggregate(rows,r=>r.method).map(x=>({method:String(x.value),counts:x.counts}));
  const byPosition=aggregate(rows,r=>r.position).map(x=>({position:Number(x.value),counts:x.counts}));
  const byPoolSize=aggregate(rows,r=>r.poolSize).map(x=>({poolSize:Number(x.value),counts:x.counts}));
- return {method:"dual-null-plus-chronological-persistence-audit-v1",matchedGroups:rows.filter(r=>r.persistenceStatus!=="insufficient-or-unmatched").length,totalRows:rows.length,counts,byMetric,byMethod,byPosition,byPoolSize,rows,limitations:[
+ return {method:"dual-null-plus-chronological-persistence-audit-v1",matchedRows:rows.filter(r=>r.persistenceStatus!=="insufficient-or-unmatched").length,totalRows:rows.length,counts,byMetric,byMethod,byPosition,byPoolSize,rows,limitations:[
  "Un caso persistente requiere simultáneamente quedar fuera de ambas envolventes nulas y conservar correlación de al menos 0.30 en la misma dirección en ambas mitades cronológicas; el umbral es descriptivo, no inferencial.",
  "La división temporal reutiliza el mismo historial y no equivale a una muestra externa independiente ni a una prueba prospectiva congelada.",
  "La métrica inclusion-hit-rate relaciona inclusión del dígito dominante con aciertos del pool; ambas variables comparten construcción y su asociación puede contener acoplamiento matemático. No debe interpretarse como ventaja predictiva independiente.",
