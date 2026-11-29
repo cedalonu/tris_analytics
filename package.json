@@ -97,7 +97,8 @@
     "research:method-output-ledger": "tsx scripts/run-tris-method-output-ledger.ts",
     "research:pool-output-ledger": "tsx scripts/run-tris-method-output-ledger.ts",
     "research:v2-method-walk-forward": "tsx scripts/run-tris-v2-method-walk-forward.ts",
-    "research:positional-pool-redundancy-audit": "tsx scripts/run-tris-positional-pool-redundancy-audit.ts"
+    "research:positional-pool-redundancy-audit": "tsx scripts/run-tris-positional-pool-redundancy-audit.ts",
+    "research:fixed-budget-ablation": "tsx scripts/run-tris-fixed-budget-ablation.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
