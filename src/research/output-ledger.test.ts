@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createDrawSnapshot,resolveSnapshot,NEW_POOL_IDS} from "./output-ledger";
-import type {Draw} from "../research-core";
+import {buildResearchPool,type Draw} from "../research-core";
 
 const draws:Draw[]=Array.from({length:45},(_,i)=>({
  drawId:100+i,date:"2026-01-01",digits:[i%10,(i+1)%10,(i+2)%10,(i+3)%10,(i+4)%10] as Draw["digits"]
@@ -32,4 +32,18 @@ test("resolution adds outcomes to all pools and does not mutate frozen output",(
 test("rejects resolution with malformed official result",()=>{
  const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20});
  assert.throws(()=>resolveSnapshot(snapshot,[1,2,3,4]),/cinco dígitos/);
+});
+
+test("freezes the complete fourteen-pool catalogue when all seven legacy outputs are supplied",()=>{
+ const ids=["final","p2","p3","p4","p5","p6","p7"] as const;
+ const legacy=Object.fromEntries(ids.map((id,index)=>[id,Array.from({length:5},(_,position)=>[(index+position)%10,((index+position+1)%10)])])) as Record<typeof ids[number],Draw["digits"][]>;
+ const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20,legacyPools:legacy});
+ assert.equal(snapshot.outputs.length,14);
+ assert.deepEqual(snapshot.outputs.map(x=>x.poolId),[...NEW_POOL_IDS,...ids]);
+ for(const output of snapshot.outputs.slice(0,7)){
+  for(const row of output.positions){
+   const history=draws.filter(d=>d.drawId<145).map(d=>d.digits[row.position-1]);
+   assert.deepEqual(row.digits,buildResearchPool(history,output.poolId as typeof NEW_POOL_IDS[number],3,20));
+  }
+ }
 });
