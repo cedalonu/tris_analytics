@@ -56,14 +56,53 @@ export function buildPool(history:Digit[],method:PoolMethod,size:number,window=5
  return ranked.slice(0,k);
 }
 
-/** Canonical seven-pool engine. All rankings use only the supplied prior positional history. */
+/**
+ * Canonical seven-method engine. The last four methods intentionally use
+ * different signals: stability, momentum, cycle lateness and cycle regularity.
+ * The historical IDs for methods 4-7 are retained for snapshot compatibility;
+ * their visible names/descriptions are defined by the UI catalog.
+ */
 export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50):Digit[]{
- if(method!=="balanced-80-20"&&method!=="balanced-70-30")return buildPool(history,method,size,window);
- const recent=history.slice(-window),stats=digitStats(recent),denom=Math.max(1,recent.length),weight=method==="balanced-80-20"?.2:.3;
- return DIGITS.slice().sort((a,b)=>{
-  const score=(d:Digit)=>weight*stats[d].rate+(1-weight)*stats[d].currentAbsence/denom;
-  return score(b)-score(a)||a-b;
- }).slice(0,Math.max(1,Math.min(10,Math.floor(size))));
+ const k=Math.max(1,Math.min(10,Math.floor(size))),w=Math.max(2,Math.floor(window));
+ if(method==="frequency"||method==="long-absence"||method==="short-absence")return buildPool(history,method,k,w);
+ const recent=history.slice(-w),previous=history.slice(-2*w,-w);
+ const recentStats=digitStats(recent),previousStats=digitStats(previous);
+ const ranked=DIGITS.map(digit=>{
+  const current=recentStats[digit],prior=previousStats[digit];
+  const recentRate=current.rate,previousRate=prior.rate;
+  let score=0;
+  switch(method){
+   case "balanced":
+    // Pool 4 · structural consistency: favors digits whose rate is stable
+    // across adjacent windows, with a small preference for sustained presence.
+    score=-Math.abs(recentRate-previousRate)+.05*(recentRate+previousRate);
+    break;
+   case "recent-frequency":
+    // Pool 5 · momentum: favors a positive change versus the preceding window.
+    score=recentRate-previousRate;
+    break;
+   case "balanced-80-20": {
+    // Pool 6 · cycle lateness: current absence relative to the digit's own
+    // average recurrence interval; digits without a measured cycle rank last.
+    const mean=current.meanGap;
+    score=mean===null? -1 : current.currentAbsence/Math.max(1,mean);
+    break;
+   }
+   case "balanced-70-30": {
+    // Pool 7 · cycle regularity: closeness to the mean recurrence interval,
+    // discounted by variability between observed gaps.
+    const mean=current.meanGap;
+    if(mean===null){score=-1;break;}
+    const variance=current.gaps.length?current.gaps.reduce((sum,g)=>sum+(g-mean)**2,0)/current.gaps.length:0;
+    const cv=Math.sqrt(variance)/Math.max(1,mean);
+    const timingError=Math.abs(current.currentAbsence-mean)/Math.max(1,mean);
+    score=1/((1+cv)*(1+timingError));
+    break;
+   }
+  }
+  return {digit,score};
+ }).sort((a,b)=>b.score-a.score||a.digit-b.digit);
+ return ranked.slice(0,k).map(item=>item.digit);
 }
 
 /** Walk-forward: for each evaluated draw, pool construction sees only earlier draws. */
