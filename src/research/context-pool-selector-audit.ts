@@ -18,13 +18,13 @@ export function learnContextSelector(discovery:ContextPoolObservation[],minimumS
  const rates=summarizeContextPoolRates(discovery), contexts=[...new Set(discovery.map(x=>x.context))].sort();
  return contexts.map(context=>{const eligible=rates.filter(r=>r.context===context&&r.tested>=minimumSupport).sort((a,b)=>b.hitRate-a.hitRate||a.pool.localeCompare(b.pool));const best=eligible[0];return{context,selectedPool:best?.pool??fallbackPool,discoveryTested:best?.tested??0,discoveryHits:best?.hits??0,discoveryRate:best?.hitRate??0,fallback:!best};});
 }
-export function evaluateContextSelector(rows:ContextPoolObservation[],rules:ContextSelectorRule[],baselinePool:string,phase:string):ContextSelectorEvaluation {
+export function evaluateContextSelector(rows:ContextPoolObservation[],rules:ContextSelectorRule[],baselinePool:string,phase:string,fallbackPool=baselinePool):ContextSelectorEvaluation {
  validate(rows);const byContext=new Map(rules.map(r=>[r.context,r.selectedPool]));let baseHits=0;
  for(const row of rows){if(row.pool===baselinePool&&row.candidates.includes(row.target))baseHits++;}
  const baselineRows=rows.filter(r=>r.pool===baselinePool); const n=baselineRows.length;
 
  // Evaluation expects one record per draw-context-pool; pool records are parallel, so normalize by baseline rows.
- const selectorRows=baselineRows.map(base=>{const choice=byContext.get(base.context);return rows.find(x=>x.context===base.context&&x.drawId===base.drawId&&x.pool===choice);}).filter((x):x is ContextPoolObservation=>!!x);
+ const selectorRows=baselineRows.map(base=>{const choice=byContext.get(base.context)??fallbackPool;return rows.find(x=>x.context===base.context&&x.drawId===base.drawId&&x.pool===choice);}).filter((x):x is ContextPoolObservation=>!!x);
  const selectorHits=selectorRows.filter(r=>r.candidates.includes(r.target)).length;
  return{phase,tested:n,hits:selectorHits,hitRate:n?selectorHits/n:0,baselinePool,baselineHits:baseHits,baselineRate:n?baseHits/n:0,deltaVsBaseline:n?(selectorHits-baseHits)/n:0,coverage:n?selectorRows.length/n:0};
 }
