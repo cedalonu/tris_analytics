@@ -20,7 +20,7 @@ test("compares past-only pools with positional dominance by fixed block",()=>{
 });
 test("incremental rankings match the direct buildPool reference",()=>{
  const stability=summarizePositionalRegimeStability(draws,labels,{blockSize:10,minimumDrawSupport:5});
- const methods=["frequency","long-absence"] as const,sizes=[3];
+ const methods=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"] as const,sizes=[3];
  const report=analyzePositionalPoolConcordance(draws,labels,stability,{methods:[...methods],poolSizes:sizes,minimumHistory:10});
  for(const row of report.blocks){
   const profile=stability.regimes.find(x=>x.regimeId===row.regimeId&&x.position===row.position+1)!;
