@@ -1,9 +1,8 @@
 name: TRIS frozen prospective portfolio
 
 on:
-  schedule:
-    # Runs after the canonical-history refresh window; hourly continuity.
-    - cron: '45 * * * *'
+  push:
+    branches: [research-core-v1]
   workflow_dispatch:
 
 permissions:
