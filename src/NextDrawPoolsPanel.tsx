@@ -9,10 +9,10 @@ const METHODS:{id:MethodKey;name:string;detail:string}[]=[
 {id:"frequency",name:"Frecuencia histórica",detail:"Ranking por conteo de todo el histórico previo"},
 {id:"long-absence",name:"Ausencia larga",detail:"Prioriza dígitos con más concursos sin aparecer"},
 {id:"short-absence",name:"Ausencia corta",detail:"Prioriza dígitos vistos más recientemente"},
-{id:"balanced",name:"Balanceado base",detail:"Frecuencia reciente + ausencia normalizada"},
-{id:"recent-frequency",name:"Frecuencia reciente",detail:"Conteo dentro de la ventana seleccionada"},
-{id:"balanced-80-20",name:"Balanceado 20/80",detail:"20% frecuencia reciente · 80% ausencia"},
-{id:"balanced-70-30",name:"Balanceado 30/70",detail:"30% frecuencia reciente · 70% ausencia"}];
+{id:"balanced",name:"Estabilidad estructural",detail:"Premia tasas consistentes entre dos ventanas consecutivas"},
+{id:"recent-frequency",name:"Impulso reciente",detail:"Detecta aumentos o descensos frente a la ventana anterior"},
+{id:"balanced-80-20",name:"Vencimiento de ciclo",detail:"Compara la ausencia actual con el intervalo medio propio del dígito"},
+{id:"balanced-70-30",name:"Regularidad de ciclo",detail:"Favorece ciclos repetitivos y cercanía al intervalo esperado"}];
 const LEGACY_POOLS:{id:LegacyPoolKey;name:string;detail:string}[]=[
 {id:"final",name:"Final",detail:"Consenso dinámico de los pools históricos"},
 {id:"p2",name:"Pool2 HOT",detail:"Frecuencia + co-ocurrencia"},
