@@ -23,7 +23,7 @@
 - [x] Ciclo prospectivo CI completado exitosamente.
 - [ ] Validación integral de histórico real (workflow sigue en ejecución).
 - [ ] Inspección visual en navegador (no se pudo verificar la página externamente en esta sesión).
-- [x] Workflow automatizado creado para bootstrap/continuidad de manifiesto y ledger en artifact (90 días de retención; primera ejecución aún pendiente).
+- [x] Workflow automatizado creado para bootstrap/continuidad de manifiesto y ledger en artifact (90 días de retención; bootstrap automático al push de workflow, run pendiente de confirmar).
 - [ ] Verificar primer artifact, manifiesto y hash.
 - [ ] Verificar continuidad del mismo manifiesto entre ejecuciones.
 - [ ] Verificar forecast freeze antes del resultado; no backfill.
@@ -31,7 +31,7 @@
 - [ ] Evidencia prospectiva suficiente; sin afirmaciones de edge ni EV.
 
 ## Automatización
-- Workflow `.github/workflows/tris-frozen-prospective-portfolio.yml`: horario cada hora al minuto 45, manual dispatch; recupera último artifact exitoso, ejecuta runner sobre `data/canonical/Tris.csv`, publica reporte y ledger como artifact con retención 90 días.
+- Workflow `.github/workflows/tris-frozen-prospective-portfolio.yml`: disparador por push a `research-core-v1` y manual dispatch (no schedule, porque GitHub schedule ejecuta en la rama default; no se toca `main`); recupera último artifact exitoso, ejecuta runner sobre `data/canonical/Tris.csv`, publica reporte y ledger como artifact con retención 90 días.
 - La continuidad queda condicionada a artifacts de Actions; no es ledger web ni almacenamiento indefinido. Primera ejecución/bootstrap aún sin verificar.
 
 ## Operación
