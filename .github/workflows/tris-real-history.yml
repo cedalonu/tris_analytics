@@ -125,6 +125,15 @@ jobs:
           path: reports/positional-ablation-audit/**
           if-no-files-found: error
           retention-days: 90
+      - name: Run rank complementarity and Borda contribution audit
+        run: npm run research:rank-complementarity-audit -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Publish rank complementarity audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-rank-complementarity-audit
+          path: reports/rank-complementarity-audit/**
+          if-no-files-found: error
+          retention-days: 90
       - name: Run temporal memory
         run: npm run research:memory -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run contextual memory
