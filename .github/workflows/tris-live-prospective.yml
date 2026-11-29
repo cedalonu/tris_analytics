@@ -101,8 +101,8 @@ jobs:
             git pull --rebase origin research-core-v1
             git push origin research-core-v1
           fi
-      - name: Freeze and resolve deterministic method outputs against canonical history
-        run: npm run research:method-output-ledger -- data/canonical/Tris.csv data/method-output-ledger
+      - name: Freeze and resolve all positional pool outputs against canonical history
+        run: npm run research:pool-output-ledger -- data/canonical/Tris.csv data/method-output-ledger
       - name: Run complete historical research suite on the refreshed canonical snapshot
         run: |
           set -euo pipefail
