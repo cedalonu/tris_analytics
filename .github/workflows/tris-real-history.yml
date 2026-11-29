@@ -111,6 +111,8 @@ jobs:
         run: npm run research:persistence -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run full historical walk-forward pool matrix
         run: npm run research:pools -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Run dedicated v2 deterministic pools walk-forward
+        run: npm run research:v2-method-walk-forward -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run portfolio walk-forward benchmarks
         env:
           TRIS_PORTFOLIO_SIZES: "10"
