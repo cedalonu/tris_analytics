@@ -1214,8 +1214,32 @@ interface PoolResult {
     p4: number[];
     p5: number[];
     p6: number[];
+
     p7: number[];
 }
+
+const getPoolDefinitions = () => [
+    { id: 'final', name: 'Final', color: '#ffeb3b' },
+    { id: 'p2', name: 'Pool2', color: '#00e5ff' },
+    { id: 'p3', name: 'Pool3', color: '#ff9800' },
+    { id: 'p4', name: 'Pool4', color: '#76ff03' },
+    { id: 'p5', name: 'Pool5', color: '#e040fb' },
+    { id: 'p6', name: 'Pool6', color: '#26c6da' },
+    { id: 'p7', name: 'Pool7', color: '#ff4081' },
+    { id: 'frequency', name: 'Frecuencia histórica', color: '#80deea' },
+    { id: 'longAbsence', name: 'Ausencia larga', color: '#bcaaa4' },
+    { id: 'shortAbsence', name: 'Ausencia corta', color: '#ffcc80' },
+    { id: 'balanced', name: 'Balanceado base', color: '#b39ddb' },
+    { id: 'recentFrequency', name: 'Frecuencia reciente', color: '#a5d6a7' },
+    { id: 'balanced8020', name: 'Balanceado 80/20', color: '#4dd0e1' },
+    { id: 'balanced7030', name: 'Balanceado 70/30', color: '#f48fb1' },
+];
+
+const getPoolEntries = (pools: PoolResult) => getPoolDefinitions().map(pool => ({
+    ...pool,
+    nums: (pools as any)[pool.id] || [],
+}));
+
 
 function getNumberScore(n: number, draws: Draw[]): number {
     if (!draws || draws.length < 2) return 0;
@@ -1454,7 +1478,8 @@ export default function App() {
 
     // Consensus Frequency Filter state (User Request #9)
     const [selectedConsensusPools, setSelectedConsensusPools] = useState<Record<string, boolean>>({
-        final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false
+        final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false,
+        frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false
     });
     const [selectedFrequencies, setSelectedFrequencies] = useState<Record<number, boolean>>({
         7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: false
@@ -2082,15 +2107,7 @@ export default function App() {
                             <div className="mb-2">
                                 <div className="text-[9px] font-bold text-[#aaa] mb-1">POOLS INCLUIDOS EN EL FILTRO:</div>
                                 <div className="flex flex-wrap gap-2">
-                                    {[
-                                        {id: 'final', name: 'Final', color: '#ffeb3b'},
-                                        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
-                                        {id: 'p3', name: 'Pool3', color: '#ff9800'},
-                                        {id: 'p4', name: 'Pool4', color: '#76ff03'},
-                                        {id: 'p5', name: 'Pool5', color: '#e040fb'},
-                                        {id: 'p6', name: 'Pool6', color: '#26c6da'},
-                                        {id: 'p7', name: 'Pool7', color: '#ff4081'}
-                                    ].map(pool => {
+                                    {getPoolDefinitions().map(pool => {
                                         const isChecked = selectedConsensusPools[pool.id];
                                         return (
                                             <label key={pool.id} className={`flex items-center gap-1.5 text-[11px] font-bold cursor-pointer border px-2.5 py-1 rounded-lg transition ${isChecked ? 'bg-[#7c4dff]/30 border-[#7c4dff] text-white shadow-[0_0_8px_rgba(124,77,255,0.4)]' : 'bg-[#1a1a1a] border-[#333] text-[#aaa]'}`}>
@@ -2216,7 +2233,7 @@ export default function App() {
                                             const topFinal = preds.map(pr => pr.final[0]);
                                             const pc = positionsCorrect(topFinal, s);
                                             const pcClass = pc >= 3 ? 'bg-[#7c4dff] text-white' : pc === 2 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pc === 1 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
-                                            // Top-1 de TODOS los pools (Final + Pool2–7): por posición, los
+                                            // Top-1 de TODOS los 14 pools: por posición, los
                                             // dígitos distintos que aparecen al frente de algún pool.
                                             const topAllSets: number[][] = preds.map(pr => Array.from(new Set([pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030].map(pl => pl[0]).filter(v => v !== undefined))));
                                             const pcAll = topAllSets.filter((set, pos) => set.includes(s.digits[pos])).length;
@@ -2289,15 +2306,7 @@ export default function App() {
 
 // --- Accuracy Chart Component ---
 function AccuracyChart({ draws20, allDraws, chartVisibility, setChartVisibility, poolSize }: any) {
-    const poolKeys = [
-        {id: 'final', name: 'Final', color: '#ffeb3b'},
-        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
-        {id: 'p3', name: 'Pool3', color: '#ff9800'},
-        {id: 'p4', name: 'Pool4', color: '#76ff03'},
-        {id: 'p5', name: 'Pool5', color: '#e040fb'},
-        {id: 'p6', name: 'Pool6', color: '#26c6da'},
-        {id: 'p7', name: 'Pool7', color: '#ff4081'}
-    ];
+    const poolKeys = getPoolDefinitions();
     
     // Por tipo de pool: posiciones correctas (0–5) usando el top-1 de ese pool
     // en cada posición. Azar: 0.5 posiciones por sorteo.
@@ -2505,7 +2514,7 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
                                             5: { pools: 'Final, Pool2, Pool3, Pool4, Pool6', freqs: 'Freq 4, 3, 2' },
                                             6: { pools: 'Final, Pool2, Pool4, Pool6 (Core 4)', freqs: 'Freq 4, 3, 2' },
                                             7: { pools: 'Final, Pool2, Pool3, Pool4, Pool5, Pool6', freqs: 'Freq 4, 3, 2' },
-                                            8: { pools: 'Todos (Final a Pool7)', freqs: 'Freq 5, 4, 3, 2, 1' },
+                                            8: { pools: 'Todos los 14 pools', freqs: 'Freq 5, 4, 3, 2, 1' },
                                             9: { pools: 'Todos los Pools', freqs: 'Freq 5, 4, 3, 2, 1' }
                                         }[r.sz] || { pools: 'Final, Pool2, Pool4, Pool6', freqs: 'Freq 4, 3, 2' };
 
@@ -2525,8 +2534,8 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
 
                         {/* Matriz de Correlación de Pools (Frecuencia ≥ 3) */}
                         {(() => {
-                            const poolKeys = ['final', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
-                            const poolLabels = ['Pool Final', 'Pool2 Hot', 'Pool3 Reversion', 'Pool4 Co-occur', 'Pool5 Cycles', 'Pool6 Matrix', 'Pool7 Mid-Rows'];
+                            const poolKeys = getPoolDefinitions().map(pool => pool.id);
+                            const poolLabels = getPoolDefinitions().map(pool => pool.name);
                             const poolColors = ['#ffeb3b', '#00e5ff', '#ff9800', '#76ff03', '#e040fb', '#26c6da', '#ff4081'];
 
                             const correlationData = poolKeys.map((pid, idx) => {
@@ -3065,7 +3074,7 @@ function getOptimalCheckboxes(poolList: { id: string; nums: number[] }[], win: n
 
 function getOptimalPredictiveCheckboxes(draws: Draw[], poolSize: number) {
     return {
-        pools: { final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false },
+        pools: { final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false, frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false },
         freqs: { 7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: false }
     };
 }
@@ -3086,15 +3095,7 @@ function getOptimalMultipoolConfig(allDraws: Draw[], draw: Draw, targetSize: num
         // tamanos apagados no entran en la optimizacion.
         if (allowed && !(allowed.configs[sz] && allowed.configs[sz].enabled)) return;
         const mlPools = getPoolsForDraw(allDraws, draw.num, sz, pos);
-        const poolList = [
-            { id: 'final', name: 'Final', nums: mlPools.final },
-            { id: 'p2', name: 'Pool2', nums: mlPools.p2 },
-            { id: 'p3', name: 'Pool3', nums: mlPools.p3 },
-            { id: 'p4', name: 'Pool4', nums: mlPools.p4 },
-            { id: 'p5', name: 'Pool5', nums: mlPools.p5 },
-            { id: 'p6', name: 'Pool6', nums: mlPools.p6 },
-            { id: 'p7', name: 'Pool7', nums: mlPools.p7 }
-        ];
+        const poolList = getPoolEntries(mlPools);
         const opt = getOptimalCheckboxes(poolList, winPos, allowed ? allowed.configs[sz].pools : undefined, allowed ? allowed.configs[sz].freqs : undefined);
         configsInit[sz] = { pools: opt.pools, freqs: opt.freqs };
     });
@@ -3108,15 +3109,7 @@ function getOptimalMultipoolConfig(allDraws: Draw[], draw: Draw, targetSize: num
             return;
         }
         const mlPools = getPoolsForDraw(allDraws, draw.num, sz, pos);
-        const poolList = [
-            { id: 'final', name: 'Final', nums: mlPools.final },
-            { id: 'p2', name: 'Pool2', nums: mlPools.p2 },
-            { id: 'p3', name: 'Pool3', nums: mlPools.p3 },
-            { id: 'p4', name: 'Pool4', nums: mlPools.p4 },
-            { id: 'p5', name: 'Pool5', nums: mlPools.p5 },
-            { id: 'p6', name: 'Pool6', nums: mlPools.p6 },
-            { id: 'p7', name: 'Pool7', nums: mlPools.p7 }
-        ];
+        const poolList = getPoolEntries(mlPools);
         const cfg = configsInit[sz];
         let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
         let freqMap: Record<number, number> = {};
@@ -4129,15 +4122,7 @@ function multipoolConsensusForPos(allDraws: Draw[], drawNum: number | null, conf
     poolSizes.forEach(sz => {
         if (!activePoolSizes[sz]) { poolSizeFilteredSets.push([]); return; }
         const mlPools = getPoolsForDraw(allDraws, drawNum, sz, pos);
-        const poolList = [
-            { id: 'final', nums: mlPools.final },
-            { id: 'p2', nums: mlPools.p2 },
-            { id: 'p3', nums: mlPools.p3 },
-            { id: 'p4', nums: mlPools.p4 },
-            { id: 'p5', nums: mlPools.p5 },
-            { id: 'p6', nums: mlPools.p6 },
-            { id: 'p7', nums: mlPools.p7 },
-        ];
+        const poolList = getPoolEntries(mlPools);
         const cfg = configs[sz] || { pools: {}, freqs: {} };
         const activePoolObjs = poolList.filter(pp => cfg.pools[pp.id]);
         const freqMap: Record<number, number> = {};
@@ -4399,15 +4384,7 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
         { name: 'Par Inicial', hit: topFinalMods.parI, chance: '1/100' },
         { name: 'Primer Dígito', hit: topFinalMods.primer, chance: '1/10' },
     ];
-    const poolDefs = [
-        { id: 'final', name: 'Final', color: '#ffeb3b' },
-        { id: 'p2', name: 'Pool2', color: '#00e5ff' },
-        { id: 'p3', name: 'Pool3', color: '#ff9800' },
-        { id: 'p4', name: 'Pool4', color: '#76ff03' },
-        { id: 'p5', name: 'Pool5', color: '#e040fb' },
-        { id: 'p6', name: 'Pool6', color: '#26c6da' },
-        { id: 'p7', name: 'Pool7', color: '#ff4081' },
-    ];
+    const poolDefs = getPoolDefinitions();
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
         const pr = preds[pos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
@@ -4479,7 +4456,7 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                             const chance = sets.reduce((a, set) => a + set.length / 10, 0);
                             return (
                                 <div className="text-[10px] font-bold text-[#aaa] mb-1.5">
-                                    Primer dígito de los 7 pools: {sets.map((set, pos) => (
+                                    Primer dígito de los 14 pools: {sets.map((set, pos) => (
                                         <span key={pos} className={`mr-2 ${set.includes(draw.digits[pos]) ? 'text-[#69f0ae]' : 'text-[#888]'}`}>P{pos + 1} [{set.join(' ')}] {set.includes(draw.digits[pos]) ? '✓' : '✗'}</span>
                                     ))}
                                     → <span className="text-[#ffeb3b]">{hitsAll}/5</span> posiciones correctas (azar ≈ {chance.toFixed(1)})
@@ -6125,13 +6102,13 @@ ${breakdownRows30.slice(20).join('\n')}
     const [sub5Active, setSub5Active] = useState<boolean>(true);
 
     // Optimized default configurations for high efficiency across last 20 draws
-    const defaultPoolsMap = { final: true, p2: true, p3: false, p4: true, p5: false, p6: false, p7: false };
+    const defaultPoolsMap = { final: true, p2: true, p3: false, p4: true, p5: false, p6: false, p7: false, frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false };
     const defaultFreqsMap = { 7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: true };
 
     // Advanced specialized configurations per pool size and iteration for sophisticated optimization
     const makeCfg = (enabled: boolean, pMap: Record<string, boolean>, fMap: Record<number, boolean>) => ({
         enabled,
-        pools: { ...pMap },
+        pools: { ...defaultPoolsForValidation, ...pMap },
         freqs: { ...fMap }
     });
 
@@ -6142,7 +6119,7 @@ ${breakdownRows30.slice(20).join('\n')}
 
     // (Los mapas de pools de las variantes de la tesis, pStandard/pReversion/
     // pMatrix/pCore, viven ahora a nivel superior, junto a getRecipeConfig.)
-    const defaultPoolsForValidation = { final: true, p2: true, p3: true, p4: true, p5: false, p6: true, p7: false };
+    const defaultPoolsForValidation = { final: true, p2: true, p3: true, p4: true, p5: false, p6: true, p7: false, frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false };
     const defaultFreqsForValidation = { 7: false, 6: false, 5: true, 4: true, 3: true, 2: true, 1: true, 0: false };
 
     function getValidCfg(rawCfg: any) {
@@ -6151,7 +6128,7 @@ ${breakdownRows30.slice(20).join('\n')}
         const freqsValid = rawCfg.freqs && Object.values(rawCfg.freqs).some(Boolean);
         return {
             enabled: !!rawCfg.enabled,
-            pools: poolsValid ? rawCfg.pools : { ...defaultPoolsForValidation },
+            pools: poolsValid ? { ...defaultPoolsForValidation, ...rawCfg.pools } : { ...defaultPoolsForValidation },
             freqs: freqsValid ? rawCfg.freqs : { ...defaultFreqsForValidation }
         };
     }
@@ -6588,15 +6565,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = madreConfigs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6634,15 +6603,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub1Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6679,15 +6640,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub2Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6724,15 +6677,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub3Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6769,15 +6714,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub4Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6814,15 +6751,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub5Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6851,15 +6780,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 const secCfg = sub5SecondaryConfigs[sz];
                 if (secCfg && secCfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = [
-                        { id: 'final', nums: mlPools.final },
-                        { id: 'p2', nums: mlPools.p2 },
-                        { id: 'p3', nums: mlPools.p3 },
-                        { id: 'p4', nums: mlPools.p4 },
-                        { id: 'p5', nums: mlPools.p5 },
-                        { id: 'p6', nums: mlPools.p6 },
-                        { id: 'p7', nums: mlPools.p7 }
-                    ];
+                    const poolList = getPoolEntries(mlPools);
                     let activeSecPools = poolList.filter(p => secCfg.pools[p.id]);
                     let secFreqMap: Record<number, number> = {};
                     activeSecPools.forEach(p => {
@@ -7240,15 +7161,7 @@ ${breakdownRows30.slice(20).join('\n')}
                 poolSizeFilteredSets.push([]);
                 return;
             }
-            const poolList = [
-                { id: 'final', nums: mlPools.final },
-                { id: 'p2', nums: mlPools.p2 },
-                { id: 'p3', nums: mlPools.p3 },
-                { id: 'p4', nums: mlPools.p4 },
-                { id: 'p5', nums: mlPools.p5 },
-                { id: 'p6', nums: mlPools.p6 },
-                { id: 'p7', nums: mlPools.p7 }
-            ];
+            const poolList = getPoolEntries(mlPools);
             let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
             let szItemFreq: Record<number, number> = {};
             activePoolObjs.forEach(p => {
@@ -7749,7 +7662,7 @@ ${breakdownRows30.slice(20).join('\n')}
         // ganador en el percentil `goal` de los sorteos; hasta 9.
         const goal = budget?.goal;
         const poolSizes = [3, 4, 5, 6, 7, 8, 9];
-        const poolIds = ['final', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
+        const poolIds = getPoolDefinitions().map(pool => pool.id);
         const freqVals = [7, 6, 5, 4, 3, 2, 1, 0];
         const finalFreqVals = [8, 7, 6, 5, 4, 3, 2, 1, 0];
         // Qué toggles puede tocar la búsqueda (si allowed es null, todos).
@@ -9273,15 +9186,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                                                     // Dígitos resultantes de este tamaño, por posición.
                                                                     const rows = [0, 1, 2, 3, 4].map(pos => {
                                                                         const mlPools = liveSimCResult.mlPoolsMaps[pos]?.[sz] || calculateMLPools(posDraws(allDraws, pos), sz);
-                                                                        const poolList = [
-                                                                            { id: 'final', nums: mlPools.final },
-                                                                            { id: 'p2', nums: mlPools.p2 },
-                                                                            { id: 'p3', nums: mlPools.p3 },
-                                                                            { id: 'p4', nums: mlPools.p4 },
-                                                                            { id: 'p5', nums: mlPools.p5 },
-                                                                            { id: 'p6', nums: mlPools.p6 },
-                                                                            { id: 'p7', nums: mlPools.p7 }
-                                                                        ];
+                                                                        const poolList = getPoolEntries(mlPools);
                                                                         let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                                                                         let szItemFreq: Record<number, number> = {};
                                                                         activePoolObjs.forEach(p => {
@@ -9497,15 +9402,7 @@ ${breakdownRows30.slice(20).join('\n')}
 
 function MultipoolModal({ allDraws, targetDraw, onClose, onCopyConsensus, onOpenWheeling }: { allDraws: Draw[]; targetDraw?: Draw; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum?: number, customSlice?: number[]) => void }) {
     const poolSizes = [3, 4, 5, 6, 7, 8, 9];
-    const poolDefs = [
-        {id: 'final', name: 'Final', color: '#ffeb3b'},
-        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
-        {id: 'p3', name: 'Pool3', color: '#ff9800'},
-        {id: 'p4', name: 'Pool4', color: '#76ff03'},
-        {id: 'p5', name: 'Pool5', color: '#e040fb'},
-        {id: 'p6', name: 'Pool6', color: '#26c6da'},
-        {id: 'p7', name: 'Pool7', color: '#ff4081'}
-    ];
+    const poolDefs = getPoolDefinitions();
 
     const [targetSize, setTargetSize] = useState<number>(1);
     const [localToast, setLocalToast] = useState<string | null>(null);
