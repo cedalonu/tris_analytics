@@ -65,8 +65,10 @@ function precomputeRanks(draws:Draw[],position:Pos,methods:ResearchPoolMethod[])
      case "short-absence":scoreA=-absenceA;scoreB=-absenceB;break;
      case "recent-frequency":scoreA=recent[a];scoreB=recent[b];break;
      case "balanced":scoreA=rateA+absenceA/Math.max(1,i);scoreB=rateB+absenceB/Math.max(1,i);break;
-     case "balanced-80-20":scoreA=.8*rateA+.2*absenceA/Math.max(1,recentLength);scoreB=.8*rateB+.2*absenceB/Math.max(1,recentLength);break;
-     case "balanced-70-30":scoreA=.7*rateA+.3*absenceA/Math.max(1,recentLength);scoreB=.7*rateB+.3*absenceB/Math.max(1,recentLength);break;
+     // Match buildResearchPool: the first share weights recent frequency;
+     // the second share weights absence. These two methods are 20/80 and 30/70.
+     case "balanced-80-20":scoreA=.2*rateA+.8*absenceA/Math.max(1,recentLength);scoreB=.2*rateB+.8*absenceB/Math.max(1,recentLength);break;
+     case "balanced-70-30":scoreA=.3*rateA+.7*absenceA/Math.max(1,recentLength);scoreB=.3*rateB+.7*absenceB/Math.max(1,recentLength);break;
     }
     return scoreA===scoreB?a-b:scoreB-scoreA;
    });
