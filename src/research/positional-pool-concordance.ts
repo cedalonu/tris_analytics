@@ -3,7 +3,7 @@
  * Pools for target draw t are built exclusively from draws with drawId < t.
  * Rankings are precomputed incrementally so long histories remain tractable.
  */
-import type {Draw,Digit,Pos,ResearchPoolMethod} from "../research-core";
+import {RESEARCH_POOL_METHODS,type Draw,type Digit,type Pos,type ResearchPoolMethod} from "../research-core";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
 import type {PositionalRegimeStabilityReport} from "./positional-regime-stability";
 
@@ -27,7 +27,7 @@ export interface PositionalPoolConcordanceReport {
  blocks:PositionalPoolBlockRow[];groups:PositionalPoolConcordanceGroup[];
  limitations:string[];
 }
-const METHODS:ResearchPoolMethod[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
+const METHODS:ResearchPoolMethod[]=RESEARCH_POOL_METHODS;
 const DIGITS:Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const POOL_WINDOW=50;
 const pearson=(pairs:Array<[number,number]>):number|null=>{
