@@ -143,6 +143,15 @@ jobs:
           path: reports/window-set-stability/**
           if-no-files-found: error
           retention-days: 90
+      - name: Run P2/P3 candidate overlap and paired hit audit
+        run: npm run research:absence-pair-overlap -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Publish P2/P3 candidate overlap audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-absence-pair-overlap-audit
+          path: reports/absence-pair-overlap/**
+          if-no-files-found: error
+          retention-days: 90
       - name: Run temporal memory
         run: npm run research:memory -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run contextual memory
