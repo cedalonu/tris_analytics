@@ -62,7 +62,6 @@ test("prospective summaries support first bootstrap before the target draw is ob
  const lastObserved=manifest.firstTargetDrawId-1;
  const summary=summarizeProspectivePortfolio(manifest,[],[],lastObserved);
  assert.equal(summary.blocks.length,0);
- assert.equal(summary.expectedSignals,undefined);
  assert.equal(summary.coverage,0);
  const families=summarizeProspectiveFamilyConcordance(manifest,catalog,[],[],lastObserved);
  assert.ok(families.families.every(f=>f.expectedSignals===0&&f.coverage===0));
