@@ -1,11 +1,11 @@
 /** Phase 40: sensitivity to predeclared minimum-history and block-support thresholds. */
-import type {Draw,PoolMethod} from "../research-core";
+import type {Draw,ResearchPoolMethod} from "../research-core";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
 import {summarizePositionalRegimeStability} from "./positional-regime-stability";
 import {analyzePositionalPoolConcordance} from "./positional-pool-concordance";
-export interface PositionalPoolSupportSensitivityRow {minimumHistory:number;minimumDrawSupport:number;regimeId:string;position:number;method:PoolMethod;poolSize:number;metric:string;correlation:number|null;blocks:number;}
+export interface PositionalPoolSupportSensitivityRow {minimumHistory:number;minimumDrawSupport:number;regimeId:string;position:number;method:ResearchPoolMethod;poolSize:number;metric:string;correlation:number|null;blocks:number;}
 export interface PositionalPoolSupportSensitivityReport {method:string;minimumHistories:number[];minimumDrawSupports:number[];rows:PositionalPoolSupportSensitivityRow[];summary:Array<{minimumHistory:number;minimumDrawSupport:number;evaluated:number;calculable:number;positive:number;negative:number;nullCorrelation:number}>;limitations:string[];}
-export function analyzePositionalPoolSupportSensitivity(draws:Draw[],labels:ProspectiveRegimeLabel[],options:{minimumHistories?:number[];minimumDrawSupports?:number[];blockSize?:number;methods?:PoolMethod[];poolSizes?:number[]}={}):PositionalPoolSupportSensitivityReport{
+export function analyzePositionalPoolSupportSensitivity(draws:Draw[],labels:ProspectiveRegimeLabel[],options:{minimumHistories?:number[];minimumDrawSupports?:number[];blockSize?:number;methods?:ResearchPoolMethod[];poolSizes?:number[]}={}):PositionalPoolSupportSensitivityReport{
  const histories=options.minimumHistories??[20,30,50],supports=options.minimumDrawSupports??[5,10,15],blockSize=options.blockSize??25;
  if(!histories.length||histories.some(x=>!Number.isInteger(x)||x<1)||new Set(histories).size!==histories.length)throw new Error("minimumHistories must be unique positive integers");
  if(!supports.length||supports.some(x=>!Number.isInteger(x)||x<1||x>blockSize)||new Set(supports).size!==supports.length)throw new Error("minimumDrawSupports must be unique integers from 1 to blockSize");
