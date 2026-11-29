@@ -161,7 +161,8 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  if(showHypothesisPhase)return <HypothesisPhasePanel onClose={()=>setShowHypothesisPhase(false)}/>;
   if(inaMemoryPhase===5)return <PositionChangeNullCalibrationView onClose={()=>setInaMemoryPhase(null)}/>;
   if(inaMemoryPhase===6)return <CrossSignalConcordanceView onClose={()=>setInaMemoryPhase(null)}/>;
-  if(inaMemoryPhase===7)return <StructuralPortfolioWalkForward onClose={()=>setInaMemoryPhase(null)}/>;\n  if(inaMemoryPhase===8)return <EqualBudgetBenchmarks onClose={()=>setInaMemoryPhase(null)}/>;
+  if(inaMemoryPhase===7)return <StructuralPortfolioWalkForward onClose={()=>setInaMemoryPhase(null)}/>;
+  if(inaMemoryPhase===8)return <EqualBudgetBenchmarks onClose={()=>setInaMemoryPhase(null)}/>;
   if(inaMemoryPhase===3||inaMemoryPhase===4)return <InaMemoryResearchView phase={inaMemoryPhase} onClose={()=>setInaMemoryPhase(null)}/>;
  if(showMonitor)return <HypothesisMonitor onBack={()=>setShowMonitor(false)} />;
  if(showInaDashboard)return <div className="fixed inset-0 z-[120] overflow-y-auto bg-[#080d18] text-slate-100">
