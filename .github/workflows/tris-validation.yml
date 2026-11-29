@@ -1,0 +1,35 @@
+name: TRIS validation
+
+on:
+  push:
+    branches: [research-core-v1]
+  pull_request:
+    branches: [research-core-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tris-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npm run lint
+      - name: Research test suite
+        run: npm run test:research
+      - name: Production build
+        run: npm run build
