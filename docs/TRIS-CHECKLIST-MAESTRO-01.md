@@ -396,6 +396,7 @@ Continuar automáticamente con la siguiente tarea aprobada y desbloqueada. Si ap
 - [x] Localizar `InaMemoryPanel` y `buildInaMemoryState`; confirmar que el componente estaba creado pero no montado en `HypothesisEvidencePanel`.
 - [x] Conectar la memoria temporal/contextual con el contexto INA validado compartido (mismo snapshot canónico que el panel de evidencia).
 - [x] Montar el panel de memoria dentro del bloque H-TRIS-006 junto al panel de ciclos prospectivos congelados.
-- [ ] CI/build del commit de montaje y despliegue.
+- [x] CI TypeScript/tests, integración de histórico real y build de preview/deploy exitosos para el commit de montaje `fdafac1b` y checklist `043afc3b`.
+- [x] Corregir el estado del catálogo para la fase 3: `Montaje integrado · CI y despliegue exitosos · inspección visual pendiente` (commit `5bcf8475`).
 - [ ] Verificación visual en navegador; confirmar cifras, corte y controles de alcance/rezago/contexto.
-- **Estado:** montaje realizado en código; todavía no se declara verificado en runtime.
+- **Estado:** montaje, validaciones CI e integración de histórico y despliegue confirmados; inspección visual runtime pendiente.
