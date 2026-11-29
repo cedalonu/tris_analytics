@@ -10,7 +10,7 @@ export default function EqualBudgetBenchmarks({onClose}:{onClose:()=>void}){
  async function run(){ref.current?.terminate();setData(null);setError("");setBusy(true);setStatus("Descargando CSV canónico…");
  try{const r=await fetch(CSV,{cache:"no-store"});if(!r.ok)throw new Error("CSV HTTP "+r.status);const csv=await r.text();const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(csv));setDigest(Array.from(new Uint8Array(hash)).map(v=>v.toString(16).padStart(2,"0")).join(""));
  setStatus("Validando y ejecutando benchmarks en worker…");const w=new Worker(new URL("./research/equal-budget-benchmarks.worker.ts",import.meta.url),{type:"module"});ref.current=w;
- w.onmessage=(e:MessageEvent<Data>)=>{w.terminate();if(ref.current===w)ref.current=null;setBusy(false);setStatus("");if(e.data.progress){setStatus(e.data.progress);return;}if(e.data.ok)setData(e.data);else setError(e.data.error||"Error al evaluar");};
+ w.onmessage=(e:MessageEvent<Data>)=>{if(e.data.progress){setStatus(e.data.progress);return;}w.terminate();if(ref.current===w)ref.current=null;setBusy(false);setStatus("");if(e.data.ok)setData(e.data);else setError(e.data.error||"Error al evaluar");};
  w.onerror=()=>{w.terminate();setBusy(false);setError("El worker falló; interfaz libre. Intenta de nuevo.");};w.postMessage({csv,size:budgets[0],randomReplications:replicas,blockSize:block});
  }catch(e){setBusy(false);setError(e instanceof Error?e.message:"Fallo de carga");}}
  const rows=useMemo(()=>data?.reports?.map(r=>({r,h:r.phases.find(p=>p.phase==="holdout")})).filter(x=>x.h),[data]);
