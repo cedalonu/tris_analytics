@@ -39,6 +39,11 @@ jobs:
         run: npm run research:regime-calibration
       - name: Audit walk-forward context-conditioned pool selection
         run: npm run research:context-pool-selector -- data/canonical/Tris.csv
+      - name: Audit selection-winner false-discovery null controls
+        env:
+          TRIS_SELECTION_NULL_REPS: "999"
+          TRIS_SELECTION_NULL_SEED: "20261129"
+        run: npm run research:selection-winner-null -- data/canonical/Tris.csv
       - name: Run positional stability synthetic calibration
         run: npm run research:positional-stability-calibration
       - name: Run positional transition persistence calibration
@@ -77,6 +82,8 @@ jobs:
             reports/regime-calibration/latest.md
             reports/context-pool-selector/latest.json
             reports/context-pool-selector/latest.md
+            reports/selection-winner-null/latest.json
+            reports/selection-winner-null/latest.md
             reports/positional-stability-calibration/latest.json
             reports/positional-stability-calibration/latest.md
             reports/positional-transition-calibration/latest.json
