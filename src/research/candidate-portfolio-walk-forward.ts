@@ -66,7 +66,8 @@ function summarizeStability(blocks:PortfolioStabilityBlock[],blockSize:number):P
  const validRates=rates.length?rates:[0];
  return{blockSize,blockCount:blocks.length,positiveBlocks:positive,negativeBlocks:negative,neutralBlocks:blocks.filter(b=>!b.signalDraws||b.difference===0).length,meanRate:avg,minRate:Math.min(...validRates),maxRate:Math.max(...validRates),rateRange:Math.max(...validRates)-Math.min(...validRates),rateStdDev:Math.sqrt(variance),meanDifference:mean(differences),positiveDifferenceBlocks:positive,negativeDifferenceBlocks:negative,longestPositiveStreak:longestPositive,longestNegativeStreak:longestNegative};
 }
-export type CandidateWalkForwardCache=Map<string,ReturnType<typeof runIntuitionWalkForward>>;\nexport function evaluateCandidatePortfolioWalkForward(draws:Draw[],portfolio:CandidatePortfolio,catalog:IntuitionCandidate[],boundaries:PhaseBoundary[],label:string=portfolio.method,stabilityBlockSize=25,cache?:CandidateWalkForwardCache):PortfolioWalkForwardReport{
+export type CandidateWalkForwardCache=Map<string,ReturnType<typeof runIntuitionWalkForward>>;
+export function evaluateCandidatePortfolioWalkForward(draws:Draw[],portfolio:CandidatePortfolio,catalog:IntuitionCandidate[],boundaries:PhaseBoundary[],label:string=portfolio.method,stabilityBlockSize=25,cache?:CandidateWalkForwardCache):PortfolioWalkForwardReport{
  const byId=new Map(catalog.map(c=>[c.id,c]));
  const candidates=portfolio.candidateIds.map(id=>{const c=byId.get(id);if(!c)throw new Error("portfolio references unknown candidate: "+id);return c;});
  if(new Set(portfolio.candidateIds).size!==portfolio.candidateIds.length)throw new Error("portfolio candidate IDs must be unique");
