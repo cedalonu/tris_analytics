@@ -1334,7 +1334,7 @@ function savePredictionIfNotExists(concurso: number, draws: Draw[], poolSize: nu
     const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v7_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v8_sz_${poolSize}_p${pos}_` + concurso;
     const saved = localStorage.getItem(key);
     if (saved) {
         try { 
@@ -1359,7 +1359,7 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
     const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v7_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v8_sz_${poolSize}_p${pos}_` + concurso;
     const saved = localStorage.getItem(key);
     if (saved) {
         try { 
@@ -1371,31 +1371,22 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
     return savePredictionIfNotExists(concurso, draws, poolSize, pos);
 }
 
-// Pools guardados en la tabla de resultados (registro inmutable), POR POSICIÓN.
-// Para un sorteo pasado, lee la composición de pools que quedó guardada
-// en la tabla (localStorage, clave tris_pred_v7_sz_{size}_p{pos}_{concurso});
-// si aún no existe, la calcula y la guarda, igual que hace la tabla.
-// Para el sorteo próximo (drawNum null, o un sorteo que aún no existe)
-// calcula en vivo con todo el historial, porque todavía no hay
-// predicción guardada para él.
-// `draws` aquí es la historia de la posición (posDraws): cada sorteo aporta
-// solo su dígito en esa posición, así que los pools son dígitos 0–9.
+// Composición histórica de los catorce métodos/pools por posición.
+// La caché v8 contiene el catálogo completo y se conserva sin recalcular ni
+// sustituir métodos al consultar sorteos anteriores. Si falta una entrada,
+// se reconstruye de forma determinista usando exclusivamente el prefijo previo
+// y se guarda como reproducción histórica; no se etiqueta como pronóstico
+// prospectivo congelado. Ese registro prospectivo vive en output-ledger.
+// Para el próximo sorteo (drawNum null), la composición se calcula en vivo.
+// `draws` aquí es la historia de una posición: cada sorteo aporta un dígito 0–9.
 function getPoolsForDraw(allDraws: Draw[], drawNum: number | null, poolSize: number, pos: number = 0): PoolResult {
     const pDraws = posDraws(allDraws, pos);
     if (drawNum != null && drawNum > 0) {
+        const stored = getPrediction(drawNum, pDraws, poolSize, pos);
+        if (stored) return stored;
         const idx = indexOfNum(pDraws, drawNum);
-        if (idx >= 0) {
-            const prior = pDraws.slice(0, idx);
-            const stored = getPrediction(drawNum, pDraws, poolSize, pos);
-            if (!stored) return calculateMLPools(prior, poolSize);
-            const extended = calculateMLPools(prior, poolSize);
-            return { ...stored, frequency: extended.frequency, longAbsence: extended.longAbsence, shortAbsence: extended.shortAbsence, balanced: extended.balanced, recentFrequency: extended.recentFrequency, balanced8020: extended.balanced8020, balanced7030: extended.balanced7030 };
-        } else {
-            const stored = getPrediction(drawNum, pDraws, poolSize, pos);
-            if (!stored) return calculateMLPools(pDraws, poolSize);
-            const extended = calculateMLPools(pDraws, poolSize);
-            return { ...stored, frequency: extended.frequency, longAbsence: extended.longAbsence, shortAbsence: extended.shortAbsence, balanced: extended.balanced, recentFrequency: extended.recentFrequency, balanced8020: extended.balanced8020, balanced7030: extended.balanced7030 };
-        }
+        const prior = idx >= 0 ? pDraws.slice(0, idx) : pDraws;
+        return calculateMLPools(prior, poolSize);
     }
     return calculateMLPools(pDraws, poolSize);
 }
@@ -1527,7 +1518,7 @@ export default function App() {
                 try {
                     for (let i = localStorage.length - 1; i >= 0; i--) {
                         const k = localStorage.key(i);
-                        if (k && k.startsWith('tris_pred_') && !k.startsWith('tris_pred_v7_')) localStorage.removeItem(k);
+                        if (k && k.startsWith('tris_pred_') && !k.startsWith('tris_pred_v8_')) localStorage.removeItem(k);
                     }
                 } catch (e) { /* ignorar */ }
 
@@ -1566,7 +1557,7 @@ export default function App() {
                     const lastRealizedNum = last.num;
                     for (let i = localStorage.length - 1; i >= 0; i--) {
                         const k = localStorage.key(i);
-                        if (k && k.startsWith('tris_pred_v7_sz_')) {
+                        if (k && k.startsWith('tris_pred_v8_sz_')) {
                             const parts = k.split('_');
                             const drawNum = parseInt(parts[parts.length - 1], 10);
                             if (drawNum > lastRealizedNum) localStorage.removeItem(k);
