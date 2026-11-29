@@ -103,7 +103,8 @@
     "research:rank-complementarity-audit": "tsx scripts/run-tris-rank-complementarity-audit.ts",
     "research:absence-pair-overlap": "tsx scripts/run-tris-absence-pair-overlap.ts",
     "research:context-pool-selector": "tsx scripts/run-tris-context-pool-selector.ts",
-    "research:window-set-stability": "tsx scripts/run-tris-window-set-stability.ts"
+    "research:window-set-stability": "tsx scripts/run-tris-window-set-stability.ts",
+    "research:selection-winner-null": "tsx scripts/run-tris-selection-winner-null.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
