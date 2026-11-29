@@ -1,0 +1,17 @@
+import {test} from "node:test";
+import {strict as assert} from "node:assert";
+import {auditPositionalPoolPersistence} from "./positional-pool-persistence-audit";
+import type {PositionalPoolNullComparisonReport} from "./positional-pool-null-comparison";
+import type {PositionalPoolTemporalSplitReport} from "./positional-pool-temporal-split";
+const nulls:PositionalPoolNullComparisonReport={method:"dual-null-reference-envelope-comparison-v1",matchedMetrics:2,unmatchedMetrics:1,limitations:[],groups:[{regimeId:"A",position:0,method:"frequency",poolSize:3,metrics:[
+ {metric:"inclusion-hit-rate",status:"outside-both-reference-envelopes",supportPermutation:20,supportCircularShift:20,observedPermutation:.7,observedCircularShift:.7,permutationP025:-.2,permutationP975:.2,circularShiftP025:-.2,circularShiftP975:.2,permutationTailRate:.001,circularShiftTailRate:.001},
+ {metric:"dominant-share-inclusion",status:"inside-both-reference-envelopes",supportPermutation:20,supportCircularShift:20,observedPermutation:.1,observedCircularShift:.1,permutationP025:-.2,permutationP975:.2,circularShiftP025:-.2,circularShiftP975:.2,permutationTailRate:.5,circularShiftTailRate:.5},
+ {metric:"dominant-transition-turnover",status:"insufficient-or-unmatched",supportPermutation:4,supportCircularShift:null,observedPermutation:null,observedCircularShift:null,permutationP025:null,permutationP975:null,circularShiftP025:null,circularShiftP975:null,permutationTailRate:null,circularShiftTailRate:null}
+]}]};
+const temporal:PositionalPoolTemporalSplitReport={method:"chronological-half-split-robustness-v1",splitRule:"first-half-discovery-second-half-validation",minimumPairsPerHalf:3,minimumAbsoluteCorrelation:.3,evaluatedMetrics:2,insufficientMetrics:1,limitations:[],groups:[{regimeId:"A",position:0,method:"frequency",poolSize:3,metrics:[
+ {metric:"inclusion-hit-rate",status:"same-direction-both-periods",discoveryBlocks:10,validationBlocks:10,discoveryStartBlock:0,discoveryEndBlock:9,validationStartBlock:10,validationEndBlock:19,discoveryCorrelation:.6,validationCorrelation:.7,correlationChange:.1,minimumAbsoluteCorrelation:.3},
+ {metric:"dominant-share-inclusion",status:"below-descriptive-threshold-both",discoveryBlocks:10,validationBlocks:10,discoveryStartBlock:0,discoveryEndBlock:9,validationStartBlock:10,validationEndBlock:19,discoveryCorrelation:.1,validationCorrelation:.2,correlationChange:.1,minimumAbsoluteCorrelation:.3},
+ {metric:"dominant-transition-turnover",status:"insufficient-support",discoveryBlocks:2,validationBlocks:2,discoveryStartBlock:0,discoveryEndBlock:1,validationStartBlock:2,validationEndBlock:3,discoveryCorrelation:null,validationCorrelation:null,correlationChange:null,minimumAbsoluteCorrelation:.3}
+]}]};
+test("requires dual-null deviation and same-direction chronological validation",()=>{const r=auditPositionalPoolPersistence(nulls,temporal);assert.equal(r.counts["null-deviation-persistent"],1);assert.equal(r.counts["not-outside-dual-null"],1);assert.equal(r.counts["insufficient-or-unmatched"],1);});
+test("does not classify discovery-only or opposite-direction as persistent",()=>{const t={...temporal,groups:[{...temporal.groups[0],metrics:temporal.groups[0].metrics.map(m=>m.metric==="inclusion-hit-rate"?{...m,status:"opposite-directions" as const,discoveryCorrelation:.7,validationCorrelation:-.7}:m)}]};const r=auditPositionalPoolPersistence(nulls,t);assert.equal(r.counts["null-deviation-not-persistent"],1);assert.equal(r.counts["null-deviation-persistent"],0);});
