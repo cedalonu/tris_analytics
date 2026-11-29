@@ -1,0 +1,7 @@
+import {test} from "node:test";import assert from "node:assert/strict";
+import {learnContextSelector,evaluateContextSelector} from "./context-pool-selector-audit";
+const obs=(context:string,pool:string,candidates:number[],target:number,drawId:number)=>({context,pool,candidates,target,drawId});
+test("learns per-context pool only with support and deterministic tie break",()=>{const d=[] as ReturnType<typeof obs>[];for(let i=1;i<=20;i++){d.push(obs("A","p2",[i%2],i%2,i),obs("A","p3",[9],i%2,i));d.push(obs("B","p2",[9],i%2,i),obs("B","p3",[i%2],i%2,i));}const rules=learnContextSelector(d,10);assert.deepEqual(rules.map(r=>[r.context,r.selectedPool]),[["A","p2"],["B","p3"]]);});
+test("fallback for context with insufficient discovery sample",()=>{const rules=learnContextSelector([obs("rare","p2",[1],1,1)],5,"freq");assert.equal(rules[0].selectedPool,"freq");assert.equal(rules[0].fallback,true);});
+test("holdout evaluator uses selected pool rows and baseline pairing",()=>{const rules=[{context:"A",selectedPool:"p3",discoveryTested:30,discoveryHits:22,discoveryRate:22/30,fallback:false}];const hold=[obs("A","p2",[1],1,101),obs("A","p3",[1],1,101),obs("A","p2",[2],2,102),obs("A","p3",[9],2,102)];const result=evaluateContextSelector(hold,rules,"p2","holdout");assert.equal(result.tested,2);assert.equal(result.hits,1);assert.equal(result.baselineHits,2);assert.equal(result.deltaVsBaseline,-0.5);});
+test("rejects invalid candidate sets",()=>assert.throws(()=>learnContextSelector([obs("x","p",[1,1],1,1)])));
