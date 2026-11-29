@@ -92,7 +92,8 @@
     "research:phase-3-audit": "tsx scripts/run-tris-phase-3-prospective-audit.ts",
     "research:phase-4-audit": "tsx scripts/run-tris-phase-4-memory-audit.ts",
     "research:phase-audit": "tsx scripts/run-tris-research-phase-audit.ts",
-    "research:mount-audit": "tsx scripts/run-tris-research-mount-audit.ts"
+    "research:mount-audit": "tsx scripts/run-tris-research-mount-audit.ts",
+    "research:method-output-ledger": "tsx scripts/run-tris-method-output-ledger.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
