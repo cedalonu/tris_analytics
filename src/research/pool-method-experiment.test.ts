@@ -42,7 +42,7 @@ test('ranking-prefix optimization preserves pool membership and hit totals',()=>
   let expectedHits=0,expectedFixed=0,expectedRolling=0;
   for(let i=minTrain;i<draws.length;i++){
    const hist=draws.slice(0,i).map(d=>d.digits[position]),target=draws[i].digits[position];
-   const pool=buildPool(hist,row.method,row.poolSize,window);
+   const pool=buildResearchPool(hist,row.method,row.poolSize,window);
    const fixed=frequency(draws.slice(0,minTrain).map(d=>d.digits[position]),row.poolSize);
    const rolling=frequency(hist.slice(-window),row.poolSize);
    expectedHits+=Number(pool.includes(target));expectedFixed+=Number(fixed.includes(target));expectedRolling+=Number(rolling.includes(target));
