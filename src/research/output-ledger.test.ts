@@ -78,3 +78,27 @@ test("reads and resolves immutable v1 ledger entries without rewriting them",()=
  assert.equal(resolved[0].outputId,"pool:frequency");
  assert.equal(JSON.stringify(legacyV1.outputs),before,"reading v1 snapshots must not rewrite their frozen outputs");
 });
+
+import {calculateLegacyPools} from "./legacy-pool-engine";
+
+test("runner-equivalent legacy engine produces seven real positional pools for the fourteen-output ledger",()=>{
+ const ids=["final","p2","p3","p4","p5","p6","p7"] as const;
+ const legacyPools:Record<typeof ids[number],Draw["digits"][]>={final:[],p2:[],p3:[],p4:[],p5:[],p6:[],p7:[]};
+ for(let position=0;position<5;position++){
+  const positionHistory=draws.map(draw=>({win:[draw.digits[position]]}));
+  const calculated=calculateLegacyPools(positionHistory,3);
+  for(const id of ids) legacyPools[id].push(calculated[id] as Draw["digits"]);
+ }
+ const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20,legacyPoolSize:3,legacyWindowSize:50,legacyPools});
+ assert.equal(snapshot.outputs.length,14);
+ for(let index=0;index<ids.length;index++){
+  const id=ids[index],output=snapshot.outputs[7+index];
+  assert.equal(output.kind,"pool");
+  if(output.kind!=="pool") throw new Error("Expected legacy pool output");
+  assert.equal(output.poolId,id);
+  assert.deepEqual(output.positions.map(row=>row.digits),legacyPools[id]);
+ }
+ const resolutions=resolveSnapshot(snapshot,[1,2,3,4,5],"2026-11-28T04:00:00.000Z");
+ assert.equal(resolutions.length,14);
+ assert.deepEqual(resolutions.map(row=>row.outputId),snapshot.outputs.map(output=>output.id));
+});
