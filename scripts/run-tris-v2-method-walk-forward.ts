@@ -92,7 +92,7 @@ const lines=[
  "- No mide premios, rentabilidad ni EV; no modifica pools prospectivos, candidatos ni ledger.",
  "",
  "## Calidad de datos",
- imported.validation.warnings.length? ...imported.validation.warnings.map(w=>"- "+w):"- Sin advertencias de importación."
+ ...(imported.validation.warnings.length?imported.validation.warnings.map(w=>"- "+w):["- Sin advertencias de importación."])
 ].join("\n")+"\n";
 await writeFile(resolve(dir,"latest.md"),lines,"utf8");
 console.log(lines);
