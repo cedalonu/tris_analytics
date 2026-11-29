@@ -59,7 +59,7 @@ export function buildPool(history:Digit[],method:PoolMethod,size:number,window=5
 /** Canonical seven-pool engine. All rankings use only the supplied prior positional history. */
 export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50):Digit[]{
  if(method!=="balanced-80-20"&&method!=="balanced-70-30")return buildPool(history,method,size,window);
- const recent=history.slice(-window),stats=digitStats(recent),denom=Math.max(1,recent.length),weight=method==="balanced-80-20"?.8:.7;
+ const recent=history.slice(-window),stats=digitStats(recent),denom=Math.max(1,recent.length),weight=method==="balanced-80-20"?.2:.3;
  return DIGITS.slice().sort((a,b)=>{
   const score=(d:Digit)=>weight*stats[d].rate+(1-weight)*stats[d].currentAbsence/denom;
   return score(b)-score(a)||a-b;
