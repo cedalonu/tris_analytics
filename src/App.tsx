@@ -392,11 +392,11 @@ function ComparativaCellModal({
                             <div className="text-[11px] font-bold">Predicción Directa 5: <b>{pred5.join('')}</b> → <b>{totalHits} de 5</b> posiciones correctas (azar: 0.5)</div>
                         </div>
                     )}
-                    {optComputing ? (
-                        <div className="text-center text-[11px] font-bold text-[#00e5ff] py-6">⏳ Calculando la configuración óptima de esta fila para el sorteo #{drawNum}…</div>
-                    ) : (
                     <div>
-                        <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Candidatos por posición{isNext ? ' (predicción)' : ''}</div>
+                        <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Candidatos por posición{isNext ? ' (predicción)' : ''}{optComputing ? ' · referencia provisional mientras se calcula la configuración óptima' : ''}</div>
+                        {optComputing && (
+                            <div className="text-[10px] font-bold text-[#00e5ff] mb-2">⏳ Actualizando esta fila; se muestran los datos de referencia sin ocultar el detalle…</div>
+                        )}
                         <div className="space-y-2">
                             {candidates.map((cands, pos) => {
                                 const win = !isNext && draw ? draw.digits[pos] : null;
@@ -421,7 +421,6 @@ function ComparativaCellModal({
                         </div>
                         <div className="text-[9px] text-[#888] mt-1">Verde = dígito ganador en esa posición. ★ = top-1 (el dígito de la predicción Directa 5). En filas Gemini ±1 se muestran todos los candidatos del grupo expandido; una posición cuenta como correcta si el ganador está entre ellos.</div>
                     </div>
-                    )}
                     {!isNext && !optComputing && mods && (
                         <div>
                             <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Modalidades (predicción Directa 5 vs ganador)</div>
