@@ -1999,13 +1999,14 @@ export default function App() {
                             <div className="text-[11px] font-black text-[#00e5ff] mb-2">
                                 Pools · todas las posiciones <span className="text-[#888] font-bold">(predicción sorteo {nextNum} · {poolSize} dígitos por pool)</span>
                             </div>
-                            <div className="min-w-[720px] grid gap-x-3 gap-y-2 items-center" style={{ gridTemplateColumns: '52px repeat(5, minmax(0, 1fr))' }}>
+                            <div className="min-w-[820px] grid gap-x-3 gap-y-2 items-center" style={{ gridTemplateColumns: '52px repeat(5, minmax(0, 1fr)) 72px' }}>
                                 <div />
                                 {[0, 1, 2, 3, 4].map(pos => (
                                     <div key={pos} className="text-[11px] font-black text-center text-white bg-[#7c4dff]/25 border border-[#7c4dff]/50 rounded-md py-0.5">
                                         Pos {pos + 1}
                                     </div>
                                 ))}
+                                <div className="text-[10px] font-black text-center text-cyan-200 bg-cyan-950/50 border border-cyan-700/50 rounded-md py-0.5">Pick</div>
                                 {pools.filter(p => p.pos === 0).map(rowPool => {
                                     const isAnti = rowPool.id === 'anti';
                                     const short = rowPool.id === 'final' ? 'Final' : (isAnti ? 'Anti' : `Pool${String(rowPool.id).replace('p', '')}`);
@@ -2041,10 +2042,20 @@ export default function App() {
                                                     </div>
                                                 );
                                             })}
+                                            {(() => {
+                                                const pickDigits = [0, 1, 2, 3, 4].map(pos => pools.find(x => x.pos === pos && x.id === rowPool.id)?.nums?.[0]);
+                                                const complete = !isAnti && pickDigits.every((digit: number | undefined) => digit !== undefined);
+                                                return (
+                                                    <div className={`flex items-center justify-center rounded-md border px-1 py-1 font-mono text-[12px] font-black tracking-[1px] ${complete ? 'border-cyan-700/60 bg-cyan-950/40 text-cyan-200' : 'border-red-900/40 bg-red-950/20 text-red-400'}`} title={complete ? `Pick de ${short}: primer dígito de cada posición` : 'Anti-pool: no genera pick'}>
+                                                        {complete ? pickDigits.join('') : '—'}
+                                                    </div>
+                                                );
+                                            })()}
                                         </React.Fragment>
                                     );
                                 })}
                             </div>
+                            <div className="mt-2 text-[9px] text-cyan-200/80">Pick = concatenación del primer dígito de cada posición para ese método; Anti no genera pick.</div>
                             <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
                                 <span className="font-bold">🏔️ Contorno Z · incidencia del dígito en los últimos 20 sorteos (barra bajo cada dígito):</span>
                                 <span>baja</span>
