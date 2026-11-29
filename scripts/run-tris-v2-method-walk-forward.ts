@@ -66,7 +66,7 @@ const summaries=methods.flatMap(method=>phases.flatMap(phase=>sizes.flatMap(pool
 const sha256=createHash("sha256").update(csv).digest("hex");
 const output={generatedAt:new Date().toISOString(),inputFile:basename(inputPath),sha256,
  provenance:imported.provenance,validDraws:draws.length,drawRange:[draws[0].drawId,draws.at(-1)!.drawId],
- algorithmVersion:"tris-positional-methods-v2",minimumTrainingDraws:minTrain,
+ algorithmVersion:"tris-positional-methods-v2",minimumTrainingDraws:minTrain,\n splitPolicy:"Each phase evaluates only draws after its training prefix; every target ranking uses preceding draws only.",
  phases:phases.map(p=>({phase:p.phase,startDrawId:draws[p.start].drawId,endDrawId:draws[p.end-1].drawId,testedDraws:p.end-p.start})),
  positions,sizes,windows,methods:methods.map(method=>({method,label:labels[method],algorithmVersion:labels[method].startsWith("Pool 4")||labels[method].startsWith("Pool 5")||labels[method].startsWith("Pool 6")||labels[method].startsWith("Pool 7")?"v2":"baseline"})),
  rows:enriched,summaries};
