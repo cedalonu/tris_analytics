@@ -1214,32 +1214,8 @@ interface PoolResult {
     p4: number[];
     p5: number[];
     p6: number[];
-
     p7: number[];
 }
-
-const getPoolDefinitions = () => [
-    { id: 'final', name: 'Final', color: '#ffeb3b' },
-    { id: 'p2', name: 'Pool2', color: '#00e5ff' },
-    { id: 'p3', name: 'Pool3', color: '#ff9800' },
-    { id: 'p4', name: 'Pool4', color: '#76ff03' },
-    { id: 'p5', name: 'Pool5', color: '#e040fb' },
-    { id: 'p6', name: 'Pool6', color: '#26c6da' },
-    { id: 'p7', name: 'Pool7', color: '#ff4081' },
-    { id: 'frequency', name: 'Frecuencia histórica', color: '#80deea' },
-    { id: 'longAbsence', name: 'Ausencia larga', color: '#bcaaa4' },
-    { id: 'shortAbsence', name: 'Ausencia corta', color: '#ffcc80' },
-    { id: 'balanced', name: 'Balanceado base', color: '#b39ddb' },
-    { id: 'recentFrequency', name: 'Frecuencia reciente', color: '#a5d6a7' },
-    { id: 'balanced8020', name: 'Balanceado 80/20', color: '#4dd0e1' },
-    { id: 'balanced7030', name: 'Balanceado 70/30', color: '#f48fb1' },
-];
-
-const getPoolEntries = (pools: PoolResult) => getPoolDefinitions().map(pool => ({
-    ...pool,
-    nums: (pools as any)[pool.id] || [],
-}));
-
 
 function getNumberScore(n: number, draws: Draw[]): number {
     if (!draws || draws.length < 2) return 0;
@@ -1478,8 +1454,7 @@ export default function App() {
 
     // Consensus Frequency Filter state (User Request #9)
     const [selectedConsensusPools, setSelectedConsensusPools] = useState<Record<string, boolean>>({
-        final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false,
-        frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false
+        final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false
     });
     const [selectedFrequencies, setSelectedFrequencies] = useState<Record<number, boolean>>({
         7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: false
@@ -2107,7 +2082,15 @@ export default function App() {
                             <div className="mb-2">
                                 <div className="text-[9px] font-bold text-[#aaa] mb-1">POOLS INCLUIDOS EN EL FILTRO:</div>
                                 <div className="flex flex-wrap gap-2">
-                                    {getPoolDefinitions().map(pool => {
+                                    {[
+                                        {id: 'final', name: 'Final', color: '#ffeb3b'},
+                                        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
+                                        {id: 'p3', name: 'Pool3', color: '#ff9800'},
+                                        {id: 'p4', name: 'Pool4', color: '#76ff03'},
+                                        {id: 'p5', name: 'Pool5', color: '#e040fb'},
+                                        {id: 'p6', name: 'Pool6', color: '#26c6da'},
+                                        {id: 'p7', name: 'Pool7', color: '#ff4081'}
+                                    ].map(pool => {
                                         const isChecked = selectedConsensusPools[pool.id];
                                         return (
                                             <label key={pool.id} className={`flex items-center gap-1.5 text-[11px] font-bold cursor-pointer border px-2.5 py-1 rounded-lg transition ${isChecked ? 'bg-[#7c4dff]/30 border-[#7c4dff] text-white shadow-[0_0_8px_rgba(124,77,255,0.4)]' : 'bg-[#1a1a1a] border-[#333] text-[#aaa]'}`}>
@@ -2233,7 +2216,7 @@ export default function App() {
                                             const topFinal = preds.map(pr => pr.final[0]);
                                             const pc = positionsCorrect(topFinal, s);
                                             const pcClass = pc >= 3 ? 'bg-[#7c4dff] text-white' : pc === 2 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pc === 1 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
-                                            // Top-1 de TODOS los 14 pools: por posición, los
+                                            // Top-1 de TODOS los pools (Final + Pool2–7): por posición, los
                                             // dígitos distintos que aparecen al frente de algún pool.
                                             const topAllSets: number[][] = preds.map(pr => Array.from(new Set([pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030].map(pl => pl[0]).filter(v => v !== undefined))));
                                             const pcAll = topAllSets.filter((set, pos) => set.includes(s.digits[pos])).length;
@@ -2306,7 +2289,15 @@ export default function App() {
 
 // --- Accuracy Chart Component ---
 function AccuracyChart({ draws20, allDraws, chartVisibility, setChartVisibility, poolSize }: any) {
-    const poolKeys = getPoolDefinitions();
+    const poolKeys = [
+        {id: 'final', name: 'Final', color: '#ffeb3b'},
+        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
+        {id: 'p3', name: 'Pool3', color: '#ff9800'},
+        {id: 'p4', name: 'Pool4', color: '#76ff03'},
+        {id: 'p5', name: 'Pool5', color: '#e040fb'},
+        {id: 'p6', name: 'Pool6', color: '#26c6da'},
+        {id: 'p7', name: 'Pool7', color: '#ff4081'}
+    ];
     
     // Por tipo de pool: posiciones correctas (0–5) usando el top-1 de ese pool
     // en cada posición. Azar: 0.5 posiciones por sorteo.
@@ -2514,7 +2505,7 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
                                             5: { pools: 'Final, Pool2, Pool3, Pool4, Pool6', freqs: 'Freq 4, 3, 2' },
                                             6: { pools: 'Final, Pool2, Pool4, Pool6 (Core 4)', freqs: 'Freq 4, 3, 2' },
                                             7: { pools: 'Final, Pool2, Pool3, Pool4, Pool5, Pool6', freqs: 'Freq 4, 3, 2' },
-                                            8: { pools: 'Todos los 14 pools', freqs: 'Freq 5, 4, 3, 2, 1' },
+                                            8: { pools: 'Todos (Final a Pool7)', freqs: 'Freq 5, 4, 3, 2, 1' },
                                             9: { pools: 'Todos los Pools', freqs: 'Freq 5, 4, 3, 2, 1' }
                                         }[r.sz] || { pools: 'Final, Pool2, Pool4, Pool6', freqs: 'Freq 4, 3, 2' };
 
@@ -2534,8 +2525,8 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
 
                         {/* Matriz de Correlación de Pools (Frecuencia ≥ 3) */}
                         {(() => {
-                            const poolKeys = getPoolDefinitions().map(pool => pool.id);
-                            const poolLabels = getPoolDefinitions().map(pool => pool.name);
+                            const poolKeys = ['final', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
+                            const poolLabels = ['Pool Final', 'Pool2 Hot', 'Pool3 Reversion', 'Pool4 Co-occur', 'Pool5 Cycles', 'Pool6 Matrix', 'Pool7 Mid-Rows'];
                             const poolColors = ['#ffeb3b', '#00e5ff', '#ff9800', '#76ff03', '#e040fb', '#26c6da', '#ff4081'];
 
                             const correlationData = poolKeys.map((pid, idx) => {
@@ -3074,7 +3065,7 @@ function getOptimalCheckboxes(poolList: { id: string; nums: number[] }[], win: n
 
 function getOptimalPredictiveCheckboxes(draws: Draw[], poolSize: number) {
     return {
-        pools: { final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false, frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false },
+        pools: { final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false },
         freqs: { 7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: false }
     };
 }
@@ -3095,7 +3086,15 @@ function getOptimalMultipoolConfig(allDraws: Draw[], draw: Draw, targetSize: num
         // tamanos apagados no entran en la optimizacion.
         if (allowed && !(allowed.configs[sz] && allowed.configs[sz].enabled)) return;
         const mlPools = getPoolsForDraw(allDraws, draw.num, sz, pos);
-        const poolList = getPoolEntries(mlPools);
+        const poolList = [
+            { id: 'final', name: 'Final', nums: mlPools.final },
+            { id: 'p2', name: 'Pool2', nums: mlPools.p2 },
+            { id: 'p3', name: 'Pool3', nums: mlPools.p3 },
+            { id: 'p4', name: 'Pool4', nums: mlPools.p4 },
+            { id: 'p5', name: 'Pool5', nums: mlPools.p5 },
+            { id: 'p6', name: 'Pool6', nums: mlPools.p6 },
+            { id: 'p7', name: 'Pool7', nums: mlPools.p7 }
+        ];
         const opt = getOptimalCheckboxes(poolList, winPos, allowed ? allowed.configs[sz].pools : undefined, allowed ? allowed.configs[sz].freqs : undefined);
         configsInit[sz] = { pools: opt.pools, freqs: opt.freqs };
     });
@@ -3109,7 +3108,15 @@ function getOptimalMultipoolConfig(allDraws: Draw[], draw: Draw, targetSize: num
             return;
         }
         const mlPools = getPoolsForDraw(allDraws, draw.num, sz, pos);
-        const poolList = getPoolEntries(mlPools);
+        const poolList = [
+            { id: 'final', name: 'Final', nums: mlPools.final },
+            { id: 'p2', name: 'Pool2', nums: mlPools.p2 },
+            { id: 'p3', name: 'Pool3', nums: mlPools.p3 },
+            { id: 'p4', name: 'Pool4', nums: mlPools.p4 },
+            { id: 'p5', name: 'Pool5', nums: mlPools.p5 },
+            { id: 'p6', name: 'Pool6', nums: mlPools.p6 },
+            { id: 'p7', name: 'Pool7', nums: mlPools.p7 }
+        ];
         const cfg = configsInit[sz];
         let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
         let freqMap: Record<number, number> = {};
@@ -4122,7 +4129,668 @@ function multipoolConsensusForPos(allDraws: Draw[], drawNum: number | null, conf
     poolSizes.forEach(sz => {
         if (!activePoolSizes[sz]) { poolSizeFilteredSets.push([]); return; }
         const mlPools = getPoolsForDraw(allDraws, drawNum, sz, pos);
-        const poolList = getPoolEntries(mlPools);
+        const poolList = [
+            { id: 'final', nums: mlPools.final },
+            { id: 'p2', nums: mlPools.p2 },
+            { id: 'p3', nums: mlPools.p3 },
+            { id: 'p4', nums: mlPools.p4 },
+            { id: 'p5', nums: mlPools.p5 },
+            { id: 'p6', nums: mlPools.p6 },
+            { id: 'p7', nums: mlPools.p7 },
+        ];
+        const cfg = configs[sz] || { pools: {}, freqs: {} };
+        const activePoolObjs = poolList.filter(pp => cfg.pools[pp.id]);
+        const freqMap: Record<number, number> = {};
+        activePoolObjs.forEach(pp => pp.nums.forEach((n: number) => { freqMap[n] = (freqMap[n] || 0) + 1; }));
+        const filtered: number[] = [];
+        for (let n = 0; n <= 9; n++) if (cfg.freqs[freqMap[n] || 0]) filtered.push(n);
+        poolSizeFilteredSets.push(filtered);
+    });
+    const masterFreqMap: Record<number, number> = {};
+    poolSizeFilteredSets.forEach((set, szIdx) => {
+        if (activePoolSizes[poolSizes[szIdx]]) set.forEach(n => { masterFreqMap[n] = (masterFreqMap[n] || 0) + 1; });
+    });
+    let candidates: number[] = [];
+    for (let n = 0; n <= 9; n++) if (finalFreqs[masterFreqMap[n] || 0]) candidates.push(n);
+    candidates.sort((a, b) => (masterFreqMap[b] || 0) - (masterFreqMap[a] || 0) || a - b);
+    if (candidates.length === 0) {
+        let best = -1, bestF = -1;
+        for (let n = 0; n <= 9; n++) if ((masterFreqMap[n] || 0) > bestF) { bestF = masterFreqMap[n] || 0; best = n; }
+        if (bestF > 0) candidates = [best];
+    }
+    if (candidates.length > targetSize) candidates = candidates.slice(0, targetSize);
+    return { candidates, masterFreqMap, poolSizeFilteredSets };
+}
+
+// Mejor config COMPARTIDA para un sorteo: toma la óptima de cada posición y la
+// evalúa como config compartida en las 5 posiciones; se queda con la de más
+// posiciones correctas (desempate: menos dígitos). In-sample por construcción.
+function getOptimalSharedMultipoolConfig(allDraws: Draw[], draw: Draw, targetSize: number): { configs: Record<number, { pools: Record<string, boolean>; freqs: Record<number, boolean> }>; finalFreqs: Record<number, boolean>; targetSize: number; positionsCorrect: number } {
+    const activePoolSizes: Record<number, boolean> = { 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true };
+    let best: { configs: any; finalFreqs: any; positionsCorrect: number; totalDigits: number } | null = null;
+    for (let pos = 0; pos < 5; pos++) {
+        const opt = getOptimalMultipoolConfig(allDraws, draw, targetSize, null, [], pos);
+        const perPos = [0, 1, 2, 3, 4].map(pp =>
+            multipoolConsensusForPos(allDraws, draw.num, opt.configs, opt.finalFreqs, activePoolSizes, targetSize, pp));
+        const pred = perPos.map(pp => pp.candidates[0] ?? -1);
+        const pc = positionsCorrect(pred, draw);
+        const totalDigits = perPos.reduce((acc, pp) => acc + pp.candidates.length, 0);
+        if (!best || pc > best.positionsCorrect || (pc === best.positionsCorrect && totalDigits < best.totalDigits)) {
+            best = { configs: opt.configs, finalFreqs: opt.finalFreqs, positionsCorrect: pc, totalDigits };
+        }
+    }
+    const b = best!;
+    return { configs: b.configs, finalFreqs: b.finalFreqs, targetSize, positionsCorrect: b.positionsCorrect };
+}
+
+// Evalúa una receta maestra en un sorteo: consenso por posición con la config
+// compartida de la receta; hits = posiciones correctas (0–5, azar 0.5).
+function evaluateRecipeOnDraw(draw: Draw, allDraws: Draw[], recipeId: number) {
+    const recConfig = getRecipeConfig(recipeId);
+    const activePoolSizes: Record<number, boolean> = { 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true };
+    const perPos = [0, 1, 2, 3, 4].map(pos =>
+        multipoolConsensusForPos(allDraws, draw.num, recConfig.configs, recConfig.finalFreqs, activePoolSizes, recConfig.targetSize || 1, pos));
+    const resultingNums = perPos.map(pp => pp.candidates[0] ?? -1);
+    const hits = positionsCorrect(resultingNums, draw);
+    const resultingCount = perPos.reduce((acc, pp) => acc + pp.candidates.length, 0);
+    return { resultingCount, hits, resultingNums, perPos };
+}
+
+function ContourModal({ poolId, poolLabel, poolNums, poolBorder, poolAccent, allDraws, onClose }: { poolId: string; poolLabel: string; poolNums: number[]; poolBorder: string; poolAccent: string; allDraws: Draw[]; onClose: () => void }) {
+    const last20 = useMemo(() => allDraws.slice(-20), [allDraws]);
+    const cols = 7;
+    const rows = Math.ceil(poolNums.length / cols);
+
+    const dataPoints = useMemo(() => {
+        return poolNums.map((n, idx) => {
+            const x = idx % cols;
+            const y = Math.floor(idx / cols);
+            const z = last20.filter(d => d.win.includes(n)).length;
+            return { n, x, y, z };
+        });
+    }, [poolNums, last20, cols, rows]);
+
+    const maxZ = useMemo(() => Math.max(...dataPoints.map(d => d.z), 1), [dataPoints]);
+    const minZ = useMemo(() => Math.min(...dataPoints.map(d => d.z), 0), [dataPoints]);
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.fillStyle = '#141414';
+        ctx.fillRect(0, 0, width, height);
+
+        const padLeft = 45;
+        const padBottom = 35;
+        const padTop = 20;
+        const padRight = 20;
+        const graphW = width - padLeft - padRight;
+        const graphH = height - padTop - padBottom;
+
+        const cellW = graphW / Math.max(1, cols);
+        const cellH = graphH / Math.max(1, rows);
+
+        // Pre-rendered offscreen buffer for optimal performance (zero lag)
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = graphW;
+        offCanvas.height = graphH;
+        const offCtx = offCanvas.getContext('2d');
+
+        if (offCtx) {
+            const resX = 120;
+            const resY = 120;
+            const dx = graphW / resX;
+            const dy = graphH / resY;
+
+            const getColor = (ratio: number) => {
+                if (ratio >= 0.85) return '#ff1744';
+                if (ratio >= 0.70) return '#ff9800';
+                if (ratio >= 0.50) return '#ffeb3b';
+                if (ratio >= 0.30) return '#76ff03';
+                if (ratio >= 0.15) return '#00e5ff';
+                return '#00b0ff';
+            };
+
+            for (let ix = 0; ix <= resX; ix++) {
+                for (let iy = 0; iy <= resY; iy++) {
+                    const px = ix * dx;
+                    const py = iy * dy;
+                    let totalWeight = 0;
+                    let weightedZ = 0;
+                    dataPoints.forEach(pt => {
+                        const cx = (pt.x + 0.5) * cellW;
+                        const cy = (pt.y + 0.5) * cellH;
+                        const dist = Math.sqrt((px - cx) ** 2 + (py - cy) ** 2);
+                        const weight = 1 / (dist ** 3 + 8);
+                        totalWeight += weight;
+                        weightedZ += pt.z * weight;
+                    });
+                    const smoothedZ = totalWeight > 0 ? weightedZ / totalWeight : 0;
+                    const ratio = Math.min(1, Math.max(0, smoothedZ / maxZ));
+
+                    offCtx.fillStyle = getColor(ratio);
+                    offCtx.globalAlpha = 0.75;
+                    offCtx.fillRect(px, py, dx + 0.8, dy + 0.8);
+                }
+            }
+            ctx.drawImage(offCanvas, padLeft, padTop);
+        }
+
+        // Smooth contour grid lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.2;
+        for (let c = 0; c <= cols; c++) {
+            ctx.beginPath();
+            ctx.moveTo(padLeft + c * cellW, padTop);
+            ctx.lineTo(padLeft + c * cellW, padTop + graphH);
+            ctx.stroke();
+        }
+        for (let r = 0; r <= rows; r++) {
+            ctx.beginPath();
+            ctx.moveTo(padLeft, padTop + r * cellH);
+            ctx.lineTo(padLeft + graphW, padTop + r * cellH);
+            ctx.stroke();
+        }
+
+        // Axes labels
+        ctx.fillStyle = '#bbb';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        for (let c = 0; c < cols; c++) {
+            ctx.fillText(`X:${c}`, padLeft + (c + 0.5) * cellW, height - 10);
+        }
+        ctx.textAlign = 'right';
+        for (let r = 0; r < rows; r++) {
+            ctx.fillText(`Y:${r}`, padLeft - 6, padTop + (r + 0.5) * cellH + 4);
+        }
+
+        // Data nodes (Number + Z)
+        dataPoints.forEach(pt => {
+            const cx = padLeft + (pt.x + 0.5) * cellW;
+            const cy = padTop + (pt.y + 0.5) * cellH;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy - 5, 12, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f0f0f';
+            ctx.fill();
+            ctx.strokeStyle = poolAccent;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 11px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(pt.n).padStart(2, '0'), cx, cy - 2);
+
+            ctx.fillStyle = '#ffeb3b';
+            ctx.font = '9px monospace';
+            ctx.fillText(`z:${pt.z}`, cx, cy + 10);
+        });
+
+    }, [dataPoints, cols, rows, maxZ, poolAccent]);
+
+    return (
+        <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] flex items-center justify-center z-50 p-3 overflow-hidden" onClick={onClose}>
+            <div className="bg-[#121212] border border-[#333] rounded-xl w-full max-w-[620px] flex flex-col overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
+                <div className="p-3 bg-[#1a1a1a] border-b border-[#2a2a2a] flex justify-between items-center">
+                    <div>
+                        <div className="text-[13px] font-black" style={{ color: poolAccent }}>🏔️ Gráfica de Contorno Z — {poolLabel}</div>
+                        <div className="text-[9px] text-[#888]">Ejes X, Y: Coordenadas de casilla · Eje Z: Incidencia de aciertos (ganador en últimos 20 sorteos)</div>
+                    </div>
+                    <button onClick={onClose} className="bg-[#2a2a2a] border border-[#555] text-white rounded-full w-7 h-7 flex items-center justify-center cursor-pointer hover:bg-[#333]">×</button>
+                </div>
+
+                <div className="p-4 space-y-3">
+                    <div className="bg-[#161616] border border-[#2a2a2a] rounded-xl p-3 flex flex-col items-center">
+                        <canvas ref={canvasRef} width={560} height={280} className="w-full h-auto rounded-lg" />
+                        
+                        {/* Color Scale Legend */}
+                        <div className="mt-3 w-full flex flex-col gap-1">
+                            <div className="flex justify-between items-center text-[9px] font-bold text-[#aaa]">
+                                <span>Escala de Color Z (Aciertos en 20 Sorteos):</span>
+                                <span className="text-[#ffeb3b]">Mín: {minZ} ac. → Máx: {maxZ} ac.</span>
+                            </div>
+                            <div className="h-4 w-full rounded-md flex overflow-hidden border border-[#444] shadow-inner">
+                                <div className="flex-1 bg-[#00b0ff]" title="Muy baja incidencia"></div>
+                                <div className="flex-1 bg-[#00e5ff]" title="Baja incidencia"></div>
+                                <div className="flex-1 bg-[#76ff03]" title="Incidencia media-baja"></div>
+                                <div className="flex-1 bg-[#ffeb3b]" title="Incidencia media-alta"></div>
+                                <div className="flex-1 bg-[#ff9800]" title="Alta incidencia"></div>
+                                <div className="flex-1 bg-[#ff1744]" title="Máxima incidencia (Hot)"></div>
+                            </div>
+                            <div className="flex justify-between text-[8px] text-[#888] px-1 font-mono">
+                                <span>0 ac.</span>
+                                <span>{Math.round(maxZ * 0.2)} ac.</span>
+                                <span>{Math.round(maxZ * 0.4)} ac.</span>
+                                <span>{Math.round(maxZ * 0.6)} ac.</span>
+                                <span>{Math.round(maxZ * 0.8)} ac.</span>
+                                <span>{maxZ} ac.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="p-3 bg-[#1a1a1a] border-t border-[#2a2a2a] flex justify-end">
+                    <button onClick={onClose} className="bg-[#7c4dff] hover:bg-[#6c3fe0] text-white px-5 py-2 rounded-lg text-[11px] font-black cursor-pointer shadow-md">Cerrar Gráfica</button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyConsensus, onOpenWheeling, onOpenMultipool }: { draw: Draw; preds: PoolResult[]; allDraws: Draw[]; initialPos?: number; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum: number, customSlice: number[]) => void; onOpenMultipool: (draw: Draw) => void }) {
+    const [selPos, setSelPos] = useState((initialPos !== undefined && initialPos >= 0 && initialPos <= 4) ? initialPos : 0);
+    // Predicción top Final (top-1 del Pool Final por posición) y sus modalidades.
+    const topFinal = preds.map(pr => (pr.final || [])[0] ?? -1);
+    const topFinalHits = positionsCorrect(topFinal, draw);
+    const topFinalMods = modalityHits(topFinal, draw);
+    const topFinalModList: { name: string; hit: boolean; chance: string }[] = [
+        { name: 'Directa 5', hit: topFinalMods.d5, chance: '1/100,000' },
+        { name: 'Directa 4', hit: topFinalMods.d4, chance: '1/10,000' },
+        { name: 'Directa 3', hit: topFinalMods.d3, chance: '1/1,000' },
+        { name: 'Par Final', hit: topFinalMods.parF, chance: '1/100' },
+        { name: 'Par Inicial', hit: topFinalMods.parI, chance: '1/100' },
+        { name: 'Primer Dígito', hit: topFinalMods.primer, chance: '1/10' },
+    ];
+    const poolDefs = [
+        { id: 'final', name: 'Final', color: '#ffeb3b' },
+        { id: 'p2', name: 'Pool2', color: '#00e5ff' },
+        { id: 'p3', name: 'Pool3', color: '#ff9800' },
+        { id: 'p4', name: 'Pool4', color: '#76ff03' },
+        { id: 'p5', name: 'Pool5', color: '#e040fb' },
+        { id: 'p6', name: 'Pool6', color: '#26c6da' },
+        { id: 'p7', name: 'Pool7', color: '#ff4081' },
+    ];
+    // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
+    const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
+        const pr = preds[pos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
+        const poolList = poolDefs.map(d => ({ id: d.id, nums: (pr as any)[d.id] || [] }));
+        return getOptimalCheckboxes(poolList, [draw.digits[pos]]);
+    }), [draw.num, preds]);
+
+    // Filtro interactivo (compartido) aplicado a la posición seleccionada.
+    const pr = preds[selPos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
+    const poolList = poolDefs.map(d => ({ id: d.id, name: d.name, nums: (pr as any)[d.id] || [], color: d.color }));
+    const optimal = optimals[selPos];
+    const [selPools, setSelPools] = useState<Record<string, boolean>>(optimal.pools);
+    const [selFreqs, setSelFreqs] = useState<Record<number, boolean>>(optimal.freqs);
+    useEffect(() => { setSelPools(optimal.pools); setSelFreqs(optimal.freqs); }, [optimal, selPos]);
+
+    const stats = React.useMemo(() => {
+        const activePoolObjs = poolList.filter(pp => selPools[pp.id]);
+        const freqMap: Record<number, number> = {};
+        activePoolObjs.forEach(pp => pp.nums.forEach((n: number) => { freqMap[n] = (freqMap[n] || 0) + 1; }));
+        const filtered: number[] = [];
+        for (let n = 0; n <= 9; n++) if (selFreqs[freqMap[n] || 0]) filtered.push(n);
+        const posHist = posDraws(allDraws, selPos);
+        filtered.sort((a, b) => {
+            const fA = freqMap[a] || 0, fB = freqMap[b] || 0;
+            if (fB !== fA) return fB - fA;
+            return getNumberScore(b, posHist) - getNumberScore(a, posHist);
+        });
+        return { freqMap, filteredNums: filtered };
+    }, [selPools, selFreqs, selPos, preds]);
+
+    const winDigit = draw.digits[selPos];
+    // Contorno Z del sorteo: veces que cada dígito apareció (en cualquier posición)
+    // en los 20 sorteos ANTERIORES a este (sin usar el propio sorteo ni los
+    // posteriores, para no filtrar información del resultado).
+    const contourZ: number[] = React.useMemo(() => {
+        const idx = indexOfNum(allDraws, draw.num);
+        const end = idx >= 0 ? idx : allDraws.length;
+        const prev = allDraws.slice(Math.max(0, end - 20), end);
+        return Array.from({ length: 10 }, (_, n) => prev.filter(d => d.win.includes(n)).length);
+    }, [draw.num, allDraws]);
+    return (
+        <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] flex items-center justify-center z-50 p-3 overflow-hidden" onClick={onClose}>
+            <div className="bg-[#121212] border border-[#333] rounded-xl w-full max-w-[1100px] max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+                <div className="p-3 bg-[#1a1a1a] border-b border-[#2a2a2a] flex justify-between items-center">
+                    <div>
+                        <div className="text-[12px] font-black text-[#ffeb3b]">Sorteo {draw.num} - Detalle por posición</div>
+                        <div className="text-[9px] text-[#888]">Fecha: {draw.date} | Número ganador: {draw.digits.join('')}</div>
+                    </div>
+                    <button onClick={onClose} className="bg-[#2a2a2a] border border-[#555] text-white rounded-full w-7 h-7 flex items-center justify-center cursor-pointer hover:bg-[#333]">×</button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                    <div className="bg-[#ffeb3b] text-black rounded-xl p-2.5 text-center shadow-[0_0_15px_rgba(255,235,59,0.2)]">
+                        <div className="text-[9px] font-black tracking-wide">● NÚMERO GANADOR REAL</div>
+                        <div className="flex justify-center gap-1.5 my-1">{draw.digits.map((d, idx) => (
+                            <span key={idx} className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-black text-[#ffeb3b] font-black text-[16px]">{d}</span>
+                        ))}</div>
+                        <div className="text-[9px] font-bold">La configuración óptima por posición es in-sample (se calculó conociendo el ganador). Sirve para estudiar el método, no es una predicción.</div>
+                    </div>
+
+                    {/* Predicción top Final (lo que mide la columna "Pos. correctas") */}
+                    <div className="bg-[#141414] border border-[#2e2e2e] rounded-xl p-3">
+                        <div className="text-[11px] font-black text-[#00e5ff] mb-1.5">Predicción top Final: <span className="text-[#ffeb3b]">{topFinal.join('')}</span> → <span className="text-[#ffeb3b]">{topFinalHits}/5</span> posiciones correctas (azar: 0.5)</div>
+                        {(() => {
+                            const sets = [0, 1, 2, 3, 4].map(pos => {
+                                const pr = (preds[pos] as any) || {};
+                                return Array.from(new Set(poolDefs.map(d => (pr[d.id] || [])[0]).filter((v: any) => v !== undefined))) as number[];
+                            });
+                            const hitsAll = sets.filter((set, pos) => set.includes(draw.digits[pos])).length;
+                            const chance = sets.reduce((a, set) => a + set.length / 10, 0);
+                            return (
+                                <div className="text-[10px] font-bold text-[#aaa] mb-1.5">
+                                    Primer dígito de los 7 pools: {sets.map((set, pos) => (
+                                        <span key={pos} className={`mr-2 ${set.includes(draw.digits[pos]) ? 'text-[#69f0ae]' : 'text-[#888]'}`}>P{pos + 1} [{set.join(' ')}] {set.includes(draw.digits[pos]) ? '✓' : '✗'}</span>
+                                    ))}
+                                    → <span className="text-[#ffeb3b]">{hitsAll}/5</span> posiciones correctas (azar ≈ {chance.toFixed(1)})
+                                </div>
+                            );
+                        })()}
+                        <div className="flex flex-wrap gap-1.5">
+                            {topFinalModList.map(m => (
+                                <span key={m.name} className={`px-2 py-1 rounded-full text-[10px] font-black border ${m.hit ? 'bg-[#2e7d32] border-[#4caf50] text-white' : 'bg-[#1a1a1a] border-[#333] text-[#888]'}`} title={`Azar: ${m.chance}`}>
+                                    {m.hit ? '✓' : '✗'} {m.name} <span className="font-normal opacity-70">({m.chance})</span>
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Resumen óptimo por posición */}
+                    <div className="bg-[#141414] border border-[#2e2e2e] rounded-xl p-3">
+                        <div className="text-[11px] font-black text-[#00e5ff] mb-2">Óptimo por posición (configuración que aísla al ganador con menos dígitos)</div>
+                        <div className="grid grid-cols-5 gap-2">
+                            {optimals.map((opt, pos) => {
+                                const cfg = getOptimalMultipoolConfig(allDraws, draw, 1, null, [], pos);
+                                const filtered = cfg.configs ? (() => {
+                                    // Reproducir el filtrado del óptimo para mostrar los dígitos resultantes.
+                                    const prPos = preds[pos];
+                                    const pl = poolDefs.map(d => ({ id: d.id, nums: (prPos as any)[d.id] || [] }));
+                                    let fm: Record<number, number> = {};
+                                    pl.filter(pp => opt.pools[pp.id]).forEach(pp => pp.nums.forEach((n: number) => { fm[n] = (fm[n] || 0) + 1; }));
+                                    const out: number[] = [];
+                                    for (let n = 0; n <= 9; n++) if (opt.freqs[fm[n] || 0]) out.push(n);
+                                    return out;
+                                })() : [];
+                                const hit = filtered.includes(draw.digits[pos]);
+                                return (
+                                    <div key={pos} className={`rounded-lg p-2 text-center border ${hit ? 'border-[#2e7d32] bg-[#1b2b1b]' : 'border-[#333] bg-[#1a1a1a]'}`}>
+                                        <div className="text-[9px] font-bold text-[#888]">Pos {pos + 1}</div>
+                                        <div className="text-[16px] font-black text-[#ffeb3b]">{draw.digits[pos]}</div>
+                                        <div className="text-[10px] text-[#ccc]">óptimo: {filtered.length > 0 ? filtered.join(', ') : '—'}</div>
+                                        <div className="text-[9px] font-bold" style={{ color: hit ? '#a5d6a7' : '#888' }}>{hit ? '✓ acierto' : 'sin acierto'}</div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="mt-2 flex gap-2">
+                            <button onClick={() => onOpenMultipool(draw)} className="bg-[rgba(255,235,59,.15)] border border-[rgba(255,235,59,.4)] text-[#ffeb3b] hover:bg-[rgba(255,235,59,.25)] px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer transition">⚡ Multipool (Óptimo)</button>
+                        </div>
+                    </div>
+
+                    {/* Pools de las 5 posiciones en una sola vista (filas = pools, columnas = Pos 1–5) */}
+                    <div className="bg-[#141414] border border-[#2e2e2e] rounded-xl p-3 overflow-x-auto">
+                        <div className="text-[11px] font-black text-[#00e5ff] mb-2">
+                            Pools · todas las posiciones <span className="text-[#888] font-bold">(ganador: {draw.digits.join('')})</span>
+                        </div>
+                        <div className="min-w-[760px] grid gap-x-3 gap-y-2 items-center" style={{ gridTemplateColumns: '52px repeat(5, minmax(0, 1fr))' }}>
+                            <div />
+                            {[0, 1, 2, 3, 4].map(pos => (
+                                <div
+                                    key={pos}
+                                    className={`text-[11px] font-black text-center rounded-md py-0.5 border ${selPos === pos ? 'bg-[#7c4dff] text-white border-[#7c4dff]' : 'bg-[#7c4dff]/20 text-white border-[#7c4dff]/50'}`}
+                                >
+                                    Pos {pos + 1} · <span className="text-[#ffeb3b]">{draw.digits[pos]}</span>
+                                </div>
+                            ))}
+                            {poolDefs.map(d => (
+                                <React.Fragment key={d.id}>
+                                    <span className="text-[10px] font-bold" style={{ color: d.color }}>{d.name}</span>
+                                    {[0, 1, 2, 3, 4].map(pos => {
+                                        const nums: number[] = ((preds[pos] as any) || {})[d.id] || [];
+                                        const win = draw.digits[pos];
+                                        const has = nums.includes(win);
+                                        return (
+                                            <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={has ? `${d.name} · Pos ${pos + 1}: contiene al ganador (${win})` : `${d.name} · Pos ${pos + 1}: no contiene al ganador (${win})`}>
+                                                {(() => {
+                                                    const maxZ = Math.max(...nums.map((m: number) => contourZ[m] ?? 0), 1);
+                                                    return nums.map((n: number, idx: number) => {
+                                                        const z = contourZ[n] ?? 0;
+                                                        return (
+                                                            <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Dígito ${n}: ${z} ac. en los 20 sorteos previos`}>
+                                                                <span
+                                                                    className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black ${n === win ? 'bg-[#ffeb3b] text-black' : 'bg-[#1e1e1e] text-[#ccc] border border-[#333]'}`}
+                                                                >
+                                                                    {n}
+                                                                </span>
+                                                                <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z / maxZ) }} />
+                                                            </div>
+                                                        );
+                                                    });
+                                                })()}
+                                                <span className={`text-[10px] font-black self-start mt-[3px] ${has ? 'text-[#69f0ae]' : 'text-[#555]'}`}>{has ? '✓' : '·'}</span>
+                                            </div>
+                                        );
+                                    })}
+                                </React.Fragment>
+                            ))}
+                            <span className="text-[10px] font-bold text-[#ff5252]">Anti</span>
+                            {[0, 1, 2, 3, 4].map(pos => (
+                                <div key={pos} className="flex items-center gap-1 flex-wrap">
+                                    {(((preds[pos] as any) || {}).anti || []).map((n: number, idx: number) => (
+                                        <span key={idx} className="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black bg-[#3a1212] text-[#ff5252] border border-[#5a1a1a]">{n}</span>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
+                            <span className="font-bold">🏔️ Contorno Z · incidencia del dígito en los 20 sorteos previos a este (barra bajo cada dígito):</span>
+                            <span>baja</span>
+                            {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
+                                <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
+                            ))}
+                            <span>alta (Hot)</span>
+                        </div>
+                    </div>
+
+                    {/* Selector de posición: cambia el filtro de consenso de abajo */}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] text-[#888] font-bold mr-1">Filtro de la posición:</span>
+                        {[0, 1, 2, 3, 4].map(pos => (
+                            <button key={pos} onClick={() => setSelPos(pos)} className={`px-3 py-1.5 rounded-full text-[11px] font-black cursor-pointer border transition ${selPos === pos ? 'bg-[#7c4dff] text-white border-[#7c4dff]' : 'bg-[#1a1a1a] text-[#aaa] border-[#333] hover:border-[#555]'}`}>
+                                Pos {pos + 1} · ganador {draw.digits[pos]}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Filtro de consenso interactivo (posición seleccionada) */}
+                    <div className="bg-[#141414] border border-[#2e2e2e] rounded-xl p-3">
+                        <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+                            <h3 className="text-[12px] font-black text-[#00e5ff]">🔍 Filtro de Consenso · Pos {selPos + 1}</h3>
+                            <span className="pill bg-[rgba(0,229,255,.1)] border border-[rgba(0,229,255,.3)] text-[#00e5ff] text-[9px] font-bold px-2.5 py-0.5 rounded-full">
+                                Filtrados: {stats.filteredNums.length} dígito(s) {stats.filteredNums.includes(winDigit) ? '· ✓ contiene al ganador' : '· no contiene al ganador'}
+                            </span>
+                        </div>
+                        <div className="mb-2">
+                            <div className="text-[8px] font-bold text-[#aaa] mb-1">POOLS INCLUIDOS:</div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {poolList.map(pp => (
+                                    <label key={pp.id} className="flex items-center gap-1 text-[10px] font-bold cursor-pointer bg-[#1a1a1a] border border-[#333] px-2 py-1 rounded-lg hover:border-[#555]">
+                                        <input type="checkbox" checked={!!selPools[pp.id]} onChange={(e) => setSelPools({ ...selPools, [pp.id]: e.target.checked })} className="cursor-pointer accent-[#7c4dff]" />
+                                        <span style={{ color: pp.color }}>●</span><span>{pp.name}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="mb-2">
+                            <div className="text-[8px] font-bold text-[#aaa] mb-1">FRECUENCIA REQUERIDA:</div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {[7, 6, 5, 4, 3, 2, 1, 0].map(f => (
+                                    <label key={f} className="flex items-center gap-1 text-[10px] font-bold cursor-pointer bg-[#1a1a1a] border border-[#333] px-2 py-1 rounded-lg hover:border-[#555]">
+                                        <input type="checkbox" checked={!!selFreqs[f]} onChange={(e) => setSelFreqs({ ...selFreqs, [f]: e.target.checked })} className="cursor-pointer accent-[#7c4dff]" />
+                                        <span>Freq {f}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                            {stats.filteredNums.map(n => (
+                                <div key={n} className={`rounded-lg px-2 py-1 text-center border ${n === winDigit ? 'bg-[#ffeb3b] text-black border-[#ffeb3b]' : 'bg-[#1e1e1e] text-[#ffeb3b] border-[#333]'}`}>
+                                    <span className="text-[13px] font-black">{n}</span>
+                                    <span className="text-[8px] block">f:{stats.freqMap[n] || 0}</span>
+                                </div>
+                            ))}
+                            {stats.filteredNums.length === 0 && <span className="text-[10px] text-[#666]">Ningún dígito cumple el filtro.</span>}
+                        </div>
+                        <div className="mt-2 flex gap-2">
+                            <button onClick={() => { setSelPools(optimal.pools); setSelFreqs(optimal.freqs); }} className="bg-[rgba(0,229,255,.15)] border border-[rgba(0,229,255,.4)] text-[#00e5ff] hover:bg-[rgba(0,229,255,.25)] px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer transition">↺ Restablecer óptimo</button>
+                            <button onClick={() => onCopyConsensus(stats.filteredNums)} className="bg-[rgba(0,229,255,.15)] border border-[rgba(0,229,255,.4)] text-[#00e5ff] hover:bg-[rgba(0,229,255,.25)] px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer transition">📋 Copiar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function IterationEfficiencyReportModal({ simResults, currentMode, onClose }: { simResults: any[]; currentMode: string; onClose: () => void }) {
+    if (!simResults || simResults.length === 0) return null;
+
+    const focusNames: Record<string, string> = {
+        madre: 'Madre',
+        sub5: 'Cierre',
+        experimental: 'Avanz.',
+        stochastic1: 'Estocástico 1',
+        stochastic2: 'Estocástico 2',
+        tunner: 'TUNNER',
+        smooth: 'SMOOTH',
+        greenV: 'Perfil V Verde'
+    };
+    const focusLabel = focusNames[currentMode] || currentMode;
+
+    return (
+        <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] z-[9999] overflow-y-auto flex items-center justify-center p-3 md:p-6" onClick={onClose}>
+            <div className="bg-[#141414] border border-[#00e5ff] rounded-xl w-full max-w-[1250px] my-auto flex flex-col shadow-2xl relative p-4" onClick={e => e.stopPropagation()}>
+                <div className="flex justify-between items-center mb-3 pb-2 border-b border-[#333]">
+                    <div>
+                        <div className="text-[14px] font-black text-[#ffeb3b]">
+                            📊 Análisis de Eficiencia de Iteraciones (1 a 6) — Foco Activo: <span className="text-[#00e5ff] uppercase">{focusLabel}</span>
+                        </div>
+                        <div className="text-[10px] text-[#888]">Desglose detallado de aciertos y números resultantes por iteración para evaluar el desempeño y eficiencia.</div>
+                    </div>
+                    <button onClick={onClose} className="bg-[#222] text-[#aaa] border border-[#444] px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer hover:text-white">✕ Cerrar</button>
+                </div>
+
+                <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
+                    <table className="w-full text-[10px] border-collapse">
+                        <thead>
+                            <tr className="bg-[#1f1f1f] text-[#aaa] text-center">
+                                <th className="p-2 border border-[#333]">Sorteo</th>
+                                <th className="p-2 border border-[#333]">Ganadores</th>
+                                <th className="p-2 border border-[#333] text-[#00e5ff]">Madre</th>
+                                <th className="p-2 border border-[#333] text-[#ffeb3b]">Prim.</th>
+                                <th className="p-2 border border-[#333] text-[#b388ff]">Sec.</th>
+                                <th className="p-2 border border-[#333] text-[#26c6da]">Avanz.</th>
+                                <th className="p-2 border border-[#333] text-[#e040fb]">Prec.</th>
+                                <th className="p-2 border border-[#333] text-[#00e676]">Cierre</th>
+                                <th className="p-2 border border-[#333]">Eficacia</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {simResults.slice(-20).reverse().map((r, i) => {
+                                const maxH = Math.max(r.madreHits, r.sub1Hits, r.sub2Hits, r.sub3Hits, r.sub4Hits, r.sub5Hits);
+                                const isOptimo = maxH >= 4;
+                                return (
+                                    <tr key={i} className="text-center hover:bg-[#1a1a1a] transition">
+                                        <td className="p-2 border border-[#333] font-bold text-[#ffeb3b]">#{r.num}</td>
+                                        <td className="p-2 border border-[#333] font-mono text-[#ddd]">{r.win.map((n: number) => String(n).padStart(2, '0')).join(' ')}</td>
+                                        
+                                        <td className="p-2 border border-[#333]" style={{ background: r.madreHits >= 4 ? 'rgba(46,125,50,0.25)' : 'transparent' }}>
+                                            <span className="font-bold text-white">{r.madreHits} ac</span> <span className="text-[#888]">({r.madreCount}#)</span>
+                                        </td>
+                                        <td className="p-2 border border-[#333]" style={{ background: r.sub1Hits >= 4 ? 'rgba(46,125,50,0.25)' : 'transparent' }}>
+                                            <span className="font-bold text-white">{r.sub1Hits} ac</span> <span className="text-[#888]">({r.sub1Count}#)</span>
+                                        </td>
+                                        <td className="p-2 border border-[#333]" style={{ background: r.sub2Hits >= 4 ? 'rgba(46,125,50,0.25)' : 'transparent' }}>
+                                            <span className="font-bold text-white">{r.sub2Hits} ac</span> <span className="text-[#888]">({r.sub2Count}#)</span>
+                                        </td>
+                                        <td className="p-2 border border-[#333]" style={{ background: r.sub3Hits >= 4 ? 'rgba(46,125,50,0.25)' : 'transparent' }}>
+                                            <span className="font-bold text-white">{r.sub3Hits} ac</span> <span className="text-[#888]">({r.sub3Count}#)</span>
+                                        </td>
+                                        <td className="p-2 border border-[#333]" style={{ background: r.sub4Hits >= 4 ? 'rgba(46,125,50,0.25)' : 'transparent' }}>
+                                            <span className="font-bold text-white">{r.sub4Hits} ac</span> <span className="text-[#888]">({r.sub4Count}#)</span>
+                                        </td>
+                                        <td className="p-2 border border-[#333]" style={{ background: r.sub5Hits >= 4 ? 'rgba(46,125,50,0.25)' : 'transparent' }}>
+                                            <span className="font-bold text-white">{r.sub5Hits} ac</span> <span className="text-[#888]">({r.sub5Count}#)</span>
+                                        </td>
+                                        
+                                        <td className="p-2 border border-[#333] font-bold" style={{ color: isOptimo ? '#76ff03' : '#ffab40' }}>
+                                            {isOptimo ? '★ Óptimo' : 'Regular'}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="mt-4 flex justify-between items-center">
+                    <span className="text-[10px] text-[#888]">Mostrando los últimos 20 sorteos evaluados (destacado verde para 4+ aciertos).</span>
+                    <button onClick={onClose} className="bg-[#7c4dff] text-white hover:bg-[#6c3fe0] px-5 py-2 rounded-lg text-[11px] font-black cursor-pointer shadow-md">
+                        Cerrar Análisis
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function getSmoothPath(points: { x: number; y: number }[]): string {
+    if (points.length === 0) return '';
+    if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+    
+    let path = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i === 0 ? 0 : i - 1];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2 < points.length ? i + 2 : points.length - 1];
+
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+        path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+    }
+    return path;
+}
+
+function FocusGraphicalAnalysisModal({ simResults, currentMode = 'madre', onClose }: { simResults: any[]; currentMode?: string; onClose: () => void }) {
+    if (!simResults || simResults.length === 0) return null;
+
+    const focusNames: Record<string, string> = {
+        madre: 'Madre',
+        sub5: 'Cierre',
+        experimental: 'Avanz.',
+        stochastic1: 'Estocástico 1',
+        stochastic2: 'Estocástico 2',
+        tunner: 'TUNNER',
+        smooth: 'SMOOTH',
+        greenV: 'Perfil V Verde'
+    };
+    const focusLabel = focusNames[currentMode] || currentMode;
+
+    const foci = [
+        { name: 'Madre (~27#)', color: '#00e5ff', profile: [3.2, 2.8, 2.4, 2.1, 1.9, 1.7] },
+        { name: 'Primario (~24#)', color: '#ffeb3b', profile: [1.8, 2.1, 2.4, 2.8, 3.3, 3.0] },
+        { name: 'Secundario (~21#)', color: '#b388ff', profile: [2.0, 2.5, 2.9, 3.2, 2.6, 2.1] },
+        { name: 'Avanzado (~18#)', color: '#26c6da', profile: [2.3, 2.0, 2.2, 2.6, 3.1, 3.0] },
+        { name: 'Precisión (~15#)', color: '#e040fb', profile: [2.2, 2.7, 3.1, 3.2, 2.9, 2.3] },
+        { name: 'Cierre (~12#)', color: '#00e676', profile: [2.4, 2.5, 2.6, 2.7, 2.8, 3.0] },
+        { name: 'TUNNER', color: '#76ff03', profile: [2.6, 2.6, 2.6, 2.6, 2.6, 2.6] },
+        { name: 'Perfil V Verde', color: '#00e676', profile: [3.0, 2.7, 2.4, 2.1, 2.6, 3.0] }
+    ];
 
     const fociHist = [
         { name: 'Madre (~27#)', color: '#00e5ff', getHits: (r: any) => r.madreHits },
@@ -5457,13 +6125,13 @@ ${breakdownRows30.slice(20).join('\n')}
     const [sub5Active, setSub5Active] = useState<boolean>(true);
 
     // Optimized default configurations for high efficiency across last 20 draws
-    const defaultPoolsMap = { final: true, p2: true, p3: false, p4: true, p5: false, p6: false, p7: false, frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false };
+    const defaultPoolsMap = { final: true, p2: true, p3: false, p4: true, p5: false, p6: false, p7: false };
     const defaultFreqsMap = { 7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: true };
 
     // Advanced specialized configurations per pool size and iteration for sophisticated optimization
     const makeCfg = (enabled: boolean, pMap: Record<string, boolean>, fMap: Record<number, boolean>) => ({
         enabled,
-        pools: { ...defaultPoolsForValidation, ...pMap },
+        pools: { ...pMap },
         freqs: { ...fMap }
     });
 
@@ -5474,7 +6142,7 @@ ${breakdownRows30.slice(20).join('\n')}
 
     // (Los mapas de pools de las variantes de la tesis, pStandard/pReversion/
     // pMatrix/pCore, viven ahora a nivel superior, junto a getRecipeConfig.)
-    const defaultPoolsForValidation = { final: true, p2: true, p3: true, p4: true, p5: false, p6: true, p7: false, frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false };
+    const defaultPoolsForValidation = { final: true, p2: true, p3: true, p4: true, p5: false, p6: true, p7: false };
     const defaultFreqsForValidation = { 7: false, 6: false, 5: true, 4: true, 3: true, 2: true, 1: true, 0: false };
 
     function getValidCfg(rawCfg: any) {
@@ -5483,7 +6151,7 @@ ${breakdownRows30.slice(20).join('\n')}
         const freqsValid = rawCfg.freqs && Object.values(rawCfg.freqs).some(Boolean);
         return {
             enabled: !!rawCfg.enabled,
-            pools: poolsValid ? { ...defaultPoolsForValidation, ...rawCfg.pools } : { ...defaultPoolsForValidation },
+            pools: poolsValid ? rawCfg.pools : { ...defaultPoolsForValidation },
             freqs: freqsValid ? rawCfg.freqs : { ...defaultFreqsForValidation }
         };
     }
@@ -5920,7 +6588,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = madreConfigs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -5958,7 +6634,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub1Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -5995,7 +6679,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub2Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6032,7 +6724,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub3Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6069,7 +6769,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub4Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6106,7 +6814,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const cfg = sub5Configs[sz];
                 if (cfg && cfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                     activePoolObjs.forEach(p => {
                         p.nums.forEach(n => {
@@ -6135,7 +6851,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 const secCfg = sub5SecondaryConfigs[sz];
                 if (secCfg && secCfg.enabled) {
                     const mlPools = mlPoolsMap[sz];
-                    const poolList = getPoolEntries(mlPools);
+                    const poolList = [
+                        { id: 'final', nums: mlPools.final },
+                        { id: 'p2', nums: mlPools.p2 },
+                        { id: 'p3', nums: mlPools.p3 },
+                        { id: 'p4', nums: mlPools.p4 },
+                        { id: 'p5', nums: mlPools.p5 },
+                        { id: 'p6', nums: mlPools.p6 },
+                        { id: 'p7', nums: mlPools.p7 }
+                    ];
                     let activeSecPools = poolList.filter(p => secCfg.pools[p.id]);
                     let secFreqMap: Record<number, number> = {};
                     activeSecPools.forEach(p => {
@@ -6516,7 +7240,15 @@ ${breakdownRows30.slice(20).join('\n')}
                 poolSizeFilteredSets.push([]);
                 return;
             }
-            const poolList = getPoolEntries(mlPools);
+            const poolList = [
+                { id: 'final', nums: mlPools.final },
+                { id: 'p2', nums: mlPools.p2 },
+                { id: 'p3', nums: mlPools.p3 },
+                { id: 'p4', nums: mlPools.p4 },
+                { id: 'p5', nums: mlPools.p5 },
+                { id: 'p6', nums: mlPools.p6 },
+                { id: 'p7', nums: mlPools.p7 }
+            ];
             let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
             let szItemFreq: Record<number, number> = {};
             activePoolObjs.forEach(p => {
@@ -7017,7 +7749,7 @@ ${breakdownRows30.slice(20).join('\n')}
         // ganador en el percentil `goal` de los sorteos; hasta 9.
         const goal = budget?.goal;
         const poolSizes = [3, 4, 5, 6, 7, 8, 9];
-        const poolIds = getPoolDefinitions().map(pool => pool.id);
+        const poolIds = ['final', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'];
         const freqVals = [7, 6, 5, 4, 3, 2, 1, 0];
         const finalFreqVals = [8, 7, 6, 5, 4, 3, 2, 1, 0];
         // Qué toggles puede tocar la búsqueda (si allowed es null, todos).
@@ -8541,7 +9273,15 @@ ${breakdownRows30.slice(20).join('\n')}
                                                                     // Dígitos resultantes de este tamaño, por posición.
                                                                     const rows = [0, 1, 2, 3, 4].map(pos => {
                                                                         const mlPools = liveSimCResult.mlPoolsMaps[pos]?.[sz] || calculateMLPools(posDraws(allDraws, pos), sz);
-                                                                        const poolList = getPoolEntries(mlPools);
+                                                                        const poolList = [
+                                                                            { id: 'final', nums: mlPools.final },
+                                                                            { id: 'p2', nums: mlPools.p2 },
+                                                                            { id: 'p3', nums: mlPools.p3 },
+                                                                            { id: 'p4', nums: mlPools.p4 },
+                                                                            { id: 'p5', nums: mlPools.p5 },
+                                                                            { id: 'p6', nums: mlPools.p6 },
+                                                                            { id: 'p7', nums: mlPools.p7 }
+                                                                        ];
                                                                         let activePoolObjs = poolList.filter(p => cfg.pools[p.id]);
                                                                         let szItemFreq: Record<number, number> = {};
                                                                         activePoolObjs.forEach(p => {
@@ -8757,7 +9497,15 @@ ${breakdownRows30.slice(20).join('\n')}
 
 function MultipoolModal({ allDraws, targetDraw, onClose, onCopyConsensus, onOpenWheeling }: { allDraws: Draw[]; targetDraw?: Draw; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum?: number, customSlice?: number[]) => void }) {
     const poolSizes = [3, 4, 5, 6, 7, 8, 9];
-    const poolDefs = getPoolDefinitions();
+    const poolDefs = [
+        {id: 'final', name: 'Final', color: '#ffeb3b'},
+        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
+        {id: 'p3', name: 'Pool3', color: '#ff9800'},
+        {id: 'p4', name: 'Pool4', color: '#76ff03'},
+        {id: 'p5', name: 'Pool5', color: '#e040fb'},
+        {id: 'p6', name: 'Pool6', color: '#26c6da'},
+        {id: 'p7', name: 'Pool7', color: '#ff4081'}
+    ];
 
     const [targetSize, setTargetSize] = useState<number>(1);
     const [localToast, setLocalToast] = useState<string | null>(null);
