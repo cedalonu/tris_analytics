@@ -1365,9 +1365,16 @@ function getPoolsForDraw(allDraws: Draw[], drawNum: number | null, poolSize: num
     if (drawNum != null && drawNum > 0) {
         const idx = indexOfNum(pDraws, drawNum);
         if (idx >= 0) {
-            return getPrediction(drawNum, pDraws, poolSize, pos) || calculateMLPools(pDraws.slice(0, idx), poolSize);
+            const prior = pDraws.slice(0, idx);
+            const stored = getPrediction(drawNum, pDraws, poolSize, pos);
+            if (!stored) return calculateMLPools(prior, poolSize);
+            const extended = calculateMLPools(prior, poolSize);
+            return { ...stored, frequency: extended.frequency, longAbsence: extended.longAbsence, shortAbsence: extended.shortAbsence, balanced: extended.balanced, recentFrequency: extended.recentFrequency, balanced8020: extended.balanced8020, balanced7030: extended.balanced7030 };
         } else {
-            return getPrediction(drawNum, pDraws, poolSize, pos) || calculateMLPools(pDraws, poolSize);
+            const stored = getPrediction(drawNum, pDraws, poolSize, pos);
+            if (!stored) return calculateMLPools(pDraws, poolSize);
+            const extended = calculateMLPools(pDraws, poolSize);
+            return { ...stored, frequency: extended.frequency, longAbsence: extended.longAbsence, shortAbsence: extended.shortAbsence, balanced: extended.balanced, recentFrequency: extended.recentFrequency, balanced8020: extended.balanced8020, balanced7030: extended.balanced7030 };
         }
     }
     return calculateMLPools(pDraws, poolSize);
