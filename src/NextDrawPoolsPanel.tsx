@@ -11,8 +11,8 @@ const METHODS:{id:MethodKey;name:string;detail:string}[]=[
 {id:"short-absence",name:"Ausencia corta",detail:"Prioriza dígitos vistos más recientemente"},
 {id:"balanced",name:"Balanceado base",detail:"Frecuencia reciente + ausencia normalizada"},
 {id:"recent-frequency",name:"Frecuencia reciente",detail:"Conteo dentro de la ventana seleccionada"},
-{id:"balanced-80-20",name:"Balanceado 80/20",detail:"80% frecuencia reciente · 20% ausencia"},
-{id:"balanced-70-30",name:"Balanceado 70/30",detail:"70% frecuencia reciente · 30% ausencia"}];
+{id:"balanced-80-20",name:"Balanceado 20/80",detail:"20% frecuencia reciente · 80% ausencia"},
+{id:"balanced-70-30",name:"Balanceado 30/70",detail:"30% frecuencia reciente · 70% ausencia"}];
 const LEGACY_POOLS:{id:LegacyPoolKey;name:string;detail:string}[]=[
 {id:"final",name:"Final",detail:"Consenso dinámico de los pools históricos"},
 {id:"p2",name:"Pool2 HOT",detail:"Frecuencia + co-ocurrencia"},
