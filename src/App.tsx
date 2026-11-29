@@ -1473,7 +1473,8 @@ export default function App() {
     
     // Chart visibility state
     const [chartVisibility, setChartVisibility] = useState<Record<string, boolean>>({
-        final: true, p2: true, p3: true, p4: true, p5: true, p6: true, p7: true
+        final: true, p2: true, p3: true, p4: true, p5: true, p6: true, p7: true,
+        frequency: true, longAbsence: true, shortAbsence: true, balanced: true, recentFrequency: true, balanced8020: true, balanced7030: true
     });
 
     // Consensus Frequency Filter state (User Request #9)
@@ -1984,7 +1985,7 @@ export default function App() {
                                 ))}
                                 {pools.filter(p => p.pos === 0).map(rowPool => {
                                     const isAnti = rowPool.id === 'anti';
-                                    const short = rowPool.id === 'final' ? 'Final' : (isAnti ? 'Anti' : `Pool${String(rowPool.id).replace('p', '')}`);
+                                    const short = isAnti ? 'Anti' : (getPoolDefinitions().find(pool => pool.id === rowPool.id)?.name ?? rowPool.id);
                                     return (
                                         <React.Fragment key={rowPool.id}>
                                             <span className="text-[10px] font-bold" style={{ color: rowPool.accent }}>{short}</span>
@@ -2223,7 +2224,7 @@ export default function App() {
                                     <tbody>
                                         {sorteos.slice().reverse().map(s => {
                                             const preds = getPoolsForDrawAllPos(allDraws, s.num, poolSize);
-                                            // Por posición: ¿cuántos de los 7 pools contienen el dígito ganador?
+                                            // Por posición: ¿cuántos de los 14 pools contienen el dígito ganador?
                                             const posContain = [0, 1, 2, 3, 4].map(pos => {
                                                 const pr = preds[pos];
                                                 const poolsArr = [pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030];
