@@ -1,7 +1,7 @@
 # Fase 10 — Cartera prospectiva congelada
 
 **Branch:** `research-core-v1`  
-**Estado al corte:** ledger/continuidad verificados; panel con lectura dinámica de snapshot publicado; CI y deploy aprobados para commit `40f3d98f` (run `46222781672`). Pages artifact `15295060142` inspeccionado y reporta el resultado de 37012 (15 forecasts resueltos; 2 hits vs 5 baseline; siguiente objetivo 37013 con 17/20 forecasts). Se detectó que la copia `public/data/canonical` estaba atrasada en 37009 aunque `data/canonical` ya estaba en 37012; se corrigió el workflow de ciclo live para copiar el snapshot validado a ambos directorios. La validación de ese arreglo está en CI. Browser visual externo no verificable con las herramientas disponibles.
+**Estado al corte:** ledger/continuidad verificados; panel con lectura dinámica de snapshot publicado; CI y deploy aprobados para commit `40f3d98f` (run `46222781672`). Pages artifact `15295060142` inspeccionado y reporta el resultado de 37012 (15 forecasts resueltos; 2 hits vs 5 baseline; siguiente objetivo 37013 con 17/20 forecasts). Se detectó que la copia `public/data/canonical` estaba atrasada en 37009 aunque `data/canonical` ya estaba en 37012; se corrigió el workflow live y quedó verificado: Pages artifact `15294737040` contiene CSV y manifest al corte 37012. CI/deploy run `46223024114` éxito. Browser visual externo no verificable con las herramientas disponibles.
 
 ## Auditoría del motor
 - `src/research/prospective-portfolio-monitor.ts`: manifiesto de cartera congelada con IDs y configuraciones, validación de configuración, resumen por bloques y métricas descriptivas.
@@ -33,7 +33,7 @@
 - [x] Conexión de publicación de ledger snapshot al dashboard (CI/deploy run 46222781672; Pages artifact contiene reporte, manifiesto, forecasts, results y concordancia).
 - [x] Resolver prospectivamente el concurso 37012: 15/20 oportunidades congeladas, 15 forecasts resueltos, 75% cobertura; 2 hits (13.33%) contra 5 baseline (33.33%), delta -20 pp. Un solo concurso, evidencia descriptiva insuficiente.
 - [x] Forecast siguiente objetivo 37013: 17/20 miembros con forecast; 3 omitidos.
-- [ ] Validar el arreglo de sincronización `public/data/canonical` vs `data/canonical` en workflow live run después del commit `cc971a51`.
+- [x] Validar sincronización `public/data/canonical` vs `data/canonical`: live cycle run `46223024121` exitoso; commit bot `81b142ca`; Pages artifact `15294737040` contiene CSV/manifiesto 37012.
 - [x] Primera resolución prospectiva (37012) y cobertura/baseline pareado descriptivos; continuar acumulación, no inferencia.
 - [ ] Acumular bloques prospectivos con volumen suficiente; no inferir ventaja del resultado de un solo concurso.
 - [ ] Evidencia prospectiva suficiente; sin afirmaciones de edge ni EV.
@@ -78,5 +78,5 @@ Resultado de un solo concurso, parcial por omisiones; no prueba ventaja ni calib
 - Se añadió sección que carga el reporte Markdown del ledger publicado, con estados de carga, error y éxito.
 - Workflow deploy copia snapshot desde el artifact CI; Pages artifact `15294566379` inspeccionado y contiene `research-preview/data/phase10/latest-report.md`, manifiesto, forecasts JSONL y concordancia. Reporte confirma último sorteo 37011, target 37012, 15/20 forecasts, 5 omitidos y 0 resueltos.
 - Build y despliegue aprobados para commit `40f3d98f` (run `46222781672`). El panel recibe snapshot publicado; no es live.
-- Hallazgo adicional: en el artifact desplegado el `public/data/canonical/source-manifest.json` todavía mostraba corte 37009, mientras el reporte del ledger ya estaba en 37012. Se añadió sincronización de `public/data/canonical/Tris.csv` y manifest al workflow `tris-live-prospective.yml` (commit `cc971a51`); checks y despliegue de esta corrección están pendientes.
+- Hallazgo adicional: en el artifact desplegado el `public/data/canonical/source-manifest.json` todavía mostraba corte 37009, mientras el reporte del ledger ya estaba en 37012. Se añadió sincronización de `public/data/canonical/Tris.csv` y manifest al workflow `tris-live-prospective.yml` (commit `cc971a51`); live cycle `46223024121` y deploy `46223024114` exitosos. Pages artifact `15294737040` verifica el CSV/manifest en 37012 y report phase10 actualizado.
 - Inspección visual del navegador continúa pendiente; no se declara verificación visual.
