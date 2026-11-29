@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { Draw, PoolMethod, Validation } from "../research-core";
+import type { Draw, ResearchPoolMethod, Validation } from "../research-core";
 import { evaluatePool } from "../research-core";
 import { createInaContext, type DatasetSnapshot } from "./ina-contracts";
 import { buildInaPoolEvaluation } from "./ina-pool-evaluation";
@@ -26,7 +26,7 @@ const snapshot: DatasetSnapshot = {
   latestDrawId: 1079,
 };
 const validation: Validation = { valid: draws, errors: [], warnings: [] };
-const methods: PoolMethod[] = ["frequency", "recent-frequency", "long-absence", "short-absence", "balanced"];
+const methods: ResearchPoolMethod[] = ["frequency", "recent-frequency", "long-absence", "short-absence", "balanced", "balanced-80-20", "balanced-70-30"];
 
 test("INA pool output exactly wraps existing walk-forward evaluations", () => {
   const context = createInaContext({ snapshot, validation, builtAt: "2026-01-01T00:01:00.000Z" });
