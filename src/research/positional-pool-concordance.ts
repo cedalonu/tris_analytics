@@ -3,7 +3,7 @@
  * Pools for target draw t are built exclusively from draws with drawId < t.
  * Rankings are precomputed incrementally so long histories remain tractable.
  */
-import {RESEARCH_POOL_METHODS,buildResearchPool,type Draw,type Digit,type Pos,type ResearchPoolMethod} from "../research-core";
+import {RESEARCH_POOL_METHODS,buildResearchPools,type Draw,type Digit,type Pos,type ResearchPoolMethod} from "../research-core";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
 import type {PositionalRegimeStabilityReport} from "./positional-regime-stability";
 
@@ -52,10 +52,12 @@ function precomputeRanks(draws:Draw[],position:Pos,methods:ResearchPoolMethod[])
    if(i-1>=POOL_WINDOW){const removed=draws[i-1-POOL_WINDOW].digits[position];recent[removed]--;}
   }
   const recentLength=Math.min(i,POOL_WINDOW);
+  const specialMethods=methods.filter(method=>method==="balanced"||method==="recent-frequency"||method==="balanced-80-20"||method==="balanced-70-30");
+  const history=draws.slice(Math.max(0,i-2*POOL_WINDOW),i).map(draw=>draw.digits[position]);
+  const specialPools=buildResearchPools(history,specialMethods,10,POOL_WINDOW);
   for(const method of methods){
    if(method==="balanced"||method==="recent-frequency"||method==="balanced-80-20"||method==="balanced-70-30"){
-    const history=draws.slice(Math.max(0,i-2*POOL_WINDOW),i).map(draw=>draw.digits[position]);
-    const ranking=buildResearchPool(history,method,10,POOL_WINDOW);
+    const ranking=specialPools[method]??[];
     const ranks=result.get(method)!;
     ranking.forEach((digit,rank)=>{ranks[i*10+digit]=rank;});
     continue;
