@@ -1,0 +1,76 @@
+name: TRIS frozen prospective portfolio
+
+on:
+  schedule:
+    # Runs after the canonical-history refresh window; hourly continuity.
+    - cron: '45 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: tris-frozen-portfolio-research-core-v1
+  cancel-in-progress: false
+
+jobs:
+  prospective-portfolio:
+    if: github.ref == 'refs/heads/research-core-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Restore latest successful frozen portfolio ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          previous_run_id=$(gh run list \
+            --repo "$GITHUB_REPOSITORY" \
+            --workflow "TRIS frozen prospective portfolio" \
+            --branch research-core-v1 \
+            --status success \
+            --limit 1 \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')
+          if [ -n "$previous_run_id" ]; then
+            echo "Restoring frozen portfolio ledger from run $previous_run_id"
+            gh run download "$previous_run_id" \
+              --repo "$GITHUB_REPOSITORY" \
+              --name tris-frozen-prospective-portfolio-ledger \
+              --dir restored-ledger
+            test -d restored-ledger/data/prospective-portfolio
+            mkdir -p data/prospective-portfolio
+            cp -a restored-ledger/data/prospective-portfolio/. data/prospective-portfolio/
+          else
+            echo "No prior portfolio ledger: first-run bootstrap against canonical CSV."
+          fi
+      - name: Run frozen portfolio against validated canonical history
+        run: |
+          set -euo pipefail
+          test -s data/canonical/Tris.csv
+          npm run research:prospective-portfolio -- data/canonical/Tris.csv data/prospective-portfolio
+      - name: Summarize frozen portfolio state
+        if: always()
+        run: |
+          echo "## TRIS — cartera prospectiva congelada" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f data/prospective-portfolio/latest-report.md ]; then
+            cat data/prospective-portfolio/latest-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report was produced; inspect preceding steps." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload append-only frozen portfolio ledger
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-frozen-prospective-portfolio-ledger
+          path: data/prospective-portfolio/
+          if-no-files-found: error
+          retention-days: 90
