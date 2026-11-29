@@ -11,16 +11,19 @@ const phases=[{phase:"discovery",start:minTrain,end:discoveryEnd},{phase:"valida
 const windows=[50,100,200],budgets=[3,5,7],methods:ResearchPoolMethod[]=["long-absence","short-absence"],rows:any[]=[];
 for(let position=0;position<5;position++){
  const digits=draws.map(d=>d.digits[position]);
- for(const phase of phases)for(const method of methods)for(const budget of budgets){
-  let hitsByWindow=Object.fromEntries(windows.map(w=>[w,0])),meanJaccard=0,meanOverlap=0,exactRate=0;
+ for(const phase of phases)for(const method of methods){
+  const accum=Object.fromEntries(budgets.map(b=>[b,{hits:Object.fromEntries(windows.map(w=>[w,0])),jaccard:0,overlap:0,exact:0}]));
   for(let i=phase.start;i<phase.end;i++){
-   const sets:Digit[][]=[];
-   for(const w of windows){const history=digits.slice(Math.max(0,i-2*w),i),rankings=buildResearchPools(history,methods,10,w),set=rankings[method]!.slice(0,budget);sets.push(set);if(set.includes(digits[i]))hitsByWindow[w]++;}
-   const st=summarizeSetStability(sets);meanJaccard+=st.meanJaccard;meanOverlap+=st.meanOverlap;if(st.exactMatchRate===1)exactRate++;
+   // Compute rankings once per window and reuse the nested candidate sets for all budgets.
+   const rankingsByWindow=windows.map(w=>buildResearchPools(digits.slice(Math.max(0,i-2*w),i),methods,10,w)[method]!);
+   for(const budget of budgets){
+    const sets=rankingsByWindow.map(r=>r.slice(0,budget)),a=accum[budget];
+    for(let wi=0;wi<windows.length;wi++)if(sets[wi].includes(digits[i]))a.hits[windows[wi]]++;
+    const st=summarizeSetStability(sets);a.jaccard+=st.meanJaccard;a.overlap+=st.meanOverlap;if(st.exactMatchRate===1)a.exact++;
+   }
   }
   const n=phase.end-phase.start;
-  rows.push({position,phase:phase.phase,method,budget,meanDrawJaccard:meanJaccard/n,meanDrawOverlap:meanOverlap/n,exactAcrossWindows:exactRate/n,
-   hitRates:Object.fromEntries(windows.map(w=>[w,hitsByWindow[w]/n])),tested:n});
+  for(const budget of budgets){const a=accum[budget];rows.push({position,phase:phase.phase,method,budget,meanDrawJaccard:a.jaccard/n,meanDrawOverlap:a.overlap/n,exactAcrossWindows:a.exact/n,hitRates:Object.fromEntries(windows.map(w=>[w,a.hits[w]/n])),tested:n});}
  }
 }
 const sha=createHash("sha256").update(csv).digest("hex"),out={method:"tris-single-method-window-set-stability-v1",generatedAt:new Date().toISOString(),inputFile:basename(file),sha256:sha,validDraws:draws.length,drawRange:[draws[0].drawId,draws.at(-1)!.drawId],phases:phases.map(p=>({phase:p.phase,startDrawId:draws[p.start].drawId,endDrawId:draws[p.end-1].drawId,testedDraws:p.end-p.start})),methods,windows,budgets,rows,limitations:["All pools and target outcomes are computed using past draws only.","Window-level candidate overlap is descriptive; candidate sets are not independent.","Discovery is exploratory; validation and holdout are chronological and no formula is changed.","Digit inclusion is not prize probability, EV, or evidence of future advantage."]};
