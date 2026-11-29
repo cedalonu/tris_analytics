@@ -61,3 +61,20 @@ test("freezes the fourteen-output catalogue as seven methods plus seven legacy p
  assert.ok(resolved.every(row=>row.positionHitMask.length===5&&row.positionHits>=0&&row.positionHits<=5));
  assert.equal(JSON.stringify(snapshot.outputs),frozenBeforeResolution,"resolving results must not mutate any frozen method or pool");
 });
+
+test("reads and resolves immutable v1 ledger entries without rewriting them",()=>{
+ const legacyV1={
+  schema:"tris-output-ledger-v1" as const,targetDrawId:145,createdFromDrawId:144,
+  createdAt:"2026-11-28T00:00:00.000Z",
+  outputs:[{
+   id:"pool:frequency",kind:"pool" as const,poolId:"frequency" as const,label:"Frecuencia histórica",
+   positions:Array.from({length:5},(_,p)=>({position:(p+1) as 1|2|3|4|5,digits:[p,9] as Draw["digits"]})),
+   createdFromDrawId:144,targetDrawId:145,poolSize:2,windowSize:150,algorithmVersion:"tris-positional-pools-v1"
+  }]
+ };
+ const before=JSON.stringify(legacyV1.outputs);
+ const resolved=resolveSnapshot(legacyV1,[4,5,6,7,8],"2026-11-28T03:00:00.000Z");
+ assert.equal(resolved.length,1);
+ assert.equal(resolved[0].outputId,"pool:frequency");
+ assert.equal(JSON.stringify(legacyV1.outputs),before,"reading v1 snapshots must not rewrite their frozen outputs");
+});
