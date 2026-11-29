@@ -2,7 +2,7 @@ import type {PositionalPoolConcordanceReport,PositionalPoolBlockRow} from "./pos
 import type {PositionalPoolNullMetric} from "./positional-pool-null-controls";
 
 export interface PositionalPoolCircularShiftMetricResult {
- metric:PositionalPoolNullMetric;support:number;observedCorrelation:number|null;
+ metric:PositionalPoolNullMetric;support:number;gapCount:number;observedCorrelation:number|null;
  nullMean:number|null;nullSd:number|null;nullP025:number|null;nullMedian:number|null;nullP975:number|null;
  exceedances:number;replications:number;empiricalTwoSidedTailRate:number|null;status:"evaluated"|"insufficient-support"|"non-contiguous-blocks";
 }
@@ -36,8 +36,11 @@ export function analyzePositionalPoolCircularShiftControls(report:PositionalPool
   const rows=report.blocks.filter(r=>groupKey(r)===key).sort((a,b)=>a.blockIndex-b.blockIndex);
   const [regimeId,pos,method,size]=JSON.parse(key) as [string,number,string,number],results:PositionalPoolCircularShiftMetricResult[]=[];
   for(const metric of metrics){
-   const {x,y,indices}=values(rows,metric),contiguous=indices.every((v,i)=>i===0||v===indices[i-1]+1);
-   const observed=contiguous&&x.length>=minimumPairs?corr(x,y):null,random=rng((seed+groupIndex*1000003+metrics.indexOf(metric)*7919)>>>0),nulls:number[]=[];
+   const {x,y,indices}=values(rows,metric);
+   // Shift the ordered sequence of complete observations. Missing/unsupported blocks are not
+   // imputed; gapCount makes the compressed time spacing explicit in every metric result.
+   const gapCount=indices.slice(1).filter((v,i)=>v>indices[i]+1).length;
+   const observed=x.length>=minimumPairs?corr(x,y):null,random=rng((seed+groupIndex*1000003+metrics.indexOf(metric)*7919)>>>0),nulls:number[]=[];
    if(observed!==null&&x.length>=3){
     for(let rep=0;rep<replications;rep++){
      const offset=1+Math.floor(random()*(y.length-1));
@@ -47,21 +50,21 @@ export function analyzePositionalPoolCircularShiftControls(report:PositionalPool
    }
    const mean=nulls.length?nulls.reduce((a,b)=>a+b,0)/nulls.length:null;
    const exceed=observed===null?0:nulls.filter(v=>Math.abs(v)>=Math.abs(observed)).length;
-   results.push({metric,support:x.length,observedCorrelation:observed,nullMean:mean,
+   results.push({metric,support:x.length,gapCount,observedCorrelation:observed,nullMean:mean,
     nullSd:nulls.length?Math.sqrt(nulls.reduce((a,v)=>a+(v-mean!)**2,0)/nulls.length):null,
     nullP025:percentile(nulls,.025),nullMedian:percentile(nulls,.5),nullP975:percentile(nulls,.975),
     exceedances:exceed,replications:nulls.length,empiricalTwoSidedTailRate:observed===null||!nulls.length?null:(exceed+1)/(nulls.length+1),
-    status:!contiguous?"non-contiguous-blocks":observed===null?"insufficient-support":"evaluated"});
+    status:observed===null?"insufficient-support":"evaluated"});
   }
   groups.push({regimeId,position:Number(pos),method,poolSize:Number(size),metrics:results});groupIndex++;
  }
- return{method:"within-series-circular-shift-null-control-v1",seed,replications,minimumPairs,groups,limitations:[
-  "El segundo vector se desplaza circularmente por un offset distinto de cero dentro de cada serie; conserva exactamente sus valores y su orden cíclico, rompiendo la alineación original con el primer vector.",
-  "Solo se evalúan grupos con pares completos y bloques consecutivos; no se rellenan ni se puentean huecos.",
-  "El desplazamiento circular conserva la secuencia interna pero introduce una unión artificial entre el último y el primer bloque; con series cortas, la resolución de offsets es limitada.",
-  "Este control supone que los desplazamientos temporales son comparables bajo una hipótesis de invariancia aproximada; cambios de régimen y tendencias pueden invalidar esa interpretación.",
+ return{method:"within-series-valid-observation-circular-shift-null-control-v2",seed,replications,minimumPairs,groups,limitations:[
+  "El desplazamiento circular se aplica a la secuencia cronológica ordenada de observaciones completas de cada métrica; cada réplica usa un offset distinto de cero y conserva exactamente los valores y su orden cíclico.",
+  "Los bloques sin pares completos no se rellenan ni se imputan. La secuencia válida se comprime y el número de huecos entre observaciones se informa por métrica; por ello, un offset representa observaciones válidas, no una distancia fija de concursos.",
+  "El desplazamiento introduce una unión artificial entre el último y el primer valor; con series cortas, la resolución de offsets es limitada.",
+  "Este control supone que los desplazamientos dentro de la secuencia observada son comparables bajo invariancia aproximada; cambios de régimen, tendencias y huecos irregulares pueden limitar esa interpretación.",
   "La tasa de cola empírica con corrección +1 es un diagnóstico Monte Carlo, no un p-valor confirmatorio; no corrige multiplicidad.",
-  "Debe leerse junto al control de permutación de fase 32: ambos responden preguntas distintas y ninguno por sí solo establece predictibilidad.",
+  "Debe leerse junto al control de permutación: ambos responden preguntas distintas y ninguno por sí solo establece predictibilidad.",
   "No modifica pronósticos, candidatos, pesos, portafolios o ledger y no usa APIs ni datos externos."
  ]};
 }
