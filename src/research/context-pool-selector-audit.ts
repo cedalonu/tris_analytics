@@ -15,6 +15,7 @@ export function summarizeContextPoolRates(rows:ContextPoolObservation[]):Context
 }
 /** Discovery-only pool choice per context; ties use lexical pool ID for reproducibility. */
 export function learnContextSelector(discovery:ContextPoolObservation[],minimumSupport=20,fallbackPool="frequency"):ContextSelectorRule[] {
+ if(!Number.isInteger(minimumSupport)||minimumSupport<1)throw new Error("minimumSupport must be a positive integer");
  const rates=summarizeContextPoolRates(discovery), contexts=[...new Set(discovery.map(x=>x.context))].sort();
  return contexts.map(context=>{const eligible=rates.filter(r=>r.context===context&&r.tested>=minimumSupport).sort((a,b)=>b.hitRate-a.hitRate||a.pool.localeCompare(b.pool));const best=eligible[0];return{context,selectedPool:best?.pool??fallbackPool,discoveryTested:best?.tested??0,discoveryHits:best?.hits??0,discoveryRate:best?.hitRate??0,fallback:!best};});
 }
