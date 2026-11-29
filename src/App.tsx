@@ -416,10 +416,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { parseTrisCSV as parseCSV, type Draw } from './tris-csv';
 import { loadCanonicalTrisDataset } from './research/load-canonical-tris';
 import { mapCanonicalDrawsToApp } from './research/canonical-tris-app-adapter';
-import html2canvas from 'html2canvas';
-import { RandomForestClassifier } from 'ml-random-forest';
+// Dependencias pesadas (Excel y Random Forest) se cargan solo cuando el usuario las necesita.
 // Sin soluciones.ts (datos del motor original): el export de Comparativa usa [] en Tris.
-import * as XLSX from 'xlsx';
 import ResearchDashboard from './ResearchDashboard';
 import IntuitionDashboard from './IntuitionDashboard';
 import NextDrawPoolsPanel from './NextDrawPoolsPanel';
@@ -1512,9 +1510,38 @@ export default function App() {
     }
 
     useEffect(() => {
+        let cancelled = false;
+        const applyDraws = (rows: Draw[]) => {
+            if (cancelled || !rows.length) return;
+            setAllDraws(rows);
+            setSorteos(rows.slice(-20));
+            const last = rows[rows.length - 1];
+            setLastDrawInfo(last);
+            setNextNum(last.num + 1);
+            setDrawTime(getNextDrawTime(rows));
+            predCacheMap.clear();
+        };
+
         async function initData() {
+            let hasCachedData = false;
             try {
-                // Cachés de versiones anteriores de las predicciones ocupan cuota sin usarse.
+                // 1) Apertura rápida: mostrar el histórico local antes de consultar la red.
+                try {
+                    const cachedCsv = localStorage.getItem('tris_csv_cache');
+                    if (cachedCsv) {
+                        const cachedRows = parseCSV(cachedCsv);
+                        if (cachedRows.length) {
+                            applyDraws(cachedRows);
+                            hasCachedData = true;
+                            setCsvImportError('Mostrando histórico local mientras se verifica la fuente canónica…');
+                            setLoading(false);
+                        }
+                    }
+                } catch (cacheError) {
+                    // La caché es opcional: continuar con la fuente canónica.
+                }
+
+                // Limpieza de cachés antiguas; no condiciona la disponibilidad de la pantalla.
                 try {
                     for (let i = localStorage.length - 1; i >= 0; i--) {
                         const k = localStorage.key(i);
@@ -1522,78 +1549,66 @@ export default function App() {
                     }
                 } catch (e) { /* ignorar */ }
 
-                let parsed: Draw[] | null = null;
-                let canonicalFailure: string | null = null;
+                // 2) Revalidación canónica en segundo plano.
                 try {
-                    // La aplicación principal usa el mismo CSV canónico verificado que INA.
                     const dataset = await loadCanonicalTrisDataset();
-                    setCanonicalInfo({ cutoff: dataset.manifest.latestDrawId, fetchedAt: dataset.manifest.fetchedAt, sha256: dataset.manifest.sha256 });
-                    parsed = mapCanonicalDrawsToApp(dataset.draws);
+                    if (cancelled) return;
+                    const canonicalRows = mapCanonicalDrawsToApp(dataset.draws);
+                    if (!canonicalRows.length) throw new Error('El histórico canónico no contiene sorteos válidos.');
                     const canonicalCsv = [
                         'CONCURSO,ID,R1,R2,R3,R4,R5,FECHA',
-                        ...parsed.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
-                    ].join('\n');
-                    try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* la sesión puede continuar sin caché */ }
+                        ...canonicalRows.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
+                    ].join('\\n');
+                    try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
+                    setCanonicalInfo({ cutoff: dataset.manifest.latestDrawId, fetchedAt: dataset.manifest.fetchedAt, sha256: dataset.manifest.sha256 });
                     setCsvImportError(null);
-                } catch (error) {
-                    setCanonicalInfo(null);
-                    canonicalFailure = error instanceof Error ? error.message : 'error desconocido';
-                    const cachedCsv = localStorage.getItem('tris_csv_cache');
-                    if (cachedCsv) {
-                        parsed = parseCSV(cachedCsv);
-                        setCsvImportError('Fuente canónica no verificable; se usa caché local que puede estar desactualizada. ' + canonicalFailure);
-                    } else {
-                        setCsvImportError('No se pudo cargar el histórico canónico verificado y no hay caché local. ' + canonicalFailure);
-                    }
-                }
-
-                if (parsed?.length) {
-                    setAllDraws(parsed);
-                    setSorteos(parsed.slice(-20));
-                    const last = parsed[parsed.length - 1];
-                    setLastDrawInfo(last);
-                    setNextNum(last.num + 1);
-                    setDrawTime(getNextDrawTime(parsed));
-                    const lastRealizedNum = last.num;
-                    for (let i = localStorage.length - 1; i >= 0; i--) {
-                        const k = localStorage.key(i);
-                        if (k && k.startsWith('tris_pred_v8_sz_')) {
-                            const parts = k.split('_');
-                            const drawNum = parseInt(parts[parts.length - 1], 10);
-                            if (drawNum > lastRealizedNum) localStorage.removeItem(k);
+                    applyDraws(canonicalRows);
+                    const lastRealizedNum = canonicalRows[canonicalRows.length - 1].num;
+                    try {
+                        for (let i = localStorage.length - 1; i >= 0; i--) {
+                            const k = localStorage.key(i);
+                            if (k && k.startsWith('tris_pred_v8_sz_')) {
+                                const parts = k.split('_');
+                                const drawNum = parseInt(parts[parts.length - 1], 10);
+                                if (drawNum > lastRealizedNum) localStorage.removeItem(k);
+                            }
                         }
+                    } catch (e) { /* limpieza opcional */ }
+                    showToast('Histórico canónico verificado: ' + canonicalRows.length.toLocaleString('es-MX') + ' sorteos · corte #' + lastRealizedNum);
+                } catch (error) {
+                    if (cancelled) return;
+                    setCanonicalInfo(null);
+                    const reason = error instanceof Error ? error.message : 'error desconocido';
+                    if (hasCachedData) {
+                        setCsvImportError('Fuente canónica no verificable; se conserva la caché local, que puede estar desactualizada. ' + reason);
+                    } else {
+                        setCsvImportError('No se pudo cargar el histórico canónico verificado y no hay caché local. ' + reason);
+                        setLoading(false);
                     }
-                    predCacheMap.clear();
-                    const livePools = getPoolsForDrawAllPos(parsed, null, poolSize);
-                    buildPoolsList(livePools, poolSize);
-                    if (!canonicalFailure) showToast('Histórico canónico verificado: ' + parsed.length.toLocaleString('es-MX') + ' sorteos · corte #' + last.num);
                 }
-                setLoading(false);
             } catch (err) {
+                if (cancelled) return;
                 console.error(err);
                 setCsvImportError(err instanceof Error ? err.message : 'No se pudo inicializar el histórico.');
                 setLoading(false);
             }
         }
         initData();
+        return () => { cancelled = true; };
     }, []);
 
+    // Render inicial de pools; el ajuste óptimo se calcula después.
+    // El precálculo de 30 sorteos anteriores queda bajo demanda.
     useEffect(() => {
-        if (allDraws.length > 0) {
-            const livePools = getPoolsForDrawAllPos(allDraws, null, poolSize);
-            buildPoolsList(livePools, poolSize);
+        if (!allDraws.length) return;
+        const livePools = getPoolsForDrawAllPos(allDraws, null, poolSize);
+        buildPoolsList(livePools, poolSize);
+        const timer = setTimeout(() => {
             const optimalLive = getOptimalPredictiveCheckboxes(allDraws, poolSize);
             setSelectedConsensusPools(optimalLive.pools);
             setSelectedFrequencies(optimalLive.freqs);
-
-            const timer = setTimeout(() => {
-                const recent = allDraws.slice(-30);
-                recent.forEach(d => {
-                    getPoolsForDrawAllPos(allDraws, d.num, poolSize);
-                });
-            }, 100);
-            return () => clearTimeout(timer);
-        }
+        }, 0);
+        return () => clearTimeout(timer);
     }, [poolSize, allDraws]);
 
     // Pools por posición: 7 pools existentes + 7 pools nuevos; Anti se conserva como exclusión.
@@ -3318,6 +3333,7 @@ async function geminiTrainAndRank(
     X: number[][], y: number[][], Xrow: number[], nEstimators: number,
     onProgress: (done: number, total: number) => void
 ): Promise<{ pos: number; digit: number; prob: number }[]> {
+    const { RandomForestClassifier } = await import('ml-random-forest');
     const N = y.length;
     const startTrain = Math.max(25, N - 300);
     const Xtrain = X.slice(startTrain, N);
@@ -8625,7 +8641,8 @@ ${breakdownRows30.slice(20).join('\n')}
                                                 showLocToast("⏳ Generando Excel de soluciones por sorteo… puede tardar unos segundos.");
                                                 await new Promise(res => setTimeout(res, 60));
                                                 try {
-                                                    const { sheets, skipped } = buildComparativaExportSheets(COMPARATIVA_DRAWS, allComparativaRows, allDraws, [], XLSX);
+                                                    const XLSX = await import('xlsx');
+                                                     const { sheets, skipped } = buildComparativaExportSheets(COMPARATIVA_DRAWS, allComparativaRows, allDraws, [], XLSX);
                                                     const wb = XLSX.utils.book_new();
                                                     sheets.forEach(sh => {
                                                         XLSX.utils.book_append_sheet(wb, sh.ws, sh.name);
