@@ -1,28 +1,44 @@
-import React,{useEffect,useMemo,useState} from "react";
+import React,{useEffect,useMemo,useRef,useState} from "react";
 import {importTrisCsv} from "./research/data-adapter";
-import {analyzeCrossSignalConcordance,type CrossSignalReport} from "./research/cross-signal-concordance";
+import type {CrossSignalReport} from "./research/cross-signal-concordance";
+import type {Draw} from "./research-core";
 const SOURCE="https://raw.githubusercontent.com/cedalonu/tris_analytics/research-core-v1/data/canonical/Tris.csv";
 const label=(p:number,d:number)=>"R"+(p+1)+" · "+d;
 const cls=(state:string)=>state==="multi-family"?"border-emerald-700 bg-emerald-950/60 text-emerald-200":state==="conflicting"?"border-rose-700 bg-rose-950/50 text-rose-200":state==="single-family"?"border-amber-700 bg-amber-950/40 text-amber-200":"border-slate-800 bg-slate-950/40 text-slate-500";
 export default function CrossSignalConcordanceView({onClose}:{onClose:()=>void}){
  const [report,setReport]=useState<CrossSignalReport|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(false),[digest,setDigest]=useState(""),[sourceMeta,setSourceMeta]=useState("");
- const [filter,setFilter]=useState("all"),[selected,setSelected]=useState<string|null>(null);
- async function load(){setLoading(true);setError("");setReport(null);
+ const [status,setStatus]=useState("Esperando carga"),[filter,setFilter]=useState("all"),[selected,setSelected]=useState<string|null>(null);
+ const workerRef=useRef<Worker|null>(null);
+ useEffect(()=>()=>{workerRef.current?.terminate();workerRef.current=null;},[]);
+ async function load(){
+  workerRef.current?.terminate();workerRef.current=null;setLoading(true);setError("");setReport(null);setStatus("Descargando CSV canónico…");
   try{const response=await fetch(SOURCE,{cache:"no-store"});if(!response.ok)throw new Error("No se pudo descargar el CSV canónico (HTTP "+response.status+").");
-   const csv=await response.text(),parsed=importTrisCsv(csv);
+   const csv=await response.text();setStatus("Validando estructura y continuidad…");const parsed=importTrisCsv(csv);
    if(parsed.validation.errors.length)throw new Error("CSV inválido: "+parsed.validation.errors.slice(0,4).join(" · "));
    const gaps=parsed.validation.warnings.filter(w=>w.startsWith("draw gap "));
    if(gaps.length)throw new Error("Se detuvo por discontinuidades: "+gaps.slice(0,4).join(" · "));
    const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(csv)),hex=Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
    const rows=parsed.validation.valid;if(rows.length<35)throw new Error("Histórico insuficiente: se requieren al menos 35 concursos.");
-   const result=analyzeCrossSignalConcordance(rows);setReport(result);setDigest(hex);setSourceMeta("CSV validado · "+rows.length.toLocaleString("es-MX")+" concursos · #"+result.firstDrawId+"–#"+result.lastDrawId);
-  }catch(e){setError(e instanceof Error?e.message:"Error desconocido al cargar el histórico.");}finally{setLoading(false);}}
+   setDigest(hex);setSourceMeta("CSV validado · "+rows.length.toLocaleString("es-MX")+" concursos · #"+rows[0].drawId+"–#"+rows.at(-1)!.drawId);
+   setStatus("Analizando cinco familias en hilo de fondo…");
+   const worker=new Worker(new URL("./research/cross-signal-concordance.worker.ts",import.meta.url),{type:"module"});workerRef.current=worker;
+   worker.onmessage=(event:MessageEvent<{ok:boolean;result?:CrossSignalReport;error?:string}>)=>{
+    worker.terminate();if(workerRef.current===worker)workerRef.current=null;
+    if(event.data.ok&&event.data.result){setReport(event.data.result);setStatus("Análisis completado");}
+    else{setError(event.data.error||"El worker devolvió un error.");setStatus("Análisis fallido");setLoading(false);}
+   };
+   worker.onerror=()=>{worker.terminate();if(workerRef.current===worker)workerRef.current=null;setError("Falló el worker de análisis. La interfaz permanece activa; vuelve a intentar.");setStatus("Análisis fallido");setLoading(false);};
+   worker.postMessage({draws:rows as Draw[]});
+  }catch(e){setError(e instanceof Error?e.message:"Error desconocido al cargar el histórico.");setStatus("Carga fallida");setLoading(false);}
+ }
  useEffect(()=>{void load();},[]);
+ useEffect(()=>{if(report||error)setLoading(false);},[report,error]);
  const counts=useMemo(()=>report?report.records.reduce((acc,r)=>{acc[r.concordance]++;return acc;},{"multi-family":0,"single-family":0,conflicting:0,"no-screened-signal":0} as Record<string,number>):null,[report]);
  const chosen=report?.records.find(r=>label(r.position,r.digit)===selected);
  return <section className="mt-5 space-y-4 rounded-2xl border border-cyan-900/60 bg-slate-900/70 p-4 md:p-5">
-  <header className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] uppercase tracking-[.2em] text-cyan-300">Fase 6 · evaluación integral</div><h2 className="mt-1 text-xl font-bold">Concordancia entre familias de señal</h2><p className="mt-1 text-sm text-slate-400">Cruza cinco familias descriptivas para 50 objetivos posición-dígito. No promedia señales ni las trata como confirmaciones independientes.</p></div><button onClick={onClose} className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300">Cerrar fase</button></header>
-  <div className="flex flex-wrap gap-2"><button onClick={()=>void load()} disabled={loading} className="rounded-lg border border-cyan-700 bg-cyan-950/40 px-3 py-2 text-xs text-cyan-200">{loading?"Cargando y validando…":"Actualizar histórico canónico"}</button><span className="rounded-lg border border-slate-800 px-3 py-2 text-xs text-slate-400">{sourceMeta||"Fuente: CSV canónico de research-core-v1"}</span></div>
+  <header className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] uppercase tracking-[.2em] text-cyan-300">Fase 6 · evaluación integral</div><h2 className="mt-1 text-xl font-bold">Concordancia entre familias de señal</h2><p className="mt-1 text-sm text-slate-400">Cruza cinco familias descriptivas para 50 objetivos posición-dígito. No promedia señales ni las trata como confirmaciones independientes.</p></div><button onClick={()=>{workerRef.current?.terminate();workerRef.current=null;onClose();}} className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300">Cerrar fase</button></header>
+  <div className="flex flex-wrap gap-2"><button onClick={()=>void load()} disabled={loading} className="rounded-lg border border-cyan-700 bg-cyan-950/40 px-3 py-2 text-xs text-cyan-200">{loading?status:"Actualizar histórico canónico"}</button><span className="rounded-lg border border-slate-800 px-3 py-2 text-xs text-slate-400">{sourceMeta||"Fuente: CSV canónico de research-core-v1"}</span></div>
+  {loading&&<div className="rounded-lg border border-cyan-900/50 bg-cyan-950/20 p-2 text-xs text-cyan-200">{status}<p className="mt-1 text-slate-400">El cálculo pesado se ejecuta en un worker separado. Puedes seguir usando el resto de la página.</p></div>}
   {error&&<div className="rounded-xl border border-rose-800 bg-rose-950/30 p-3 text-sm text-rose-200">{error}<p className="mt-1 text-xs text-slate-400">No se muestran resultados de respaldo ni datos sintéticos.</p></div>}
   {report&&<>
    <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{Object.entries(counts??{}).map(([k,v])=><div key={k} className="rounded-xl border border-slate-800 bg-slate-950/50 p-3"><div className="text-[10px] text-slate-500">{k==="multi-family"?"Multi-familia":k==="single-family"?"Una familia":k==="conflicting"?"Contradicción":"Sin filtro positivo"}</div><b className="text-2xl">{v}</b></div>)}</div>
