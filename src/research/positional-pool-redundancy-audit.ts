@@ -27,7 +27,7 @@ export function auditPersistentSignalRedundancy(persistence:PersistenceAuditRepo
   r.persistenceStatus==="null-deviation-persistent"&&r.metric==="dominant-share-inclusion"&&r.discoveryCorrelation!==null&&r.validationCorrelation!==null);
  const groups=new Map<string,typeof eligible>();
  for(const row of eligible){const k=key(row),items=groups.get(k)??[];items.push(row);groups.set(k,items);}
- const pairs:PersistentSignalPair[]=[];
+ const pairs:PersistentSignalPair[]=[];\n const pairedRows=new Set<PersistenceAuditRow>();
  for(const rows of groups.values())for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
   const a=rows[i],b=rows[j],x=[a.discoveryCorrelation,a.validationCorrelation],y=[b.discoveryCorrelation,b.validationCorrelation];
   const dot=x[0]*y[0]+x[1]*y[1],nx=Math.hypot(...x),ny=Math.hypot(...y);
@@ -37,7 +37,7 @@ export function auditPersistentSignalRedundancy(persistence:PersistenceAuditRepo
   if(cosine>=0.995&&sameError<=0.05){relation="near-duplicate";vectorError=sameError;}
   else if(cosine<=-0.995&&inverseError<=0.05){relation="inverse-complement";vectorError=inverseError;}
   else continue;
-  pairs.push({regimeId:a.regimeId,position:a.position,metric:"dominant-share-inclusion",relation,
+  pairedRows.add(a);pairedRows.add(b);\n  pairs.push({regimeId:a.regimeId,position:a.position,metric:"dominant-share-inclusion",relation,
    left:{method:a.method,poolSize:a.poolSize,discoveryCorrelation:round(x[0]),validationCorrelation:round(x[1])},
    right:{method:b.method,poolSize:b.poolSize,discoveryCorrelation:round(y[0]),validationCorrelation:round(y[1])},
    cosineSimilarity:round(cosine),vectorError:round(vectorError)});
@@ -53,7 +53,7 @@ export function auditPersistentSignalRedundancy(persistence:PersistenceAuditRepo
  }
  return {method:"persistent-signal-redundancy-audit-v1",sourcePersistentCases:persistence.counts["null-deviation-persistent"],eligibleCases:eligible.length,
   thresholds:{minimumAbsoluteCosine:0.995,maximumVectorError:0.05},
-  counts:{nearDuplicate:count("near-duplicate"),inverseComplement:count("inverse-complement"),unpaired:Math.max(0,eligible.length-pairs.length)},
+  counts:{nearDuplicate:count("near-duplicate"),inverseComplement:count("inverse-complement"),unpaired:Math.max(0,eligible.length-pairedRows.size)},
   byMethodPair:[...methodMap.entries()].map(([methods,c])=>({methods,...c})).sort((a,b)=>(b.inverseComplement+b.nearDuplicate)-(a.inverseComplement+a.nearDuplicate)),
   byPosition:[...positionMap.entries()].sort((a,b)=>a[0]-b[0]).map(([position,c])=>({position,...c})),
   byPoolPair:[...poolMap.entries()].map(([poolSizes,c])=>({poolSizes,...c})).sort((a,b)=>(b.inverseComplement+b.nearDuplicate)-(a.inverseComplement+a.nearDuplicate)),
