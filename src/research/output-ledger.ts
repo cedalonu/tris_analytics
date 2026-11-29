@@ -3,10 +3,10 @@
  * A snapshot is created using only draws strictly before targetDrawId.
  * Resolution is additive: it never changes the frozen prediction payload.
  */
-import {buildResearchPool,type Digit,type Draw,type ResearchPoolMethod} from "../research-core";
+import {buildResearchPool,RESEARCH_POOL_METHODS,type Digit,type Draw,type ResearchPoolMethod} from "../research-core";
 
 export type NewPoolId = ResearchPoolMethod;
-export const NEW_POOL_IDS:NewPoolId[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
+export const NEW_POOL_IDS:NewPoolId[]=RESEARCH_POOL_METHODS;
 export const NEW_POOL_LABELS:Record<NewPoolId,string>={
  frequency:"Frecuencia histórica","long-absence":"Ausencia larga","short-absence":"Ausencia corta",
  balanced:"Balanceado base","recent-frequency":"Frecuencia reciente",
