@@ -97,7 +97,7 @@ export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:Resear
  return out;
 }
 /** Full exploratory matrix across positions, methods, pool sizes and trailing windows. */
-export function runPoolExperimentMatrix(draws:Draw[],positions:Pos[]=[0,1,2,3,4],methods:PoolMethod[]=METHODS,sizes:number[]=[1,2,3,4,5,6,7,8,9,10],minTrain=100,windows:number[]=[20,50,100,200]):PoolExperimentRow[]{
+export function runPoolExperimentMatrix(draws:Draw[],positions:Pos[]=[0,1,2,3,4],methods:ResearchPoolMethod[]=METHODS,sizes:number[]=[1,2,3,4,5,6,7,8,9,10],minTrain=100,windows:number[]=[20,50,100,200]):PoolExperimentRow[]{
  if(!windows.length||windows.some(w=>!Number.isInteger(w)||w<1))throw new Error('windows must be positive integers');
  const rows:PoolExperimentRow[]=[];
  for(const position of positions)for(const window of [...new Set(windows)])
