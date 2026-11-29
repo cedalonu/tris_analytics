@@ -60,24 +60,20 @@ export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:Resear
    rollingCounts[added]++;}
   if(i<minTrain)continue;
   const target=historyDigits[i],recentLength=Math.min(i,window);
-  const ranking=(method:ResearchPoolMethod):Digit[]=>DIGITS.slice().sort((a,b)=>{
-   const absenceA=lastSeen[a]<i-window?recentLength:Math.max(0,i-1-lastSeen[a]);
-   const absenceB=lastSeen[b]<i-window?recentLength:Math.max(0,i-1-lastSeen[b]);
-   const recentRateA=rollingCounts[a]/Math.max(1,recentLength),recentRateB=rollingCounts[b]/Math.max(1,recentLength);
-   let scoreA=0,scoreB=0;
-   switch(method){
-    case 'frequency':scoreA=globalCounts[a];scoreB=globalCounts[b];break;
-    case 'long-absence':scoreA=absenceA;scoreB=absenceB;break;
-    case 'short-absence':scoreA=-absenceA;scoreB=-absenceB;break;
-    case 'recent-frequency':scoreA=rollingCounts[a];scoreB=rollingCounts[b];break;
-    case 'balanced':scoreA=recentRateA+absenceA/Math.max(1,i);scoreB=recentRateB+absenceB/Math.max(1,i);break;
-    case 'balanced-80-20':scoreA=.8*recentRateA+.2*absenceA/Math.max(1,recentLength);scoreB=.8*recentRateB+.2*absenceB/Math.max(1,recentLength);break;
-    case 'balanced-70-30':scoreA=.7*recentRateA+.3*absenceA/Math.max(1,recentLength);scoreB=.7*recentRateB+.3*absenceB/Math.max(1,recentLength);break;
-   }
-   return scoreA===scoreB?a-b:scoreB-scoreA;
-  });
+  const specialMethods=methods.filter(m=>m==='balanced'||m==='recent-frequency'||m==='balanced-80-20'||m==='balanced-70-30');
+  const specialPools=buildResearchPools(historyDigits.slice(Math.max(0,i-2*window),i),specialMethods,10,window);
+  const ranking=(method:ResearchPoolMethod):Digit[]=>{
+   if(method==='balanced'||method==='recent-frequency'||method==='balanced-80-20'||method==='balanced-70-30')return specialPools[method]??[];
+   return DIGITS.slice().sort((a,b)=>{
+    const absenceA=lastSeen[a]<i-window?recentLength:Math.max(0,i-1-lastSeen[a]);
+    const absenceB=lastSeen[b]<i-window?recentLength:Math.max(0,i-1-lastSeen[b]);
+    const scoreA=method==='frequency'?globalCounts[a]:method==='long-absence'?absenceA:-absenceA;
+    const scoreB=method==='frequency'?globalCounts[b]:method==='long-absence'?absenceB:-absenceB;
+    return scoreA===scoreB?a-b:scoreB-scoreA;
+   });
+  };
   const ranks=new Map<ResearchPoolMethod,Digit[]>();for(const m of methods)ranks.set(m,ranking(m));
-  const rollingRank=ranking('recent-frequency');
+  const rollingRank=topFrequency(historyDigits.slice(Math.max(0,i-window),i),10);
   for(const method of methods)for(const k of uniqueSizes){
    const pool=ranks.get(method)!.slice(0,k),fixedPool=fixedRank.slice(0,k),rollingPool=rollingRank.slice(0,k);
    const a=accum.get(`${method}:${k}`)!;const h=pool.includes(target)?1:0,fh=fixedPool.includes(target)?1:0,rh=rollingPool.includes(target)?1:0;
