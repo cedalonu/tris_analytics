@@ -7,17 +7,18 @@ export interface ContextSelectorEvaluation { phase:string; tested:number; hits:n
 function validate(rows:ContextPoolObservation[]):void {
  if(!rows.length) throw new Error("observations must not be empty");
  const seen=new Set<string>();
+ const candidateBudget=rows[0]?.candidates.length;
  for(const r of rows) {
-  if(!r.context||!r.pool||!Number.isInteger(r.drawId)||!Number.isInteger(r.target)||r.target<0||r.target>9||!r.candidates.length||r.candidates.length>10||r.candidates.some(d=>!Number.isInteger(d)||d<0||d>9)||new Set(r.candidates).size!==r.candidates.length) throw new Error("invalid context-pool observation");
-  const key=r.context+"\\u0000"+r.pool+"\\u0000"+r.drawId;
+  if(!r.context||!r.pool||!Number.isInteger(r.drawId)||!Number.isInteger(r.target)||r.target<0||r.target>9||!r.candidates.length||r.candidates.length>10||r.candidates.length!==candidateBudget||r.candidates.some(d=>!Number.isInteger(d)||d<0||d>9)||new Set(r.candidates).size!==r.candidates.length) throw new Error("invalid context-pool observation");
+  const key=JSON.stringify([r.context,r.pool,r.drawId]);
   if(seen.has(key)) throw new Error("duplicate context-pool-draw observation");
   seen.add(key);
  }
 }
 export function summarizeContextPoolRates(rows:ContextPoolObservation[]):ContextPoolRate[] {
  validate(rows); const map=new Map<string,{tested:number;hits:number}>();
- for(const r of rows){const key=r.context+"\\u0000"+r.pool;const v=map.get(key)??{tested:0,hits:0};v.tested++;if(r.candidates.includes(r.target))v.hits++;map.set(key,v);}
- return [...map.entries()].map(([key,v])=>{const [context,pool]=key.split("\\u0000");return{context,pool,...v,hitRate:v.hits/v.tested};}).sort((a,b)=>a.context.localeCompare(b.context)||a.pool.localeCompare(b.pool));
+ for(const r of rows){const key=JSON.stringify([r.context,r.pool]);const v=map.get(key)??{tested:0,hits:0};v.tested++;if(r.candidates.includes(r.target))v.hits++;map.set(key,v);}
+ return [...map.entries()].map(([key,v])=>{const [context,pool]=JSON.parse(key) as [string,string];return{context,pool,...v,hitRate:v.hits/v.tested};}).sort((a,b)=>a.context.localeCompare(b.context)||a.pool.localeCompare(b.pool));
 }
 /** Discovery-only pool choice per context; ties use lexical pool ID for reproducibility. */
 export function learnContextSelector(discovery:ContextPoolObservation[],minimumSupport=20,fallbackPool="frequency"):ContextSelectorRule[] {
