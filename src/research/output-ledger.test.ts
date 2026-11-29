@@ -47,4 +47,10 @@ test("freezes the complete fourteen-pool catalogue when all seven legacy outputs
    assert.deepEqual(row.digits,buildResearchPool(history,output.poolId as typeof NEW_POOL_IDS[number],3,20));
   }
  }
+ const frozenBeforeResolution=JSON.stringify(snapshot.outputs);
+ const resolved=resolveSnapshot(snapshot,[4,5,6,7,8],"2026-11-28T02:00:00.000Z");
+ assert.equal(resolved.length,14);
+ assert.deepEqual(resolved.map(row=>row.outputId),snapshot.outputs.map(row=>row.id));
+ assert.ok(resolved.every(row=>row.positionHitMask.length===5&&row.positionHits>=0&&row.positionHits<=5));
+ assert.equal(JSON.stringify(snapshot.outputs),frozenBeforeResolution,"resolving results must not mutate any frozen method or pool");
 });
