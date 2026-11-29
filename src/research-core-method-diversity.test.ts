@@ -37,7 +37,7 @@ test("las salidas son deterministas, únicas y no usan datos posteriores",()=>{
   assert.equal(first.length,6);
   assert.equal(new Set(first).size,6);
   assert.deepEqual(buildResearchPool(history,method,6,50),first);
-  const withFuture=[...history,9,9,9,9,9];
+  const withFuture=[...history,9,9,9,9,9] as typeof history;
   assert.deepEqual(buildResearchPool(withFuture.slice(0,history.length),method,6,50),first);
  }
 });
