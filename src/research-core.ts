@@ -57,52 +57,59 @@ export function buildPool(history:Digit[],method:PoolMethod,size:number,window=5
 }
 
 /**
- * Canonical seven-method engine. The last four methods intentionally use
- * different signals: stability, momentum, cycle lateness and cycle regularity.
- * The historical IDs for methods 4-7 are retained for snapshot compatibility;
- * their visible names/descriptions are defined by the UI catalog.
+ * Build several deterministic method pools together so shared window statistics
+ * are computed once. IDs remain stable for frozen-snapshot compatibility.
  */
-export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50):Digit[]{
+export function buildResearchPools(history:Digit[],methods:ResearchPoolMethod[],size:number,window=50):Partial<Record<ResearchPoolMethod,Digit[]>>{
  const k=Math.max(1,Math.min(10,Math.floor(size))),w=Math.max(2,Math.floor(window));
- if(method==="frequency"||method==="long-absence"||method==="short-absence")return buildPool(history,method,k,w);
+ const output:Partial<Record<ResearchPoolMethod,Digit[]>>={};
+ const special=methods.filter(method=>method==="balanced"||method==="recent-frequency"||method==="balanced-80-20"||method==="balanced-70-30");
+ for(const method of methods){
+  if(method==="frequency"||method==="long-absence"||method==="short-absence")output[method]=buildPool(history,method,k,w);
+ }
+ if(!special.length)return output;
  const recent=history.slice(-w),previous=history.slice(-2*w,-w);
  const recentStats=digitStats(recent),previousStats=digitStats(previous);
- const ranked=DIGITS.map(digit=>{
-  const current=recentStats[digit],prior=previousStats[digit];
-  const recentRate=current.rate,previousRate=prior.rate;
-  let score=0;
-  switch(method){
-   case "balanced":
-    // Pool 4 · structural consistency: favors digits whose rate is stable
-    // across adjacent windows, with a small preference for sustained presence.
-    score=-Math.abs(recentRate-previousRate)+.05*(recentRate+previousRate);
-    break;
-   case "recent-frequency":
-    // Pool 5 · momentum: favors a positive change versus the preceding window.
-    score=recentRate-previousRate;
-    break;
-   case "balanced-80-20": {
-    // Pool 6 · cycle lateness: current absence relative to the digit's own
-    // average recurrence interval; digits without a measured cycle rank last.
-    const mean=current.meanGap;
-    score=mean===null? -1 : current.currentAbsence/Math.max(1,mean);
-    break;
+ for(const method of special){
+  const ranked=DIGITS.map(digit=>{
+   const current=recentStats[digit],prior=previousStats[digit];
+   const recentRate=current.rate,previousRate=prior.rate;
+   let score=0;
+   switch(method){
+    case "balanced":
+     // Pool 4 · structural consistency across adjacent windows.
+     score=-Math.abs(recentRate-previousRate)+.05*(recentRate+previousRate);
+     break;
+    case "recent-frequency":
+     // Pool 5 · momentum versus the preceding window.
+     score=recentRate-previousRate;
+     break;
+    case "balanced-80-20": {
+     // Pool 6 · current absence relative to the digit's own mean recurrence interval.
+     const mean=current.meanGap;
+     score=mean===null?-1:current.currentAbsence/Math.max(1,mean);
+     break;
+    }
+    case "balanced-70-30": {
+     // Pool 7 · cycle regularity, discounted by gap variability and timing error.
+     const mean=current.meanGap;
+     if(mean===null){score=-1;break;}
+     const variance=current.gaps.length?current.gaps.reduce((sum,g)=>sum+(g-mean)**2,0)/current.gaps.length:0;
+     const cv=Math.sqrt(variance)/Math.max(1,mean);
+     const timingError=Math.abs(current.currentAbsence-mean)/Math.max(1,mean);
+     score=1/((1+cv)*(1+timingError));
+     break;
+    }
    }
-   case "balanced-70-30": {
-    // Pool 7 · cycle regularity: closeness to the mean recurrence interval,
-    // discounted by variability between observed gaps.
-    const mean=current.meanGap;
-    if(mean===null){score=-1;break;}
-    const variance=current.gaps.length?current.gaps.reduce((sum,g)=>sum+(g-mean)**2,0)/current.gaps.length:0;
-    const cv=Math.sqrt(variance)/Math.max(1,mean);
-    const timingError=Math.abs(current.currentAbsence-mean)/Math.max(1,mean);
-    score=1/((1+cv)*(1+timingError));
-    break;
-   }
-  }
-  return {digit,score};
- }).sort((a,b)=>b.score-a.score||a.digit-b.digit);
- return ranked.slice(0,k).map(item=>item.digit);
+   return {digit,score};
+  }).sort((a,b)=>b.score-a.score||a.digit-b.digit);
+  output[method]=ranked.slice(0,k).map(item=>item.digit);
+ }
+ return output;
+}
+/** Canonical single-method interface used by the prediction UI and frozen ledger. */
+export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50):Digit[]{
+ return buildResearchPools(history,[method],size,window)[method]??[];
 }
 
 /** Walk-forward: for each evaluated draw, pool construction sees only earlier draws. */
