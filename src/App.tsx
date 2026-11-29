@@ -4508,17 +4508,17 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                         <div className="text-[11px] font-black text-[#00e5ff] mb-2">Óptimo por posición (configuración que aísla al ganador con menos dígitos)</div>
                         <div className="grid grid-cols-5 gap-2">
                             {optimals.map((opt, pos) => {
-                                const cfg = getOptimalMultipoolConfig(allDraws, draw, 1, null, [], pos);
-                                const filtered = cfg.configs ? (() => {
-                                    // Reproducir el filtrado del óptimo para mostrar los dígitos resultantes.
+                                // El óptimo ya está calculado en `optimals`; no volver a ejecutar
+                                // getOptimalMultipoolConfig (7 tamaños × búsqueda exhaustiva) aquí.
+                                const filtered = (() => {
                                     const prPos = preds[pos];
                                     const pl = poolDefs.map(d => ({ id: d.id, nums: (prPos as any)[d.id] || [] }));
-                                    let fm: Record<number, number> = {};
+                                    const fm: Record<number, number> = {};
                                     pl.filter(pp => opt.pools[pp.id]).forEach(pp => pp.nums.forEach((n: number) => { fm[n] = (fm[n] || 0) + 1; }));
                                     const out: number[] = [];
                                     for (let n = 0; n <= 9; n++) if (opt.freqs[fm[n] || 0]) out.push(n);
                                     return out;
-                                })() : [];
+                                })();
                                 const hit = filtered.includes(draw.digits[pos]);
                                 return (
                                     <div key={pos} className={`rounded-lg p-2 text-center border ${hit ? 'border-[#2e7d32] bg-[#1b2b1b]' : 'border-[#333] bg-[#1a1a1a]'}`}>
