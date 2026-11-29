@@ -1478,7 +1478,8 @@ export default function App() {
 
     // Consensus Frequency Filter state (User Request #9)
     const [selectedConsensusPools, setSelectedConsensusPools] = useState<Record<string, boolean>>({
-        final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false
+        final: true, p2: true, p3: false, p4: true, p5: false, p6: true, p7: false,
+        frequency: false, longAbsence: false, shortAbsence: false, balanced: false, recentFrequency: false, balanced8020: false, balanced7030: false
     });
     const [selectedFrequencies, setSelectedFrequencies] = useState<Record<number, boolean>>({
         7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: false
@@ -2106,15 +2107,7 @@ export default function App() {
                             <div className="mb-2">
                                 <div className="text-[9px] font-bold text-[#aaa] mb-1">POOLS INCLUIDOS EN EL FILTRO:</div>
                                 <div className="flex flex-wrap gap-2">
-                                    {[
-                                        {id: 'final', name: 'Final', color: '#ffeb3b'},
-                                        {id: 'p2', name: 'Pool2', color: '#00e5ff'},
-                                        {id: 'p3', name: 'Pool3', color: '#ff9800'},
-                                        {id: 'p4', name: 'Pool4', color: '#76ff03'},
-                                        {id: 'p5', name: 'Pool5', color: '#e040fb'},
-                                        {id: 'p6', name: 'Pool6', color: '#26c6da'},
-                                        ...getPoolDefinitions()
-                                    ].map(pool => {
+                                    {getPoolDefinitions().map(pool => {
                                         const isChecked = selectedConsensusPools[pool.id];
                                         return (
                                             <label key={pool.id} className={`flex items-center gap-1.5 text-[11px] font-bold cursor-pointer border px-2.5 py-1 rounded-lg transition ${isChecked ? 'bg-[#7c4dff]/30 border-[#7c4dff] text-white shadow-[0_0_8px_rgba(124,77,255,0.4)]' : 'bg-[#1a1a1a] border-[#333] text-[#aaa]'}`}>
