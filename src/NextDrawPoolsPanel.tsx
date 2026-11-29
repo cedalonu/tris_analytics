@@ -1,6 +1,5 @@
 import React,{useMemo,useState} from "react";
 import {buildPool,digitStats,type Digit,type PoolMethod} from "./research-core";
-c
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
 type MethodKey=PoolMethod|"balanced-80-20"|"balanced-70-30";
