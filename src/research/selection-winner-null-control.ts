@@ -16,7 +16,7 @@ export function simulateSelectionWinnerNull(groups:ContextSelectionNullGroup[],o
  const methods=[...new Set(groups.flatMap(g=>[...g.discovery,...g.holdout].flatMap(r=>Object.keys(r.candidatesByPool))))].sort();
  if(!methods.includes(baseline))throw new Error("baseline pool missing from null-control data");
  const valid=(rows:PoolDigitRow[])=>rows.every(r=>Number.isInteger(r.target)&&r.target>=0&&r.target<=9&&methods.every(m=>Array.isArray(r.candidatesByPool[m])&&r.candidatesByPool[m].length>0&&r.candidatesByPool[m].every(d=>Number.isInteger(d)&&d>=0&&d<=9)));
- if(groups.some(g=>!g.context||!g.discovery.length||!g.holdout.length||!valid(g.discovery)||!valid(g.holdout)))throw new Error("invalid context null-control group");
+ if(groups.some(g=>!g.context||!g.holdout.length||!valid(g.discovery)||!valid(g.holdout)))throw new Error("invalid context null-control group");
  let observedHits=0,baseHits=0,nHold=0,fallbackContexts=0;
  const groupScores=groups.map(g=>{const counts=new Map(methods.map(m=>[m,{n:0,h:0}]));for(const row of g.discovery)for(const m of methods){const c=counts.get(m)!;c.n++;if(row.candidatesByPool[m].includes(row.target))c.h++;}
  const eligible=methods.filter(m=>counts.get(m)!.n>=min).sort((a,b)=>counts.get(b)!.h/counts.get(b)!.n-counts.get(a)!.h/counts.get(a)!.n||a.localeCompare(b));const choice=eligible[0]??baseline;if(!eligible.length)fallbackContexts++;
