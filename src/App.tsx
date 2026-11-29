@@ -1586,6 +1586,13 @@ export default function App() {
             { id: 'p5', label: 'Pool5 CICLOS Y PATRONES (Index 2)', border: '#e040fb', accent: '#e040fb', desc: `Top ${pSize} basado en alineación de ciclos y distribución de frecuencia ponderada.` },
             { id: 'p6', label: 'Pool6 MATRIZ PROBABILÍSTICA (Index 2)', border: '#26c6da', accent: '#26c6da', desc: `Top ${pSize} basado en matriz de probabilidad posicional y co-ocurrencias cruzadas.` },
             { id: 'p7', label: 'Pool7 FILAS MEDIAS (Consolidado)', border: '#ff4081', accent: '#ff4081', desc: `Consolida las filas medias de los pools Final, 2, 3, 4, 5 y 6.` },
+            { id: 'frequency', label: 'Pool Frecuencia histórica', border: '#80deea', accent: '#80deea', desc: 'Ranking por frecuencia acumulada del histórico anterior al sorteo.' },
+            { id: 'longAbsence', label: 'Pool Ausencia larga', border: '#bcaaa4', accent: '#bcaaa4', desc: 'Dígitos con mayor ausencia en el histórico previo.' },
+            { id: 'shortAbsence', label: 'Pool Ausencia corta', border: '#ffcc80', accent: '#ffcc80', desc: 'Dígitos priorizados por ausencia corta.' },
+            { id: 'balanced', label: 'Pool Balanceado base', border: '#b39ddb', accent: '#b39ddb', desc: 'Pool balanceado según el método base.' },
+            { id: 'recentFrequency', label: 'Pool Frecuencia reciente', border: '#a5d6a7', accent: '#a5d6a7', desc: 'Ranking de frecuencia dentro de la ventana reciente.' },
+            { id: 'balanced8020', label: 'Pool Balanceado 80/20', border: '#4dd0e1', accent: '#4dd0e1', desc: '80% frecuencia reciente y 20% ausencia normalizada.' },
+            { id: 'balanced7030', label: 'Pool Balanceado 70/30', border: '#f48fb1', accent: '#f48fb1', desc: '70% frecuencia reciente y 30% ausencia normalizada.' },
         ];
         const list: any[] = [];
         for (let pos = 0; pos < 5; pos++) {
@@ -2199,7 +2206,7 @@ export default function App() {
                                             // Por posición: ¿cuántos de los 7 pools contienen el dígito ganador?
                                             const posContain = [0, 1, 2, 3, 4].map(pos => {
                                                 const pr = preds[pos];
-                                                const poolsArr = [pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7];
+                                                const poolsArr = [pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030];
                                                 return poolsArr.filter(pl => pl.includes(s.digits[pos])).length;
                                             });
                                             // Posiciones correctas usando el top-1 del Pool Final por posición.
@@ -2208,7 +2215,7 @@ export default function App() {
                                             const pcClass = pc >= 3 ? 'bg-[#7c4dff] text-white' : pc === 2 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pc === 1 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
                                             // Top-1 de TODOS los pools (Final + Pool2–7): por posición, los
                                             // dígitos distintos que aparecen al frente de algún pool.
-                                            const topAllSets: number[][] = preds.map(pr => Array.from(new Set([pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7].map(pl => pl[0]).filter(v => v !== undefined))));
+                                            const topAllSets: number[][] = preds.map(pr => Array.from(new Set([pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030].map(pl => pl[0]).filter(v => v !== undefined))));
                                             const pcAll = topAllSets.filter((set, pos) => set.includes(s.digits[pos])).length;
                                             const chanceAll = topAllSets.reduce((a, set) => a + set.length / 10, 0);
                                             const pcAllClass = pcAll >= 4 ? 'bg-[#7c4dff] text-white' : pcAll === 3 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pcAll === 2 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
@@ -2224,9 +2231,9 @@ export default function App() {
                                                         ))}</span>
                                                     </td>
                                                     {posContain.map((cnt, pos) => (
-                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 7 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 7)`}>
+                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 7 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 14)`}>
                                                             <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={`Pools que contienen el dígito ${s.digits[pos]} en pos ${pos + 1}`}>
-                                                                {cnt}/7
+                                                                {cnt}/14
                                                             </div>
                                                         </td>
                                                     ))}
