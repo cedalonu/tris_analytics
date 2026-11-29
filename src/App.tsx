@@ -1558,11 +1558,12 @@ export default function App() {
                     const canonicalCsv = [
                         'CONCURSO,ID,R1,R2,R3,R4,R5,FECHA',
                         ...canonicalRows.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
-                    ].join('\\n');
+                    ].join('\n');
                     try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
                     setCanonicalInfo({ cutoff: dataset.manifest.latestDrawId, fetchedAt: dataset.manifest.fetchedAt, sha256: dataset.manifest.sha256 });
                     setCsvImportError(null);
                     applyDraws(canonicalRows);
+                    setLoading(false);
                     const lastRealizedNum = canonicalRows[canonicalRows.length - 1].num;
                     try {
                         for (let i = localStorage.length - 1; i >= 0; i--) {
