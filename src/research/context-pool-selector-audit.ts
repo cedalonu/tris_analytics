@@ -6,7 +6,13 @@ export interface ContextSelectorRule { context:string; selectedPool:PoolId; disc
 export interface ContextSelectorEvaluation { phase:string; tested:number; hits:number; hitRate:number; baselinePool:string; baselineHits:number; baselineRate:number; deltaVsBaseline:number; coverage:number; }
 function validate(rows:ContextPoolObservation[]):void {
  if(!rows.length) throw new Error("observations must not be empty");
- for(const r of rows) if(!r.context||!r.pool||!Number.isInteger(r.drawId)||!Number.isInteger(r.target)||r.target<0||r.target>9||!r.candidates.length||r.candidates.some(d=>!Number.isInteger(d)||d<0||d>9)||new Set(r.candidates).size!==r.candidates.length) throw new Error("invalid context-pool observation");
+ const seen=new Set<string>();
+ for(const r of rows) {
+  if(!r.context||!r.pool||!Number.isInteger(r.drawId)||!Number.isInteger(r.target)||r.target<0||r.target>9||!r.candidates.length||r.candidates.length>10||r.candidates.some(d=>!Number.isInteger(d)||d<0||d>9)||new Set(r.candidates).size!==r.candidates.length) throw new Error("invalid context-pool observation");
+  const key=r.context+"\\u0000"+r.pool+"\\u0000"+r.drawId;
+  if(seen.has(key)) throw new Error("duplicate context-pool-draw observation");
+  seen.add(key);
+ }
 }
 export function summarizeContextPoolRates(rows:ContextPoolObservation[]):ContextPoolRate[] {
  validate(rows); const map=new Map<string,{tested:number;hits:number}>();
@@ -25,7 +31,11 @@ export function evaluateContextSelector(rows:ContextPoolObservation[],rules:Cont
  const baselineRows=rows.filter(r=>r.pool===baselinePool); const n=baselineRows.length;
 
  // Evaluation expects one record per draw-context-pool; pool records are parallel, so normalize by baseline rows.
- const selectorRows=baselineRows.map(base=>{const choice=byContext.get(base.context)??fallbackPool;return rows.find(x=>x.context===base.context&&x.drawId===base.drawId&&x.pool===choice);}).filter((x):x is ContextPoolObservation=>!!x);
+ const selectorRows=baselineRows.map(base=>{
+  const choice=byContext.get(base.context)??fallbackPool;
+  return rows.find(x=>x.context===base.context&&x.drawId===base.drawId&&x.pool===choice);
+ }).filter((x):x is ContextPoolObservation=>!!x);
  const selectorHits=selectorRows.filter(r=>r.candidates.includes(r.target)).length;
+ if(selectorRows.length!==baselineRows.length) throw new Error("selector candidate records missing for baseline draw/context coverage");
  return{phase,tested:n,hits:selectorHits,hitRate:n?selectorHits/n:0,baselinePool,baselineHits:baseHits,baselineRate:n?baseHits/n:0,deltaVsBaseline:n?(selectorHits-baseHits)/n:0,coverage:n?selectorRows.length/n:0};
 }
