@@ -23,7 +23,7 @@ test("accepts exact legacy pools without fabricating missing pools",()=>{
  assert.equal(snapshot.outputs[7].poolId,"final");
  assert.deepEqual(snapshot.outputs[7].positions.map(p=>p.digits),legacy);
 });
-test("resolution adds outcomes to all pools and does not mutate frozen output",()=>{
+test("resolution adds outcomes to all method outputs without mutating frozen data",()=>{
  const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20});
  const before=JSON.stringify(snapshot.outputs);
  const resolved=resolveSnapshot(snapshot,[4,5,6,7,8],"2026-11-28T01:00:00.000Z");
@@ -36,7 +36,7 @@ test("rejects resolution with malformed official result",()=>{
  assert.throws(()=>resolveSnapshot(snapshot,[1,2,3,4]),/cinco dígitos/);
 });
 
-test("freezes the complete fourteen-pool catalogue when all seven legacy outputs are supplied",()=>{
+test("freezes the fourteen-output catalogue as seven methods plus seven legacy pools",()=>{
  const ids=["final","p2","p3","p4","p5","p6","p7"] as const;
  const legacy=Object.fromEntries(ids.map((id,index)=>[id,Array.from({length:5},(_,position)=>[(index+position)%10,((index+position+1)%10)])])) as Record<typeof ids[number],Draw["digits"][]>;
  const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20,legacyPools:legacy});
