@@ -1,7 +1,7 @@
 # Fase 10 — Cartera prospectiva congelada
 
 **Branch:** `research-core-v1`  
-**Estado:** motor/runner preexistentes auditados; panel informativo montado; conexión web al ledger persistente pendiente; validación CI pendiente.
+**Estado:** motor/runner preexistentes auditados; panel informativo montado; build/despliegue, validación de investigación y ciclo prospectivo CI aprobados; validación de histórico real aún en curso; conexión web al ledger persistente pendiente; inspección visual externa no verificada.
 
 ## Auditoría del motor
 - `src/research/prospective-portfolio-monitor.ts`: manifiesto de cartera congelada con IDs y configuraciones, validación de configuración, resumen por bloques y métricas descriptivas.
@@ -18,8 +18,11 @@
 - [x] Auditoría motor/runner/tests.
 - [x] Panel informativo con límites declarados.
 - [x] Dashboard/catalog montaje de fase 10.
-- [ ] CI/build/tests en commit final.
-- [ ] Inspección visual en navegador.
+- [x] TypeScript check, tests, build y validación de investigación aprobados en commit `32f605b5`.
+- [x] Despliegue de preview completado (workflow exitoso).
+- [x] Ciclo prospectivo CI completado exitosamente.
+- [ ] Validación integral de histórico real (workflow sigue en ejecución).
+- [ ] Inspección visual en navegador (no se pudo verificar la página externamente en esta sesión).
 - [ ] Inicializar manifiesto/ledger local persistente y verificar hash.
 - [ ] Verificar continuidad del mismo manifiesto entre ejecuciones.
 - [ ] Verificar forecast freeze antes del resultado; no backfill.
