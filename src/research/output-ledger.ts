@@ -12,7 +12,7 @@ export const METHOD_IDS:MethodId[]=RESEARCH_POOL_METHODS;
 export const METHOD_LABELS:Record<MethodId,string>={
  frequency:"Frecuencia histórica","long-absence":"Ausencia larga","short-absence":"Ausencia corta",
  balanced:"Balanceado base","recent-frequency":"Frecuencia reciente",
- "balanced-80-20":"Balanceado 80/20","balanced-70-30":"Balanceado 70/30"
+ "balanced-80-20":"Balanceado 20/80","balanced-70-30":"Balanceado 30/70"
 };
 /** Backward-compatible aliases; these seven identifiers are methods, not legacy pools. */
 export const NEW_POOL_IDS=METHOD_IDS;
