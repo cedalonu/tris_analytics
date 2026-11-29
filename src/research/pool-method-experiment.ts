@@ -1,7 +1,7 @@
 /** Walk-forward pool method comparison against uniform and frequency baselines.
  * Descriptive research only; callers must supply validated, chronologically sorted draws.
  */
-import { RESEARCH_POOL_METHODS, type Draw, type Digit, type Pos, type ResearchPoolMethod } from '../research-core';
+import { RESEARCH_POOL_METHODS, buildResearchPool, type Draw, type Digit, type Pos, type ResearchPoolMethod } from '../research-core';
 
 
 export interface PoolExperimentRow {
@@ -90,7 +90,7 @@ export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:Resear
    fixedFrequencyHits:a.fixed,fixedFrequencyRate:fr,rollingFrequencyHits:a.rolling,rollingFrequencyRate:rr,
    pairedDiffVsRolling:tested?a.deltas.reduce((s,x)=>s+x,0)/tested:0,pairedDiffCI95:pairedCI(a.deltas),
    warnings:['Walk-forward pools use only preceding draws; baseline pools use the same prior history for each evaluated draw.',
-    'Rankings use incremental global/rolling counts and last-seen state; sizes are prefixes of a full ranking.',
+    'Pools 1–3 use incremental counts and last-seen state; Pools 4–7 use the canonical two-window structural, momentum and cycle engine. Sizes are prefixes of a full ranking.',
     'Paired CI is a simple normal approximation and does not account for serial dependence or multiple comparisons.',
     'Candidate method/size/window selection creates optimism; treat this as discovery, then freeze candidates for new validation data.']});
  }
