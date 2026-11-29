@@ -1,18 +1,18 @@
 /** Walk-forward pool method comparison against uniform and frequency baselines.
  * Descriptive research only; callers must supply validated, chronologically sorted draws.
  */
-import type { Draw, Digit, Pos, PoolMethod } from '../research-core';
+import type { Draw, Digit, Pos, ResearchPoolMethod } from '../research-core';
 
 
 export interface PoolExperimentRow {
-  position:Pos; method:PoolMethod; poolSize:number; window:number; tested:number;
+  position:Pos; method:ResearchPoolMethod; poolSize:number; window:number; tested:number;
   hits:number; hitRate:number; uniformRate:number; liftVsUniform:number;
   fixedFrequencyHits:number; fixedFrequencyRate:number;
   rollingFrequencyHits:number; rollingFrequencyRate:number;
   pairedDiffVsRolling:number; pairedDiffCI95:[number,number];
   warnings:string[];
 }
-const METHODS:PoolMethod[]=['frequency','long-absence','short-absence','balanced','recent-frequency'];
+const METHODS:ResearchPoolMethod[]=['frequency','long-absence','short-absence','balanced','recent-frequency','balanced-80-20','balanced-70-30'];
 const DIGITS:Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const topFrequency=(history:Digit[],size:number):Digit[]=>{
  const counts=Array(10).fill(0);
@@ -29,7 +29,7 @@ const pairedCI=(values:number[]):[number,number]=>
  const se=Math.sqrt(variance/values.length);
  return [mean-1.96*se,mean+1.96*se];
 };
-const validateInputs=(draws:Draw[],position:Pos,methods:PoolMethod[],sizes:number[],minTrain:number,window:number)=>{
+const validateInputs=(draws:Draw[],position:Pos,methods:ResearchPoolMethod[],sizes:number[],minTrain:number,window:number)=>{
  if(!Number.isInteger(position)||position<0||position>4)throw new Error('position must be an integer from 0 to 4');
  if(!Number.isInteger(minTrain)||minTrain<1)throw new Error('minTrain must be a positive integer');
  if(!Number.isInteger(window)||window<1)throw new Error('window must be a positive integer');
@@ -60,7 +60,7 @@ export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:PoolMe
    rollingCounts[added]++;}
   if(i<minTrain)continue;
   const target=historyDigits[i],recentLength=Math.min(i,window);
-  const ranking=(method:PoolMethod):Digit[]=>DIGITS.slice().sort((a,b)=>{
+  const ranking=(method:ResearchPoolMethod):Digit[]=>DIGITS.slice().sort((a,b)=>{
    const absenceA=lastSeen[a]<i-window?recentLength:Math.max(0,i-1-lastSeen[a]);
    const absenceB=lastSeen[b]<i-window?recentLength:Math.max(0,i-1-lastSeen[b]);
    const recentRateA=rollingCounts[a]/Math.max(1,recentLength),recentRateB=rollingCounts[b]/Math.max(1,recentLength);
@@ -71,10 +71,12 @@ export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:PoolMe
     case 'short-absence':scoreA=-absenceA;scoreB=-absenceB;break;
     case 'recent-frequency':scoreA=rollingCounts[a];scoreB=rollingCounts[b];break;
     case 'balanced':scoreA=recentRateA+absenceA/Math.max(1,i);scoreB=recentRateB+absenceB/Math.max(1,i);break;
+    case 'balanced-80-20':scoreA=.8*recentRateA+.2*absenceA/Math.max(1,recentLength);scoreB=.8*recentRateB+.2*absenceB/Math.max(1,recentLength);break;
+    case 'balanced-70-30':scoreA=.7*recentRateA+.3*absenceA/Math.max(1,recentLength);scoreB=.7*recentRateB+.3*absenceB/Math.max(1,recentLength);break;
    }
    return scoreA===scoreB?a-b:scoreB-scoreA;
   });
-  const ranks=new Map<PoolMethod,Digit[]>();for(const m of methods)ranks.set(m,ranking(m));
+  const ranks=new Map<ResearchPoolMethod,Digit[]>();for(const m of methods)ranks.set(m,ranking(m));
   const rollingRank=ranking('recent-frequency');
   for(const method of methods)for(const k of uniqueSizes){
    const pool=ranks.get(method)!.slice(0,k),fixedPool=fixedRank.slice(0,k),rollingPool=rollingRank.slice(0,k);
