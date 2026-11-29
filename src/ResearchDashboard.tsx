@@ -157,7 +157,7 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  if(showAdapterPanel)return <AdapterIntegrityPanel onClose={()=>setShowAdapterPanel(false)}/>;
  if(showHypothesisPhase)return <HypothesisPhasePanel onClose={()=>setShowHypothesisPhase(false)}/>;
   if(inaMemoryPhase===5)return <PositionChangeNullCalibrationView onClose={()=>setInaMemoryPhase(null)}/>;
-  if(inaMemoryPhase===3||inaMemoryPhase===4)return <InaMemoryResearchView phase={inaMemoryPhase} onClose={()=>setInaMemoryPhase(null}/>;
+  if(inaMemoryPhase===3||inaMemoryPhase===4)return <InaMemoryResearchView phase={inaMemoryPhase} onClose={()=>setInaMemoryPhase(null)}/>;
  if(showMonitor)return <HypothesisMonitor onBack={()=>setShowMonitor(false)} />;
  if(showInaDashboard)return <div className="fixed inset-0 z-[120] overflow-y-auto bg-[#080d18] text-slate-100">
   <div className="mx-auto max-w-[1600px] px-3 pt-3"><button onClick={()=>setShowInaDashboard(false)} className="mb-3 rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-4 py-2 text-sm font-bold text-emerald-200 hover:bg-emerald-900/40">← Volver al Centro de investigación</button></div>
