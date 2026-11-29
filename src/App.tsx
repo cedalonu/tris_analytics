@@ -1583,7 +1583,7 @@ export default function App() {
         }
     }, [poolSize, allDraws]);
 
-    // Pools por posición: 5 posiciones × 7 tipos. Cada entrada lleva su posición.
+    // Pools por posición: 7 pools existentes + 7 pools nuevos; Anti se conserva como exclusión.
     function buildPoolsList(livePoolsAllPos: PoolResult[], pSize: number = 6) {
         const defs = [
             { id: 'final', label: 'Pool FINAL (Consenso Dinámico)', border: '#ffeb3b', accent: '#ffeb3b', desc: `Pool optimizado de ${pSize} dígitos basado en consenso e intersección con los demás pools.` },
@@ -2203,7 +2203,7 @@ export default function App() {
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[10%] text-[#76ff03]">Pos 4</th>
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[10%] text-[#e040fb]">Pos 5</th>
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]">Pos. correctas (top Final)</th>
-                                            <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]" title="Una posición cuenta como correcta si el dígito ganador es el PRIMER dígito de al menos uno de los 7 pools (Final y Pool2–Pool7)">Pos. correctas (top de los 7 pools)</th>
+                                            <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]" title="Una posición cuenta como correcta si el dígito ganador es el PRIMER dígito de al menos uno de los 14 pools">Pos. correctas (top de los 14 pools)</th>
 
                                         </tr>
                                     </thead>
@@ -2238,7 +2238,7 @@ export default function App() {
                                                         ))}</span>
                                                     </td>
                                                     {posContain.map((cnt, pos) => (
-                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 7 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 14)`}>
+                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 14 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 14)`}>
                                                             <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={`Pools que contienen el dígito ${s.digits[pos]} en pos ${pos + 1}`}>
                                                                 {cnt}/14
                                                             </div>
