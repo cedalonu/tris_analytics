@@ -94,7 +94,8 @@
     "research:phase-audit": "tsx scripts/run-tris-research-phase-audit.ts",
     "research:mount-audit": "tsx scripts/run-tris-research-mount-audit.ts",
     "research:method-output-ledger": "tsx scripts/run-tris-method-output-ledger.ts",
-    "research:pool-output-ledger": "tsx scripts/run-tris-method-output-ledger.ts"
+    "research:pool-output-ledger": "tsx scripts/run-tris-method-output-ledger.ts",
+    "research:v2-method-walk-forward": "tsx scripts/run-tris-v2-method-walk-forward.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
