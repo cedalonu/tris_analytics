@@ -6,7 +6,7 @@ export default function FrozenProspectivePortfolio({onClose}:{onClose:()=>void})
  const [prospectiveResults,setProspectiveResults]=React.useState<any[]>([]);
  React.useEffect(()=>{
   fetch("./data/phase10/latest-report.md",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("missing");return r.text();}).then(setLiveReport).catch(()=>setLiveError(true));
-  const parseJsonl=(text:string)=>text.split(/\\r?\\n/).filter(Boolean).map(line=>JSON.parse(line));
+  const parseJsonl=(text:string)=>text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
   fetch("./data/phase10/forecasts.jsonl",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("missing");return r.text();}).then(t=>setProspectiveForecasts(parseJsonl(t))).catch(()=>setProspectiveForecasts([]));
   fetch("./data/phase10/results.jsonl",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("missing");return r.text();}).then(t=>setProspectiveResults(parseJsonl(t))).catch(()=>setProspectiveResults([]));
  },[]);
