@@ -1,8 +1,8 @@
 import React,{useMemo,useState} from "react";
-import {buildPool,digitStats,type Digit,type PoolMethod} from "./research-core";
+import {buildResearchPool,type ResearchPoolMethod} from "./research-core";
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
-type PoolKey=PoolMethod|"balanced-80-20"|"balanced-70-30";
+type PoolKey=ResearchPoolMethod;
 const NEW_POOLS:{id:PoolKey;name:string;detail:string}[]=[
 {id:"frequency",name:"Frecuencia histórica",detail:"Ranking por conteo de todo el histórico previo"},
 {id:"long-absence",name:"Ausencia larga",detail:"Prioriza dígitos con más concursos sin aparecer"},
@@ -11,22 +11,13 @@ const NEW_POOLS:{id:PoolKey;name:string;detail:string}[]=[
 {id:"recent-frequency",name:"Frecuencia reciente",detail:"Conteo dentro de la ventana seleccionada"},
 {id:"balanced-80-20",name:"Balanceado 80/20",detail:"80% frecuencia reciente · 20% ausencia"},
 {id:"balanced-70-30",name:"Balanceado 70/30",detail:"70% frecuencia reciente · 30% ausencia"}];
-function weightedBalanced(history:number[],size:number,windowSize:number,frequencyWeight:number):number[]{
- const recent=history.slice(-windowSize),stats=digitStats(recent as Digit[]),denom=Math.max(1,recent.length);
- return Array.from({length:10},(_,digit)=>digit).sort((a,b)=>{
-  const score=(digit:number)=>frequencyWeight*stats[digit].rate+(1-frequencyWeight)*stats[digit].currentAbsence/denom;
-  return score(b)-score(a)||a-b;
- }).slice(0,size);
-}
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
  const [poolSize,setPoolSize]=useState(3),[windowSize,setWindowSize]=useState(150);
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]),latest=sorted.at(-1);
  const pools=useMemo(()=>NEW_POOLS.map(pool=>{
   const pools=Array.from({length:5},(_,position)=>{
    const history=sorted.map(draw=>draw.digits[position]);
-   if(pool.id==="balanced-80-20")return weightedBalanced(history,poolSize,windowSize,.8);
-   if(pool.id==="balanced-70-30")return weightedBalanced(history,poolSize,windowSize,.7);
-   return buildPool(history as Digit[],pool.id as PoolMethod,poolSize,windowSize);
+   return buildResearchPool(history as (0|1|2|3|4|5|6|7|8|9)[],pool.id,poolSize,windowSize);
   });
   return {...pool,positions:pools};
  }),[sorted,poolSize,windowSize]);
