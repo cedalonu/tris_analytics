@@ -1,4 +1,4 @@
-import type { Evaluation, ResearchPoolMethod } from "../research-core";
+import { RESEARCH_POOL_METHODS, type Evaluation, type ResearchPoolMethod } from "../research-core";
 import type { InaContext, ResearchOutput } from "./ina-contracts";
 import { createResearchOutput } from "./ina-contracts";
 import { evaluatePool } from "../research-core";
@@ -31,7 +31,7 @@ export function buildInaPoolEvaluation(
   const windowSize = Math.max(1, Math.floor(parameters.windowSize));
   const minTrain = Math.max(1, Math.floor(parameters.minTrain ?? 30));
   const historyLimit = Math.max(minTrain + 1, Math.floor(parameters.historyLimit ?? 500));
-  const methods = parameters.methods ?? ["frequency", "recent-frequency", "long-absence", "short-absence", "balanced", "balanced-80-20", "balanced-70-30"];
+  const methods = parameters.methods ?? RESEARCH_POOL_METHODS;
   const train = [...context.draws].slice(-historyLimit);
   const evaluations = Array.from({ length: 5 }, (_, position) =>
     methods.map(method => evaluatePool(train, position as 0 | 1 | 2 | 3 | 4, method, poolSize, minTrain, windowSize)),
