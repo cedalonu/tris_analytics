@@ -46,9 +46,17 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --name tris-frozen-prospective-portfolio-ledger \
               --dir restored-ledger
-            test -d restored-ledger/data/prospective-portfolio
             mkdir -p data/prospective-portfolio
-            cp -a restored-ledger/data/prospective-portfolio/. data/prospective-portfolio/
+            if [ -d restored-ledger/data/prospective-portfolio ]; then
+              cp -a restored-ledger/data/prospective-portfolio/. data/prospective-portfolio/
+            elif [ -f restored-ledger/portfolio-manifest.json ]; then
+              # upload-artifact strips the matched directory prefix by default.
+              cp -a restored-ledger/. data/prospective-portfolio/
+            else
+              echo "Artifact layout did not contain the frozen portfolio ledger."
+              find restored-ledger -maxdepth 3 -type f -print
+              exit 1
+            fi
           else
             echo "No prior portfolio ledger: first-run bootstrap against canonical CSV."
           fi
