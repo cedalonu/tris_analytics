@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "datasetVersionId": "tris:e22e299a22684b567ea4e4227b4b0d88653a61eb5fad4c97bc00bbff20a1e441:37013",
-  "snapshotSha256": "e22e299a22684b567ea4e4227b4b0d88653a61eb5fad4c97bc00bbff20a1e441",
-  "drawCutoff": 37013,
-  "sampleSize": 25981,
-  "generatedAt": "2026-11-29T19:35:26.666Z",
+  "datasetVersionId": "tris:b1ecb6f81328f0a213e1ac7fda76d58a538838bab02a5711a2de36476439c9ed:37014",
+  "snapshotSha256": "b1ecb6f81328f0a213e1ac7fda76d58a538838bab02a5711a2de36476439c9ed",
+  "drawCutoff": 37014,
+  "sampleSize": 25982,
+  "generatedAt": "2026-11-29T21:25:42.693Z",
   "result": {
-    "cycles": 12,
-    "frozenForecasts": 1189,
-    "resolvedForecasts": 1089,
+    "cycles": 13,
+    "frozenForecasts": 1289,
+    "resolvedForecasts": 1189,
     "pendingForecasts": 100,
-    "lastFrozenTargetDrawId": 37014,
-    "lastResolvedTargetDrawId": 37013,
+    "lastFrozenTargetDrawId": 37015,
+    "lastResolvedTargetDrawId": 37014,
     "ledgerAudit": {
       "method": "read-only-prospective-ledger-integrity-v1",
       "summary": {
-        "forecasts": 1189,
-        "resolutions": 1089,
+        "forecasts": 1289,
+        "resolutions": 1189,
         "pending": 100,
-        "resolved": 1089,
+        "resolved": 1189,
         "orphanResolutions": 0,
         "duplicateForecastIds": 0,
         "duplicateCandidateTargets": 0,
@@ -95,6 +95,12 @@
         {
           "targetDrawId": 37014,
           "forecasts": 100,
+          "resolved": 100,
+          "pending": 0
+        },
+        {
+          "targetDrawId": 37015,
+          "forecasts": 100,
           "resolved": 0,
           "pending": 100
         }
@@ -110,11 +116,11 @@
     "performance": {
       "method": "prospective-performance-by-config-v1",
       "summary": {
-        "forecastRecords": 1189,
-        "resolvedRecords": 1089,
+        "forecastRecords": 1289,
+        "resolvedRecords": 1189,
         "pendingRecords": 100,
-        "groups": 266,
-        "groupsWithEvidence": 252,
+        "groups": 281,
+        "groupsWithEvidence": 266,
         "duplicateForecastIds": 0,
         "duplicateOrMismatchedResolutions": 0
       },
@@ -128,24 +134,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -157,25 +163,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":0,\"priorMisses\":13}",
@@ -215,8 +221,8 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
@@ -224,15 +230,15 @@
           "baselineRate": 0,
           "candidateWilson": {
             "lower": 0,
-            "upper": 0.2775327998628892
+            "upper": 0.2588329669680317
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.2775327998628892
+            "upper": 0.2588329669680317
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 10,
+          "ties": 11,
           "pairedDifference": 0
         },
         {
@@ -273,25 +279,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
           "candidateHits": 3,
           "baselineHits": 0,
-          "candidateRate": 0.3,
+          "candidateRate": 0.2727272727272727,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.10779126740630099,
-            "upper": 0.6032218525388546
+            "lower": 0.09746059290024889,
+            "upper": 0.5656453011761291
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.2775327998628892
+            "upper": 0.2588329669680317
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 0,
-          "ties": 7,
-          "pairedDifference": 0.3
+          "ties": 8,
+          "pairedDifference": 0.2727272727272727
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":0,\"priorMisses\":5}",
@@ -302,24 +308,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 6,
-          "resolved": 5,
+          "forecasts": 7,
+          "resolved": 6,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.43448246478317476
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.3903342879021653
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.43448246478317476
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.3903342879021653
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 5,
+          "ties": 6,
           "pairedDifference": 0
         },
         {
@@ -331,9 +337,9 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 4,
+          "forecasts": 5,
           "resolved": 4,
-          "pending": 0,
+          "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
@@ -360,25 +366,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 4,
           "baselineHits": 0,
-          "candidateRate": 0.36363636363636365,
+          "candidateRate": 0.3333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.15166471095367573,
-            "upper": 0.6461988254921511
+            "lower": 0.13812009109121315,
+            "upper": 0.6093779111272004
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 4,
           "baselineOnlyWins": 0,
-          "ties": 7,
-          "pairedDifference": 0.36363636363636365
+          "ties": 8,
+          "pairedDifference": 0.3333333333333333
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":1,\"priorMisses\":1}",
@@ -389,24 +395,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 7,
-          "resolved": 6,
+          "forecasts": 8,
+          "resolved": 7,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 2.7755575615628914e-17,
-            "upper": 0.3903342879021653
+            "lower": 5.551115123125783e-17,
+            "upper": 0.35433043506668743
           },
           "baselineWilson": {
-            "lower": 2.7755575615628914e-17,
-            "upper": 0.3903342879021653
+            "lower": 5.551115123125783e-17,
+            "upper": 0.35433043506668743
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 6,
+          "ties": 7,
           "pairedDifference": 0
         },
         {
@@ -419,23 +425,23 @@
           "poolSize": null,
           "window": null,
           "forecasts": 4,
-          "resolved": 3,
-          "pending": 1,
+          "resolved": 4,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.5614970317550454
+            "lower": 0,
+            "upper": 0.4898908364545973
           },
           "baselineWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.5614970317550454
+            "lower": 0,
+            "upper": 0.4898908364545973
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 3,
+          "ties": 4,
           "pairedDifference": 0
         },
         {
@@ -447,24 +453,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 7,
-          "resolved": 6,
+          "forecasts": 8,
+          "resolved": 7,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 2.7755575615628914e-17,
-            "upper": 0.3903342879021653
+            "lower": 5.551115123125783e-17,
+            "upper": 0.35433043506668743
           },
           "baselineWilson": {
-            "lower": 2.7755575615628914e-17,
-            "upper": 0.3903342879021653
+            "lower": 5.551115123125783e-17,
+            "upper": 0.35433043506668743
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 6,
+          "ties": 7,
           "pairedDifference": 0
         },
         {
@@ -505,9 +511,9 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 7,
+          "forecasts": 8,
           "resolved": 7,
-          "pending": 0,
+          "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
@@ -564,24 +570,24 @@
           "poolSize": null,
           "window": null,
           "forecasts": 6,
-          "resolved": 5,
-          "pending": 1,
+          "resolved": 6,
+          "pending": 0,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.2,
+          "candidateRate": 0.16666666666666666,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.03622410863243014,
-            "upper": 0.6244653702374747
+            "lower": 0.030053369748306635,
+            "upper": 0.5635028221864702
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.43448246478317476
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.3903342879021653
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 4,
-          "pairedDifference": 0.2
+          "ties": 5,
+          "pairedDifference": 0.16666666666666666
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":2,\"priorMisses\":0}",
@@ -592,25 +598,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 2,
-          "candidateRate": 0.09090909090909091,
-          "baselineRate": 0.18181818181818182,
+          "candidateRate": 0.08333333333333333,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":2,\"priorMisses\":1}",
@@ -621,9 +627,9 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
+          "forecasts": 12,
           "resolved": 11,
-          "pending": 0,
+          "pending": 1,
           "candidateHits": 1,
           "baselineHits": 2,
           "candidateRate": 0.09090909090909091,
@@ -680,24 +686,24 @@
           "poolSize": null,
           "window": null,
           "forecasts": 11,
-          "resolved": 10,
-          "pending": 1,
+          "resolved": 11,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 2,
           "candidateRate": 0,
-          "baselineRate": 0.2,
+          "baselineRate": 0.18181818181818182,
           "candidateWilson": {
             "lower": 0,
-            "upper": 0.2775327998628892
+            "upper": 0.2588329669680317
           },
           "baselineWilson": {
-            "lower": 0.05668215145437519,
-            "upper": 0.5098375284633583
+            "lower": 0.05136768974608513,
+            "upper": 0.4769805619608442
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 2,
-          "ties": 8,
-          "pairedDifference": -0.2
+          "ties": 9,
+          "pairedDifference": -0.18181818181818182
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":2,\"priorMisses\":20}",
@@ -737,25 +743,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 2,
-          "candidateRate": 0.1,
-          "baselineRate": 0.2,
+          "candidateRate": 0.09090909090909091,
+          "baselineRate": 0.18181818181818182,
           "candidateWilson": {
-            "lower": 0.017876213095072896,
-            "upper": 0.4041500267952385
+            "lower": 0.016232172885884855,
+            "upper": 0.37735843645159567
           },
           "baselineWilson": {
-            "lower": 0.05668215145437519,
-            "upper": 0.5098375284633583
+            "lower": 0.05136768974608513,
+            "upper": 0.4769805619608442
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 2,
-          "ties": 7,
-          "pairedDifference": -0.1
+          "ties": 8,
+          "pairedDifference": -0.09090909090909091
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":2,\"priorMisses\":5}",
@@ -766,25 +772,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 10,
-          "resolved": 9,
+          "forecasts": 11,
+          "resolved": 10,
           "pending": 1,
           "candidateHits": 3,
           "baselineHits": 0,
-          "candidateRate": 0.3333333333333333,
+          "candidateRate": 0.3,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.1205838183869109,
-            "upper": 0.6457978644196036
+            "lower": 0.10779126740630099,
+            "upper": 0.6032218525388546
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.2991450484195441
+            "upper": 0.2775327998628892
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 0,
-          "ties": 6,
-          "pairedDifference": 0.3333333333333333
+          "ties": 7,
+          "pairedDifference": 0.3
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":2,\"priorMisses\":8}",
@@ -796,23 +802,23 @@
           "poolSize": null,
           "window": null,
           "forecasts": 5,
-          "resolved": 4,
-          "pending": 1,
+          "resolved": 5,
+          "pending": 0,
           "candidateHits": 1,
           "baselineHits": 1,
-          "candidateRate": 0.25,
-          "baselineRate": 0.25,
+          "candidateRate": 0.2,
+          "baselineRate": 0.2,
           "candidateWilson": {
-            "lower": 0.04558726080970055,
-            "upper": 0.6993581574175981
+            "lower": 0.03622410863243014,
+            "upper": 0.6244653702374747
           },
           "baselineWilson": {
-            "lower": 0.04558726080970055,
-            "upper": 0.6993581574175981
+            "lower": 0.03622410863243014,
+            "upper": 0.6244653702374747
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 1,
-          "ties": 2,
+          "ties": 3,
           "pairedDifference": 0
         },
         {
@@ -824,25 +830,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.09090909090909091,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":1}",
@@ -853,6 +859,58 @@
           "method": null,
           "poolSize": null,
           "window": null,
+          "forecasts": 13,
+          "resolved": 12,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 1,
+          "candidateRate": 0,
+          "baselineRate": 0.08333333333333333,
+          "candidateWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "baselineWilson": {
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 1,
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
+        },
+        {
+          "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":13}",
+          "family": "absence-return",
+          "config": "{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":13}",
+          "position": 3,
+          "mode": null,
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
+          "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":2}",
+          "family": "absence-return",
+          "config": "{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":2}",
+          "position": 3,
+          "mode": null,
+          "method": null,
+          "poolSize": null,
+          "window": null,
           "forecasts": 12,
           "resolved": 11,
           "pending": 1,
@@ -874,35 +932,6 @@
           "pairedDifference": -0.09090909090909091
         },
         {
-          "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":2}",
-          "family": "absence-return",
-          "config": "{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":2}",
-          "position": 3,
-          "mode": null,
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 11,
-          "resolved": 10,
-          "pending": 1,
-          "candidateHits": 0,
-          "baselineHits": 1,
-          "candidateRate": 0,
-          "baselineRate": 0.1,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2775327998628892
-          },
-          "baselineWilson": {
-            "lower": 0.017876213095072896,
-            "upper": 0.4041500267952385
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 1,
-          "ties": 9,
-          "pairedDifference": -0.1
-        },
-        {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":3}",
           "family": "absence-return",
           "config": "{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":3}",
@@ -911,25 +940,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
-          "candidateHits": 1,
+          "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 0.1,
-          "baselineRate": 0.1,
+          "candidateRate": 0.18181818181818182,
+          "baselineRate": 0.09090909090909091,
           "candidateWilson": {
-            "lower": 0.017876213095072896,
-            "upper": 0.4041500267952385
+            "lower": 0.05136768974608513,
+            "upper": 0.4769805619608442
           },
           "baselineWilson": {
-            "lower": 0.017876213095072896,
-            "upper": 0.4041500267952385
+            "lower": 0.016232172885884855,
+            "upper": 0.37735843645159567
           },
-          "candidateOnlyWins": 1,
+          "candidateOnlyWins": 2,
           "baselineOnlyWins": 1,
           "ties": 8,
-          "pairedDifference": 0
+          "pairedDifference": 0.09090909090909091
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":5}",
@@ -940,25 +969,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 8,
-          "resolved": 7,
+          "forecasts": 9,
+          "resolved": 8,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.14285714285714285,
+          "baselineRate": 0.125,
           "candidateWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.35433043506668743
+            "lower": 0,
+            "upper": 0.32440756488388023
           },
           "baselineWilson": {
-            "lower": 0.02567962434474355,
-            "upper": 0.5131278292743189
+            "lower": 0.02241749145005667,
+            "upper": 0.4708881822128535
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 6,
-          "pairedDifference": -0.14285714285714285
+          "ties": 7,
+          "pairedDifference": -0.125
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":3,\"priorMisses\":8}",
@@ -969,9 +998,9 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 6,
+          "forecasts": 7,
           "resolved": 6,
-          "pending": 0,
+          "pending": 1,
           "candidateHits": 1,
           "baselineHits": 1,
           "candidateRate": 0.16666666666666666,
@@ -998,25 +1027,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 0.2,
-          "baselineRate": 0.1,
+          "candidateRate": 0.18181818181818182,
+          "baselineRate": 0.09090909090909091,
           "candidateWilson": {
-            "lower": 0.05668215145437519,
-            "upper": 0.5098375284633583
+            "lower": 0.05136768974608513,
+            "upper": 0.4769805619608442
           },
           "baselineWilson": {
-            "lower": 0.017876213095072896,
-            "upper": 0.4041500267952385
+            "lower": 0.016232172885884855,
+            "upper": 0.37735843645159567
           },
           "candidateOnlyWins": 2,
           "baselineOnlyWins": 1,
-          "ties": 7,
-          "pairedDifference": 0.1
+          "ties": 8,
+          "pairedDifference": 0.09090909090909091
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":4,\"priorMisses\":1}",
@@ -1027,8 +1056,8 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 9,
-          "resolved": 8,
+          "forecasts": 10,
+          "resolved": 9,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
@@ -1036,15 +1065,15 @@
           "baselineRate": 0,
           "candidateWilson": {
             "lower": 0,
-            "upper": 0.32440756488388023
+            "upper": 0.2991450484195441
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.32440756488388023
+            "upper": 0.2991450484195441
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 8,
+          "ties": 9,
           "pairedDifference": 0
         },
         {
@@ -1057,24 +1086,24 @@
           "poolSize": null,
           "window": null,
           "forecasts": 3,
-          "resolved": 2,
-          "pending": 1,
+          "resolved": 3,
+          "pending": 0,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.5,
+          "candidateRate": 0.3333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.09453120573423074,
-            "upper": 0.9054687942657693
+            "lower": 0.06149194472039621,
+            "upper": 0.7923403991979522
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.6576197724933469
+            "lower": 5.551115123125783e-17,
+            "upper": 0.5614970317550454
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 1,
-          "pairedDifference": 0.5
+          "ties": 2,
+          "pairedDifference": 0.3333333333333333
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":4,\"priorMisses\":2}",
@@ -1085,25 +1114,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 9,
-          "resolved": 8,
+          "forecasts": 10,
+          "resolved": 9,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.125,
+          "baselineRate": 0.1111111111111111,
           "candidateWilson": {
             "lower": 0,
-            "upper": 0.32440756488388023
+            "upper": 0.2991450484195441
           },
           "baselineWilson": {
-            "lower": 0.02241749145005667,
-            "upper": 0.4708881822128535
+            "lower": 0.019890887638544907,
+            "upper": 0.434999705576656
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 7,
-          "pairedDifference": -0.125
+          "ties": 8,
+          "pairedDifference": -0.1111111111111111
         },
         {
           "key": "absence-return|{\"family\":\"absence-return\",\"position\":4,\"priorMisses\":20}",
@@ -1143,9 +1172,9 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 9,
+          "forecasts": 10,
           "resolved": 9,
-          "pending": 0,
+          "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
@@ -1172,24 +1201,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 8,
-          "resolved": 7,
+          "forecasts": 9,
+          "resolved": 8,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.35433043506668743
+            "lower": 0,
+            "upper": 0.32440756488388023
           },
           "baselineWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.35433043506668743
+            "lower": 0,
+            "upper": 0.32440756488388023
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 7,
+          "ties": 8,
           "pairedDifference": 0
         },
         {
@@ -1202,23 +1231,23 @@
           "poolSize": null,
           "window": null,
           "forecasts": 5,
-          "resolved": 4,
-          "pending": 1,
+          "resolved": 5,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
             "lower": 0,
-            "upper": 0.4898908364545973
+            "upper": 0.43448246478317476
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.4898908364545973
+            "upper": 0.43448246478317476
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 4,
+          "ties": 5,
           "pairedDifference": 0
         },
         {
@@ -2092,6 +2121,52 @@
           "pairedDifference": 0
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"balanced\",\"poolSize\":4,\"position\":0,\"window\":50}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"balanced\",\"poolSize\":4,\"position\":0,\"window\":50}",
+          "position": 0,
+          "mode": null,
+          "method": "balanced",
+          "poolSize": 4,
+          "window": 50,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"balanced\",\"poolSize\":5,\"position\":0,\"window\":50}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"balanced\",\"poolSize\":5,\"position\":0,\"window\":50}",
+          "position": 0,
+          "mode": null,
+          "method": "balanced",
+          "poolSize": 5,
+          "window": 50,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":1,\"position\":0,\"window\":100}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":1,\"position\":0,\"window\":100}",
@@ -2148,6 +2223,29 @@
           "baselineOnlyWins": 0,
           "ties": 1,
           "pairedDifference": 0
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":1,\"position\":0,\"window\":200}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":1,\"position\":0,\"window\":200}",
+          "position": 0,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 1,
+          "window": 200,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":1,\"position\":0,\"window\":50}",
@@ -2303,25 +2401,25 @@
           "method": "frequency",
           "poolSize": 1,
           "window": 20,
-          "forecasts": 3,
-          "resolved": 2,
+          "forecasts": 4,
+          "resolved": 3,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 0,
-          "candidateRate": 1,
+          "candidateRate": 0.6666666666666666,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.34238022750665303,
-            "upper": 1
+            "lower": 0.2076596008020477,
+            "upper": 0.9385080552796037
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.6576197724933469
+            "lower": 5.551115123125783e-17,
+            "upper": 0.5614970317550454
           },
           "candidateOnlyWins": 2,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": 1
+          "ties": 1,
+          "pairedDifference": 0.6666666666666666
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":1,\"position\":2,\"window\":50}",
@@ -2564,25 +2662,48 @@
           "method": "frequency",
           "poolSize": 2,
           "window": 20,
-          "forecasts": 5,
-          "resolved": 4,
+          "forecasts": 6,
+          "resolved": 5,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.25,
+          "candidateRate": 0.2,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.04558726080970055,
-            "upper": 0.6993581574175981
+            "lower": 0.03622410863243014,
+            "upper": 0.6244653702374747
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.4898908364545973
+            "upper": 0.43448246478317476
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 3,
-          "pairedDifference": 0.25
+          "ties": 4,
+          "pairedDifference": 0.2
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":0,\"window\":200}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":0,\"window\":200}",
+          "position": 0,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 2,
+          "window": 200,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":0,\"window\":50}",
@@ -2593,25 +2714,25 @@
           "method": "frequency",
           "poolSize": 2,
           "window": 50,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 4,
           "baselineHits": 1,
-          "candidateRate": 0.36363636363636365,
-          "baselineRate": 0.09090909090909091,
+          "candidateRate": 0.3333333333333333,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0.15166471095367573,
-            "upper": 0.6461988254921511
+            "lower": 0.13812009109121315,
+            "upper": 0.6093779111272004
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 4,
           "baselineOnlyWins": 1,
-          "ties": 6,
-          "pairedDifference": 0.2727272727272727
+          "ties": 7,
+          "pairedDifference": 0.25
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":1,\"window\":100}",
@@ -2652,24 +2773,24 @@
           "poolSize": 2,
           "window": 20,
           "forecasts": 5,
-          "resolved": 4,
-          "pending": 1,
+          "resolved": 5,
+          "pending": 0,
           "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 0.5,
-          "baselineRate": 0.25,
+          "candidateRate": 0.4,
+          "baselineRate": 0.2,
           "candidateWilson": {
-            "lower": 0.15003898915214947,
-            "upper": 0.8499610108478506
+            "lower": 0.11762077423264783,
+            "upper": 0.769275718723987
           },
           "baselineWilson": {
-            "lower": 0.04558726080970055,
-            "upper": 0.6993581574175981
+            "lower": 0.03622410863243014,
+            "upper": 0.6244653702374747
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 3,
-          "pairedDifference": 0.25
+          "ties": 4,
+          "pairedDifference": 0.2
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":1,\"window\":50}",
@@ -2738,25 +2859,25 @@
           "method": "frequency",
           "poolSize": 2,
           "window": 20,
-          "forecasts": 3,
-          "resolved": 2,
+          "forecasts": 4,
+          "resolved": 3,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 1,
-          "baselineRate": 0.5,
+          "candidateRate": 0.6666666666666666,
+          "baselineRate": 0.3333333333333333,
           "candidateWilson": {
-            "lower": 0.34238022750665303,
-            "upper": 1
+            "lower": 0.2076596008020477,
+            "upper": 0.9385080552796037
           },
           "baselineWilson": {
-            "lower": 0.09453120573423074,
-            "upper": 0.9054687942657693
+            "lower": 0.06149194472039621,
+            "upper": 0.7923403991979522
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 1,
-          "pairedDifference": 0.5
+          "ties": 2,
+          "pairedDifference": 0.3333333333333333
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":2,\"window\":50}",
@@ -2913,18 +3034,24 @@
           "poolSize": 2,
           "window": 20,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":2,\"position\":4,\"window\":50}",
@@ -2964,25 +3091,25 @@
           "method": "frequency",
           "poolSize": 3,
           "window": 100,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 5,
           "baselineHits": 3,
-          "candidateRate": 0.45454545454545453,
-          "baselineRate": 0.2727272727272727,
+          "candidateRate": 0.4166666666666667,
+          "baselineRate": 0.25,
           "candidateWilson": {
-            "lower": 0.21271271622459764,
-            "upper": 0.719908462590678
+            "lower": 0.19326031365875665,
+            "upper": 0.6804886874504503
           },
           "baselineWilson": {
-            "lower": 0.09746059290024889,
-            "upper": 0.5656453011761291
+            "lower": 0.08894166839405471,
+            "upper": 0.5323053349335657
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 1,
-          "ties": 7,
-          "pairedDifference": 0.18181818181818182
+          "ties": 8,
+          "pairedDifference": 0.16666666666666666
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":0,\"window\":20}",
@@ -3014,6 +3141,29 @@
           "pairedDifference": 0
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":0,\"window\":200}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":0,\"window\":200}",
+          "position": 0,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 3,
+          "window": 200,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":0,\"window\":50}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":0,\"window\":50}",
@@ -3022,25 +3172,25 @@
           "method": "frequency",
           "poolSize": 3,
           "window": 50,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 5,
           "baselineHits": 2,
-          "candidateRate": 0.45454545454545453,
-          "baselineRate": 0.18181818181818182,
+          "candidateRate": 0.4166666666666667,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0.21271271622459764,
-            "upper": 0.719908462590678
+            "lower": 0.19326031365875665,
+            "upper": 0.6804886874504503
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 5,
           "baselineOnlyWins": 2,
-          "ties": 4,
-          "pairedDifference": 0.2727272727272727
+          "ties": 5,
+          "pairedDifference": 0.25
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":1,\"window\":100}",
@@ -3167,25 +3317,25 @@
           "method": "frequency",
           "poolSize": 3,
           "window": 20,
-          "forecasts": 3,
-          "resolved": 2,
+          "forecasts": 4,
+          "resolved": 3,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 1,
-          "baselineRate": 0.5,
+          "candidateRate": 0.6666666666666666,
+          "baselineRate": 0.3333333333333333,
           "candidateWilson": {
-            "lower": 0.34238022750665303,
-            "upper": 1
+            "lower": 0.2076596008020477,
+            "upper": 0.9385080552796037
           },
           "baselineWilson": {
-            "lower": 0.09453120573423074,
-            "upper": 0.9054687942657693
+            "lower": 0.06149194472039621,
+            "upper": 0.7923403991979522
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 1,
-          "pairedDifference": 0.5
+          "ties": 2,
+          "pairedDifference": 0.3333333333333333
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":2,\"window\":50}",
@@ -3254,25 +3404,25 @@
           "method": "frequency",
           "poolSize": 3,
           "window": 20,
-          "forecasts": 2,
-          "resolved": 1,
+          "forecasts": 3,
+          "resolved": 2,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 1,
+          "candidateRate": 0.5,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.20654931437723745,
-            "upper": 1
+            "lower": 0.09453120573423074,
+            "upper": 0.9054687942657693
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.7934506856227626
+            "upper": 0.6576197724933469
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": 1
+          "ties": 1,
+          "pairedDifference": 0.5
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":3,\"window\":50}",
@@ -3342,18 +3492,24 @@
           "poolSize": 3,
           "window": 20,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":3,\"position\":4,\"window\":50}",
@@ -3394,18 +3550,24 @@
           "poolSize": 4,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":0,\"window\":50}",
@@ -3416,25 +3578,25 @@
           "method": "frequency",
           "poolSize": 4,
           "window": 50,
-          "forecasts": 6,
-          "resolved": 5,
+          "forecasts": 7,
+          "resolved": 6,
           "pending": 1,
           "candidateHits": 3,
           "baselineHits": 1,
-          "candidateRate": 0.6,
-          "baselineRate": 0.2,
+          "candidateRate": 0.5,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0.2307242812760128,
-            "upper": 0.882379225767352
+            "lower": 0.18761630648265054,
+            "upper": 0.8123836935173494
           },
           "baselineWilson": {
-            "lower": 0.03622410863243014,
-            "upper": 0.6244653702374747
+            "lower": 0.030053369748306635,
+            "upper": 0.5635028221864702
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 1,
-          "ties": 1,
-          "pairedDifference": 0.4
+          "ties": 2,
+          "pairedDifference": 0.3333333333333333
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":1,\"window\":100}",
@@ -3446,18 +3608,24 @@
           "poolSize": 4,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":1,\"window\":50}",
@@ -3489,6 +3657,29 @@
           "pairedDifference": 0
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":2,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":2,\"window\":100}",
+          "position": 2,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 4,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":2,\"window\":50}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":2,\"window\":50}",
@@ -3518,6 +3709,29 @@
           "pairedDifference": 0
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":3,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":3,\"window\":100}",
+          "position": 3,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 4,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":3,\"window\":50}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":3,\"window\":50}",
@@ -3545,6 +3759,29 @@
           "baselineOnlyWins": 1,
           "ties": 0,
           "pairedDifference": -1
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":4,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":4,\"window\":100}",
+          "position": 4,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 4,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":4,\"position\":4,\"window\":50}",
@@ -3584,19 +3821,25 @@
           "method": "frequency",
           "poolSize": 5,
           "window": 100,
-          "forecasts": 1,
-          "resolved": 0,
+          "forecasts": 2,
+          "resolved": 1,
           "pending": 1,
-          "candidateHits": 0,
+          "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
-          "candidateOnlyWins": 0,
+          "candidateRate": 1,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0.20654931437723745,
+            "upper": 1
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
           "ties": 0,
-          "pairedDifference": null
+          "pairedDifference": 1
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":0,\"window\":50}",
@@ -3628,6 +3871,29 @@
           "pairedDifference": 0
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":1,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":1,\"window\":100}",
+          "position": 1,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 5,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":1,\"window\":50}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":1,\"window\":50}",
@@ -3655,6 +3921,29 @@
           "baselineOnlyWins": 0,
           "ties": 1,
           "pairedDifference": 0
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":2,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":2,\"window\":100}",
+          "position": 2,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 5,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":2,\"window\":50}",
@@ -3686,6 +3975,29 @@
           "pairedDifference": 0
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":3,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":3,\"window\":100}",
+          "position": 3,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 5,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":3,\"window\":50}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":3,\"window\":50}",
@@ -3715,6 +4027,29 @@
           "pairedDifference": -1
         },
         {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":4,\"window\":100}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":4,\"window\":100}",
+          "position": 4,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 5,
+          "window": 100,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":4,\"window\":50}",
           "family": "pool-ranking",
           "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":5,\"position\":4,\"window\":50}",
@@ -3742,6 +4077,52 @@
           "baselineOnlyWins": 0,
           "ties": 1,
           "pairedDifference": 0
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":6,\"position\":0,\"window\":50}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":6,\"position\":0,\"window\":50}",
+          "position": 0,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 6,
+          "window": 50,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
+        },
+        {
+          "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":7,\"position\":0,\"window\":50}",
+          "family": "pool-ranking",
+          "config": "{\"family\":\"pool-ranking\",\"method\":\"frequency\",\"poolSize\":7,\"position\":0,\"window\":50}",
+          "position": 0,
+          "mode": null,
+          "method": "frequency",
+          "poolSize": 7,
+          "window": 50,
+          "forecasts": 1,
+          "resolved": 0,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": null,
+          "baselineRate": null,
+          "candidateWilson": null,
+          "baselineWilson": null,
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 0,
+          "pairedDifference": null
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":1,\"position\":0,\"window\":100}",
@@ -3955,25 +4336,25 @@
           "method": "long-absence",
           "poolSize": 1,
           "window": 50,
-          "forecasts": 8,
-          "resolved": 7,
+          "forecasts": 9,
+          "resolved": 8,
           "pending": 1,
           "candidateHits": 3,
           "baselineHits": 0,
-          "candidateRate": 0.42857142857142855,
+          "candidateRate": 0.375,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.15821985525146975,
-            "upper": 0.7495416354723428
+            "lower": 0.13684428582359742,
+            "upper": 0.6942576053973727
           },
           "baselineWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.35433043506668743
+            "lower": 0,
+            "upper": 0.32440756488388023
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 0,
-          "ties": 4,
-          "pairedDifference": 0.42857142857142855
+          "ties": 5,
+          "pairedDifference": 0.375
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":1,\"position\":4,\"window\":100}",
@@ -3985,18 +4366,24 @@
           "poolSize": 1,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":1,\"position\":4,\"window\":50}",
@@ -4239,25 +4626,25 @@
           "method": "long-absence",
           "poolSize": 2,
           "window": 50,
-          "forecasts": 8,
-          "resolved": 7,
+          "forecasts": 9,
+          "resolved": 8,
           "pending": 1,
           "candidateHits": 4,
           "baselineHits": 0,
-          "candidateRate": 0.5714285714285714,
+          "candidateRate": 0.5,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.2504583645276572,
-            "upper": 0.8417801447485302
+            "lower": 0.21521606221387757,
+            "upper": 0.7847839377861224
           },
           "baselineWilson": {
-            "lower": 5.551115123125783e-17,
-            "upper": 0.35433043506668743
+            "lower": 0,
+            "upper": 0.32440756488388023
           },
           "candidateOnlyWins": 4,
           "baselineOnlyWins": 0,
-          "ties": 3,
-          "pairedDifference": 0.5714285714285714
+          "ties": 4,
+          "pairedDifference": 0.5
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":2,\"position\":4,\"window\":100}",
@@ -4269,18 +4656,24 @@
           "poolSize": 2,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":2,\"position\":4,\"window\":50}",
@@ -4349,25 +4742,25 @@
           "method": "long-absence",
           "poolSize": 3,
           "window": 50,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
-          "candidateHits": 3,
+          "candidateHits": 4,
           "baselineHits": 2,
-          "candidateRate": 0.3,
-          "baselineRate": 0.2,
+          "candidateRate": 0.36363636363636365,
+          "baselineRate": 0.18181818181818182,
           "candidateWilson": {
-            "lower": 0.10779126740630099,
-            "upper": 0.6032218525388546
+            "lower": 0.15166471095367573,
+            "upper": 0.6461988254921511
           },
           "baselineWilson": {
-            "lower": 0.05668215145437519,
-            "upper": 0.5098375284633583
+            "lower": 0.05136768974608513,
+            "upper": 0.4769805619608442
           },
-          "candidateOnlyWins": 3,
+          "candidateOnlyWins": 4,
           "baselineOnlyWins": 2,
           "ties": 5,
-          "pairedDifference": 0.1
+          "pairedDifference": 0.18181818181818182
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":3,\"position\":1,\"window\":100}",
@@ -4523,25 +4916,25 @@
           "method": "long-absence",
           "poolSize": 3,
           "window": 50,
-          "forecasts": 8,
-          "resolved": 7,
+          "forecasts": 9,
+          "resolved": 8,
           "pending": 1,
           "candidateHits": 4,
           "baselineHits": 1,
-          "candidateRate": 0.5714285714285714,
-          "baselineRate": 0.14285714285714285,
+          "candidateRate": 0.5,
+          "baselineRate": 0.125,
           "candidateWilson": {
-            "lower": 0.2504583645276572,
-            "upper": 0.8417801447485302
+            "lower": 0.21521606221387757,
+            "upper": 0.7847839377861224
           },
           "baselineWilson": {
-            "lower": 0.02567962434474355,
-            "upper": 0.5131278292743189
+            "lower": 0.02241749145005667,
+            "upper": 0.4708881822128535
           },
           "candidateOnlyWins": 4,
           "baselineOnlyWins": 1,
-          "ties": 2,
-          "pairedDifference": 0.42857142857142855
+          "ties": 3,
+          "pairedDifference": 0.375
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":3,\"position\":4,\"window\":100}",
@@ -4553,18 +4946,24 @@
           "poolSize": 3,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"long-absence\",\"poolSize\":3,\"position\":4,\"window\":50}",
@@ -4837,18 +5236,24 @@
           "poolSize": 1,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"recent-frequency\",\"poolSize\":1,\"position\":4,\"window\":50}",
@@ -5121,18 +5526,24 @@
           "poolSize": 2,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"recent-frequency\",\"poolSize\":2,\"position\":4,\"window\":50}",
@@ -5405,18 +5816,24 @@
           "poolSize": 3,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"recent-frequency\",\"poolSize\":3,\"position\":4,\"window\":50}",
@@ -5689,18 +6106,24 @@
           "poolSize": 1,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"short-absence\",\"poolSize\":1,\"position\":4,\"window\":50}",
@@ -5973,18 +6396,24 @@
           "poolSize": 2,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"short-absence\",\"poolSize\":2,\"position\":4,\"window\":50}",
@@ -6257,18 +6686,24 @@
           "poolSize": 3,
           "window": 100,
           "forecasts": 1,
-          "resolved": 0,
-          "pending": 1,
+          "resolved": 1,
+          "pending": 0,
           "candidateHits": 0,
           "baselineHits": 0,
-          "candidateRate": null,
-          "baselineRate": null,
-          "candidateWilson": null,
-          "baselineWilson": null,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.7934506856227626
+          },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 0,
-          "pairedDifference": null
+          "ties": 1,
+          "pairedDifference": 0
         },
         {
           "key": "pool-ranking|{\"family\":\"pool-ranking\",\"method\":\"short-absence\",\"poolSize\":3,\"position\":4,\"window\":50}",
@@ -6308,25 +6743,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":1,\"position\":1}",
@@ -6337,25 +6772,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":1,\"position\":2}",
@@ -6366,25 +6801,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 2,
-          "candidateRate": 0.09090909090909091,
-          "baselineRate": 0.18181818181818182,
+          "candidateRate": 0.08333333333333333,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 2,
-          "ties": 8,
-          "pairedDifference": -0.09090909090909091
+          "ties": 9,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":1,\"position\":3}",
@@ -6395,25 +6830,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 0.18181818181818182,
-          "baselineRate": 0.09090909090909091,
+          "candidateRate": 0.16666666666666666,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 2,
           "baselineOnlyWins": 1,
-          "ties": 8,
-          "pairedDifference": 0.09090909090909091
+          "ties": 9,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":1,\"position\":4}",
@@ -6424,25 +6859,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.09090909090909091,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":2,\"position\":0}",
@@ -6453,25 +6888,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":2,\"position\":1}",
@@ -6482,25 +6917,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 3,
           "baselineHits": 0,
-          "candidateRate": 0.2727272727272727,
+          "candidateRate": 0.25,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.09746059290024889,
-            "upper": 0.5656453011761291
+            "lower": 0.08894166839405471,
+            "upper": 0.5323053349335657
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 0,
-          "ties": 8,
-          "pairedDifference": 0.2727272727272727
+          "ties": 9,
+          "pairedDifference": 0.25
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":2,\"position\":2}",
@@ -6511,25 +6946,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 2,
-          "candidateRate": 0.09090909090909091,
-          "baselineRate": 0.18181818181818182,
+          "candidateRate": 0.08333333333333333,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":2,\"position\":3}",
@@ -6540,25 +6975,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.09090909090909091,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":2,\"position\":4}",
@@ -6569,25 +7004,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 1,
-          "candidateRate": 0.18181818181818182,
-          "baselineRate": 0.09090909090909091,
+          "candidateRate": 0.16666666666666666,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":3,\"position\":0}",
@@ -6598,25 +7033,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 3,
           "baselineHits": 0,
-          "candidateRate": 0.2727272727272727,
+          "candidateRate": 0.25,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.09746059290024889,
-            "upper": 0.5656453011761291
+            "lower": 0.08894166839405471,
+            "upper": 0.5323053349335657
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 3,
           "baselineOnlyWins": 0,
-          "ties": 8,
-          "pairedDifference": 0.2727272727272727
+          "ties": 9,
+          "pairedDifference": 0.25
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":3,\"position\":1}",
@@ -6627,25 +7062,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":3,\"position\":2}",
@@ -6656,25 +7091,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 2,
           "candidateRate": 0,
-          "baselineRate": 0.18181818181818182,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 2,
-          "ties": 9,
-          "pairedDifference": -0.18181818181818182
+          "ties": 10,
+          "pairedDifference": -0.16666666666666666
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":3,\"position\":3}",
@@ -6685,25 +7120,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.09090909090909091,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":3,\"position\":4}",
@@ -6714,24 +7149,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 1,
-          "candidateRate": 0.09090909090909091,
-          "baselineRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 1,
-          "ties": 9,
+          "ties": 10,
           "pairedDifference": 0
         },
         {
@@ -6743,24 +7178,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -6772,25 +7207,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 0,
-          "candidateRate": 0.18181818181818182,
+          "candidateRate": 0.16666666666666666,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 2,
           "baselineOnlyWins": 0,
-          "ties": 9,
-          "pairedDifference": 0.18181818181818182
+          "ties": 10,
+          "pairedDifference": 0.16666666666666666
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":4,\"position\":2}",
@@ -6801,25 +7236,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 2,
           "candidateRate": 0,
-          "baselineRate": 0.18181818181818182,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 2,
-          "ties": 9,
-          "pairedDifference": -0.18181818181818182
+          "ties": 10,
+          "pairedDifference": -0.16666666666666666
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":4,\"position\":3}",
@@ -6830,25 +7265,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.09090909090909091,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":4,\"position\":4}",
@@ -6859,24 +7294,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 1,
-          "candidateRate": 0.09090909090909091,
-          "baselineRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -6888,24 +7323,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -6917,25 +7352,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 5,
           "baselineHits": 0,
-          "candidateRate": 0.45454545454545453,
+          "candidateRate": 0.4166666666666667,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.21271271622459764,
-            "upper": 0.719908462590678
+            "lower": 0.19326031365875665,
+            "upper": 0.6804886874504503
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 5,
           "baselineOnlyWins": 0,
-          "ties": 6,
-          "pairedDifference": 0.45454545454545453
+          "ties": 7,
+          "pairedDifference": 0.4166666666666667
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":5,\"position\":2}",
@@ -6946,24 +7381,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 2,
-          "candidateRate": 0.18181818181818182,
-          "baselineRate": 0.18181818181818182,
+          "candidateRate": 0.16666666666666666,
+          "baselineRate": 0.16666666666666666,
           "candidateWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "baselineWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 1,
-          "ties": 9,
+          "ties": 10,
           "pairedDifference": 0
         },
         {
@@ -6975,25 +7410,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 1,
           "candidateRate": 0,
-          "baselineRate": 0.09090909090909091,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 1,
-          "ties": 10,
-          "pairedDifference": -0.09090909090909091
+          "ties": 11,
+          "pairedDifference": -0.08333333333333333
         },
         {
           "key": "position-mutation|{\"family\":\"position-mutation\",\"lag\":5,\"position\":4}",
@@ -7004,24 +7439,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 1,
-          "candidateRate": 0.09090909090909091,
-          "baselineRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
+          "baselineRate": 0.08333333333333333,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 1,
-          "ties": 9,
+          "ties": 10,
           "pairedDifference": 0
         },
         {
@@ -7033,25 +7468,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 1,
           "baselineHits": 0,
-          "candidateRate": 0.09090909090909091,
+          "candidateRate": 0.08333333333333333,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.016232172885884855,
-            "upper": 0.37735843645159567
+            "lower": 0.014865094404917095,
+            "upper": 0.35387991114111694
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 1,
           "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0.09090909090909091
+          "ties": 11,
+          "pairedDifference": 0.08333333333333333
         },
         {
           "key": "transition|{\"family\":\"transition\",\"lag\":1,\"mode\":\"firstLast\"}",
@@ -7062,24 +7497,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7091,24 +7526,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7120,24 +7555,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7178,25 +7613,25 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 2,
           "baselineHits": 0,
-          "candidateRate": 0.18181818181818182,
+          "candidateRate": 0.16666666666666666,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0.05136768974608513,
-            "upper": 0.4769805619608442
+            "lower": 0.04696514218385381,
+            "upper": 0.4480308622529734
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 2,
           "baselineOnlyWins": 0,
-          "ties": 9,
-          "pairedDifference": 0.18181818181818182
+          "ties": 10,
+          "pairedDifference": 0.16666666666666666
         },
         {
           "key": "transition|{\"family\":\"transition\",\"lag\":2,\"mode\":\"firstLast\"}",
@@ -7207,24 +7642,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7236,24 +7671,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7265,30 +7700,175 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
           "key": "transition|{\"family\":\"transition\",\"lag\":2,\"mode\":\"last4\"}",
           "family": "transition",
           "config": "{\"family\":\"transition\",\"lag\":2,\"mode\":\"last4\"}",
+          "position": null,
+          "mode": "last4",
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 5,
+          "resolved": 5,
+          "pending": 0,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0,
+            "upper": 0.43448246478317476
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.43448246478317476
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 5,
+          "pairedDifference": 0
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"first2\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"first2\"}",
+          "position": null,
+          "mode": "first2",
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 13,
+          "resolved": 12,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "baselineWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 12,
+          "pairedDifference": 0
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"firstLast\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"firstLast\"}",
+          "position": null,
+          "mode": "firstLast",
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 13,
+          "resolved": 12,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "baselineWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 12,
+          "pairedDifference": 0
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"last2\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"last2\"}",
+          "position": null,
+          "mode": "last2",
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 13,
+          "resolved": 12,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "baselineWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 12,
+          "pairedDifference": 0
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"last3\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"last3\"}",
+          "position": null,
+          "mode": "last3",
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 13,
+          "resolved": 12,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "baselineWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 12,
+          "pairedDifference": 0
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"last4\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"last4\"}",
           "position": null,
           "mode": "last4",
           "method": null,
@@ -7315,151 +7895,6 @@
           "pairedDifference": 0
         },
         {
-          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"first2\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"first2\"}",
-          "position": null,
-          "mode": "first2",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 12,
-          "resolved": 11,
-          "pending": 1,
-          "candidateHits": 0,
-          "baselineHits": 0,
-          "candidateRate": 0,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 0,
-          "ties": 11,
-          "pairedDifference": 0
-        },
-        {
-          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"firstLast\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"firstLast\"}",
-          "position": null,
-          "mode": "firstLast",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 12,
-          "resolved": 11,
-          "pending": 1,
-          "candidateHits": 0,
-          "baselineHits": 0,
-          "candidateRate": 0,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 0,
-          "ties": 11,
-          "pairedDifference": 0
-        },
-        {
-          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"last2\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"last2\"}",
-          "position": null,
-          "mode": "last2",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 12,
-          "resolved": 11,
-          "pending": 1,
-          "candidateHits": 0,
-          "baselineHits": 0,
-          "candidateRate": 0,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 0,
-          "ties": 11,
-          "pairedDifference": 0
-        },
-        {
-          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"last3\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"last3\"}",
-          "position": null,
-          "mode": "last3",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 12,
-          "resolved": 11,
-          "pending": 1,
-          "candidateHits": 0,
-          "baselineHits": 0,
-          "candidateRate": 0,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 0,
-          "ties": 11,
-          "pairedDifference": 0
-        },
-        {
-          "key": "transition|{\"family\":\"transition\",\"lag\":3,\"mode\":\"last4\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":3,\"mode\":\"last4\"}",
-          "position": null,
-          "mode": "last4",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 4,
-          "resolved": 4,
-          "pending": 0,
-          "candidateHits": 0,
-          "baselineHits": 0,
-          "candidateRate": 0,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.4898908364545973
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.4898908364545973
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 0,
-          "ties": 4,
-          "pairedDifference": 0
-        },
-        {
           "key": "transition|{\"family\":\"transition\",\"lag\":4,\"mode\":\"first2\"}",
           "family": "transition",
           "config": "{\"family\":\"transition\",\"lag\":4,\"mode\":\"first2\"}",
@@ -7468,24 +7903,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7497,24 +7932,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7526,24 +7961,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7555,24 +7990,24 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 12,
-          "resolved": 11,
+          "forecasts": 13,
+          "resolved": 12,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
           "candidateRate": 0,
           "baselineRate": 0,
           "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2588329669680317
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 11,
+          "ties": 12,
           "pairedDifference": 0
         },
         {
@@ -7613,6 +8048,64 @@
           "method": null,
           "poolSize": null,
           "window": null,
+          "forecasts": 13,
+          "resolved": 12,
+          "pending": 1,
+          "candidateHits": 0,
+          "baselineHits": 0,
+          "candidateRate": 0,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "baselineWilson": {
+            "lower": 2.7755575615628914e-17,
+            "upper": 0.24249400665524085
+          },
+          "candidateOnlyWins": 0,
+          "baselineOnlyWins": 0,
+          "ties": 12,
+          "pairedDifference": 0
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":5,\"mode\":\"firstLast\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":5,\"mode\":\"firstLast\"}",
+          "position": null,
+          "mode": "firstLast",
+          "method": null,
+          "poolSize": null,
+          "window": null,
+          "forecasts": 12,
+          "resolved": 11,
+          "pending": 1,
+          "candidateHits": 1,
+          "baselineHits": 0,
+          "candidateRate": 0.09090909090909091,
+          "baselineRate": 0,
+          "candidateWilson": {
+            "lower": 0.016232172885884855,
+            "upper": 0.37735843645159567
+          },
+          "baselineWilson": {
+            "lower": 0,
+            "upper": 0.2588329669680317
+          },
+          "candidateOnlyWins": 1,
+          "baselineOnlyWins": 0,
+          "ties": 10,
+          "pairedDifference": 0.09090909090909091
+        },
+        {
+          "key": "transition|{\"family\":\"transition\",\"lag\":5,\"mode\":\"last2\"}",
+          "family": "transition",
+          "config": "{\"family\":\"transition\",\"lag\":5,\"mode\":\"last2\"}",
+          "position": null,
+          "mode": "last2",
+          "method": null,
+          "poolSize": null,
+          "window": null,
           "forecasts": 12,
           "resolved": 11,
           "pending": 1,
@@ -7634,64 +8127,6 @@
           "pairedDifference": 0
         },
         {
-          "key": "transition|{\"family\":\"transition\",\"lag\":5,\"mode\":\"firstLast\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":5,\"mode\":\"firstLast\"}",
-          "position": null,
-          "mode": "firstLast",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 11,
-          "resolved": 10,
-          "pending": 1,
-          "candidateHits": 1,
-          "baselineHits": 0,
-          "candidateRate": 0.1,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0.017876213095072896,
-            "upper": 0.4041500267952385
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2775327998628892
-          },
-          "candidateOnlyWins": 1,
-          "baselineOnlyWins": 0,
-          "ties": 9,
-          "pairedDifference": 0.1
-        },
-        {
-          "key": "transition|{\"family\":\"transition\",\"lag\":5,\"mode\":\"last2\"}",
-          "family": "transition",
-          "config": "{\"family\":\"transition\",\"lag\":5,\"mode\":\"last2\"}",
-          "position": null,
-          "mode": "last2",
-          "method": null,
-          "poolSize": null,
-          "window": null,
-          "forecasts": 11,
-          "resolved": 10,
-          "pending": 1,
-          "candidateHits": 0,
-          "baselineHits": 0,
-          "candidateRate": 0,
-          "baselineRate": 0,
-          "candidateWilson": {
-            "lower": 0,
-            "upper": 0.2775327998628892
-          },
-          "baselineWilson": {
-            "lower": 0,
-            "upper": 0.2775327998628892
-          },
-          "candidateOnlyWins": 0,
-          "baselineOnlyWins": 0,
-          "ties": 10,
-          "pairedDifference": 0
-        },
-        {
           "key": "transition|{\"family\":\"transition\",\"lag\":5,\"mode\":\"last3\"}",
           "family": "transition",
           "config": "{\"family\":\"transition\",\"lag\":5,\"mode\":\"last3\"}",
@@ -7700,8 +8135,8 @@
           "method": null,
           "poolSize": null,
           "window": null,
-          "forecasts": 11,
-          "resolved": 10,
+          "forecasts": 12,
+          "resolved": 11,
           "pending": 1,
           "candidateHits": 0,
           "baselineHits": 0,
@@ -7709,15 +8144,15 @@
           "baselineRate": 0,
           "candidateWilson": {
             "lower": 0,
-            "upper": 0.2775327998628892
+            "upper": 0.2588329669680317
           },
           "baselineWilson": {
             "lower": 0,
-            "upper": 0.2775327998628892
+            "upper": 0.2588329669680317
           },
           "candidateOnlyWins": 0,
           "baselineOnlyWins": 0,
-          "ties": 10,
+          "ties": 11,
           "pairedDifference": 0
         },
         {
