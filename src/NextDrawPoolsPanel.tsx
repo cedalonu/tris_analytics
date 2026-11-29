@@ -28,9 +28,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    if(method.id==="balanced-70-30")return weightedBalanced(history,poolSize,windowSize,.7);
    return buildPool(history as Digit[],method.id as PoolMethod,poolSize,windowSize);
   });
-  // Pick reproducible: primer dígito del ranking de cada posición para este método.
-  const pick=pools.map(pool=>pool[0]).join("");
-  return {...method,pools,pick};
+  return {...method,pools};
  }),[sorted,poolSize,windowSize]);
  return <section className="space-y-4 rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-4 md:p-5">
   <header className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">Dashboard principal · módulo 01</div><h2 className="mt-1 text-2xl font-bold text-white">Próximo sorteo</h2><p className="mt-1 text-sm text-slate-400">Pools de dígitos por posición para los siete métodos de investigación</p></div>
