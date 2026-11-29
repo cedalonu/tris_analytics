@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runPoolMethodExperiment, runPoolExperimentMatrix } from './pool-method-experiment';
 import type { Draw } from '../research-core';
-import { buildPool } from '../research-core';
+import { buildPool, buildResearchPool } from '../research-core';
 const draws:Draw[]=Array.from({length:120},(_,i)=>({drawId:i+1,digits:[0,1,2,3,4].map(p=>((i+p)%10)) as Draw['digits'],date:'2026-01-01'}));
 test('walk-forward pool experiment reports baselines and paired differences',()=>{
  const result=runPoolMethodExperiment(draws,0,['frequency','long-absence'],[2,5],100,50);
@@ -66,9 +66,23 @@ test('incremental pool rankings match buildPool for seeded varied history',()=>{
    let hitCount=0;
    for(let i=30;i<varied.length;i++){
     const history=varied.slice(0,i).map(d=>d.digits[position]);
-    hitCount+=Number(buildPool(history,row.method,row.poolSize,window).includes(varied[i].digits[position]));
+    hitCount+=Number(buildResearchPool(history,row.method,row.poolSize,window).includes(varied[i].digits[position]));
    }
    assert.equal(row.hits,hitCount,`pos=${position} method=${row.method} size=${row.poolSize} window=${window}`);
   }
+ }
+});
+
+test('all seven pool variants match the canonical direct engine in walk-forward evaluation',()=>{
+ const methods=['frequency','long-absence','short-absence','balanced','recent-frequency','balanced-80-20','balanced-70-30'] as const;
+ const rows=runPoolMethodExperiment(draws,3,[...methods],[2,5,8],100,35);
+ assert.equal(rows.length,21);
+ for(const row of rows){
+  let expected=0;
+  for(let i=100;i<draws.length;i++){
+   const prior=draws.slice(0,i).map(d=>d.digits[3]);
+   expected+=Number(buildResearchPool(prior,row.method,row.poolSize,35).includes(draws[i].digits[3]));
+  }
+  assert.equal(row.hits,expected,`pool=${row.method} size=${row.poolSize}`);
  }
 });
