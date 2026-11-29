@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-/** Append-only prospective ledger for all fourteen positional pools. */
+/** Append-only prospective ledger: seven deterministic methods plus seven legacy pools. */
 import {readFile,appendFile,mkdir,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
@@ -48,11 +48,11 @@ if(!alreadyFrozen){
 const latest={
  schema:"tris-method-output-ledger-status-v1",generatedAt:new Date().toISOString(),sourceSha256,
  latestDrawId:draws.at(-1)!.drawId,targetDrawId,
- snapshots:snapshots.length+(newSnapshot?1:0),poolsPerSnapshot:14,
+ snapshots:snapshots.length+(newSnapshot?1:0),outputsPerSnapshot:14,methodsPerSnapshot:7,legacyPoolsPerSnapshot:7,
  newlyFrozenPools:newSnapshot?.outputs.length??0,newlyResolvedPools:newResolutions.length,
  resolvedPools:resolutions.length+newResolutions.length,
  pendingPools:(snapshots.length+(newSnapshot?1:0))*14-(resolutions.length+newResolutions.length),
- note:"Each snapshot contains fourteen independent positional pools: seven new frequency/absence/balanced pools and seven existing Final/Pool2-Pool7 pools. All are resolved against the official draw."
+ note:"Each snapshot contains fourteen independent positional outputs: seven deterministic frequency/absence/balanced methods and seven existing Final/Pool2-Pool7 pools. All are resolved against the official draw."
 };
 await writeFile(resolve(outDir,"latest.json"),JSON.stringify(latest,null,2)+"\n");
 console.log(JSON.stringify(latest,null,2));
