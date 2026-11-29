@@ -43,7 +43,7 @@ const validateInputs=(draws:Draw[],position:Pos,methods:ResearchPoolMethod[],siz
  }
 };
 /** Walk-forward: all pools for target draw use prior observations only. */
-export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:PoolMethod[],sizes:number[],minTrain=100,window=50):PoolExperimentRow[]{
+export function runPoolMethodExperiment(draws:Draw[],position:Pos,methods:ResearchPoolMethod[],sizes:number[],minTrain=100,window=50):PoolExperimentRow[]{
  validateInputs(draws,position,methods,sizes,minTrain,window);
  const out:PoolExperimentRow[]=[];
  const fixedHistory=draws.slice(0,minTrain).map(d=>d.digits[position]);
