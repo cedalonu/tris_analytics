@@ -13,7 +13,7 @@ export const PHASES:Phase[]=[
 { id:7,title:"Walk-forward de carteras estructurales",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Carteras",visual:"src/StructuralPortfolioWalkForward.tsx"},
 { id:8,title:"Benchmarks de presupuesto equivalente",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Carteras",visual:"src/EqualBudgetBenchmarks.tsx"},
 { id:9,title:"Estabilidad temporal de carteras",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Carteras",visual:"src/PortfolioTemporalStability.tsx"},
-{ id:10,title:"Cartera prospectiva congelada",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Prospectiva"},
+{ id:10,title:"Cartera prospectiva congelada",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Prospectiva",visual:"src/FrozenProspectivePortfolio.tsx"},
 { id:11,title:"Concordancia prospectiva por familia",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Prospectiva"},
 { id:12,title:"Calibración nula de concordancia",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Prospectiva"},
 { id:13,title:"Auditoría concordancia observada vs. nula",artifact:"docs/TRIS-FASE-RECONCILIACION-0-13-Y-PROGRAMA-120.md",area:"Prospectiva"},
