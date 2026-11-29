@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-/** Append-only prospective ledger for the seven deterministic dashboard methods. */
+/** Append-only prospective ledger for all fourteen positional pools. */
 import {readFile,appendFile,mkdir,writeFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
@@ -43,16 +43,16 @@ if(!alreadyFrozen){
   (Object.keys(legacyPools) as (keyof typeof legacyPools)[]).forEach(key=>legacyPools[key].push(pools[key] as Digit[]));
  }
  newSnapshot=createDrawSnapshot({draws,targetDrawId,poolSize:6,windowSize:150,legacyPoolSize:6,legacyWindowSize:50,legacyPools,sourceSha256});
- await appendFile(snapshotsPath,JSON.stringify(newSnapshot)+"\\n");
+ await appendFile(snapshotsPath,JSON.stringify(newSnapshot)+"\n");
 }
 const latest={
  schema:"tris-method-output-ledger-status-v1",generatedAt:new Date().toISOString(),sourceSha256,
  latestDrawId:draws.at(-1)!.drawId,targetDrawId,
- snapshots:snapshots.length+(newSnapshot?1:0),methodOutputsPerSnapshot:7,
- newlyFrozenMethods:newSnapshot?.outputs.length??0,newlyResolvedMethodOutputs:newResolutions.length,
- resolvedMethodOutputs:resolutions.length+newResolutions.length,
- pendingMethodOutputs:(snapshots.length+(newSnapshot?1:0))*7-(resolutions.length+newResolutions.length),
- note:"Each snapshot contains seven deterministic methods and seven exact outputs from the shared legacy Final/Pool2-Pool7 engine, separately versioned and resolved against the official draw."
+ snapshots:snapshots.length+(newSnapshot?1:0),poolsPerSnapshot:14,
+ newlyFrozenPools:newSnapshot?.outputs.length??0,newlyResolvedPools:newResolutions.length,
+ resolvedPools:resolutions.length+newResolutions.length,
+ pendingPools:(snapshots.length+(newSnapshot?1:0))*14-(resolutions.length+newResolutions.length),
+ note:"Each snapshot contains fourteen independent positional pools: seven new frequency/absence/balanced pools and seven existing Final/Pool2-Pool7 pools. All are resolved against the official draw."
 };
 await writeFile(resolve(outDir,"latest.json"),JSON.stringify(latest,null,2)+"\n");
 console.log(JSON.stringify(latest,null,2));
