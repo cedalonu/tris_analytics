@@ -18,7 +18,7 @@ const draws=imported.validation.valid;
 if(draws.length<30)throw new Error("Se requieren al menos 30 sorteos validados.");
 await mkdir(outDir,{recursive:true});
 const snapshotsPath=resolve(outDir,"snapshots.jsonl"),resultsPath=resolve(outDir,"resolutions.jsonl");
-async function readLines<T>(path:string):Promise<T[]>{try{return (await readFile(path,"utf8")).split(/\r?\n/).filter(Boolean).map(x=>JSON.parse(x) as T);}catch(e){if((e as NodeJS.ErrnoException).code==="ENOENT")return [];throw e;}}
+async function readLines<T>(path:string):Promise<T[]>{try{return (await readFile(path,"utf8")).split(/(?:\r?\n|\\n)/).filter(Boolean).map(x=>JSON.parse(x) as T);}catch(e){if((e as NodeJS.ErrnoException).code==="ENOENT")return [];throw e;}}
 const snapshots=await readLines<DrawSnapshot>(snapshotsPath),resolutions=await readLines<ResolvedOutput>(resultsPath);
 const resolvedKeys=new Set(resolutions.map(r=>r.targetDrawId+"|"+r.outputId));
 const actualById=new Map(draws.map(d=>[d.drawId,d]));
