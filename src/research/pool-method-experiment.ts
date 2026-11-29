@@ -1,7 +1,7 @@
 /** Walk-forward pool method comparison against uniform and frequency baselines.
  * Descriptive research only; callers must supply validated, chronologically sorted draws.
  */
-import { RESEARCH_POOL_METHODS, buildResearchPool, type Draw, type Digit, type Pos, type ResearchPoolMethod } from '../research-core';
+import { RESEARCH_POOL_METHODS, buildResearchPools, type Draw, type Digit, type Pos, type ResearchPoolMethod } from '../research-core';
 
 
 export interface PoolExperimentRow {
