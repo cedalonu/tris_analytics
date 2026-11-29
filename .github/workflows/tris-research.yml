@@ -35,6 +35,8 @@ jobs:
         run: npm run test:research
       - name: Run past-only regime classifier calibration
         run: npm run research:regime-calibration
+      - name: Audit walk-forward context-conditioned pool selection
+        run: npm run research:context-pool-selector -- data/canonical/Tris.csv
       - name: Run positional stability synthetic calibration
         run: npm run research:positional-stability-calibration
       - name: Run positional transition persistence calibration
