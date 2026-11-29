@@ -1599,20 +1599,20 @@ export default function App() {
     // Pools por posición: 7 pools existentes + 7 pools nuevos; Anti se conserva como exclusión.
     function buildPoolsList(livePoolsAllPos: PoolResult[], pSize: number = 6) {
         const defs = [
-            { id: 'final', label: 'Pool FINAL (Consenso Dinámico)', border: '#ffeb3b', accent: '#ffeb3b', desc: `Pool optimizado de ${pSize} dígitos basado en consenso e intersección con los demás pools.` },
-            { id: 'p2', label: 'Pool2 HOT (Frecuencia + Co-ocurrencia)', border: '#00e5ff', accent: '#00e5ff', desc: `Top ${pSize} por score ML.` },
-            { id: 'p3', label: 'Pool3 REVERSIÓN (Gap Inteligente)', border: '#ff9800', accent: '#ff9800', desc: `Top ${pSize} con mayor retraso (gap) pero con puntuación base media-alta.` },
-            { id: 'p4', label: 'Pool4 CO-OCURRENCIA (Stickiness)', border: '#76ff03', accent: '#76ff03', desc: `Top ${pSize} que históricamente tienden a salir juntos con los dígitos del sorteo anterior.` },
-            { id: 'p5', label: 'Pool5 CICLOS Y PATRONES (Index 2)', border: '#e040fb', accent: '#e040fb', desc: `Top ${pSize} basado en alineación de ciclos y distribución de frecuencia ponderada.` },
-            { id: 'p6', label: 'Pool6 MATRIZ PROBABILÍSTICA (Index 2)', border: '#26c6da', accent: '#26c6da', desc: `Top ${pSize} basado en matriz de probabilidad posicional y co-ocurrencias cruzadas.` },
-            { id: 'p7', label: 'Pool7 FILAS MEDIAS (Consolidado)', border: '#ff4081', accent: '#ff4081', desc: `Consolida las filas medias de los pools Final, 2, 3, 4, 5 y 6.` },
-            { id: 'frequency', label: 'Método Frecuencia histórica', border: '#80deea', accent: '#80deea', desc: 'Ranking por frecuencia acumulada del histórico anterior al sorteo.' },
-            { id: 'longAbsence', label: 'Método Ausencia larga', border: '#bcaaa4', accent: '#bcaaa4', desc: 'Dígitos con mayor ausencia en el histórico previo.' },
-            { id: 'shortAbsence', label: 'Método Ausencia corta', border: '#ffcc80', accent: '#ffcc80', desc: 'Dígitos priorizados por ausencia corta.' },
-            { id: 'balanced', label: 'Método Balanceado base', border: '#b39ddb', accent: '#b39ddb', desc: 'Pool balanceado según el método base.' },
-            { id: 'recentFrequency', label: 'Método Frecuencia reciente', border: '#a5d6a7', accent: '#a5d6a7', desc: 'Ranking de frecuencia dentro de la ventana reciente.' },
-            { id: 'balanced8020', label: 'Método Balanceado 80/20', border: '#4dd0e1', accent: '#4dd0e1', desc: '80% frecuencia reciente y 20% ausencia normalizada.' },
-            { id: 'balanced7030', label: 'Método Balanceado 70/30', border: '#f48fb1', accent: '#f48fb1', desc: '70% frecuencia reciente y 30% ausencia normalizada.' },
+            { id: 'final', label: 'Pool 8', border: '#ffeb3b', accent: '#ffeb3b', desc: `Referencia: Final · pool optimizado de ${pSize} dígitos basado en consenso e intersección con los demás pools.` },
+            { id: 'p2', label: 'Pool 9', border: '#00e5ff', accent: '#00e5ff', desc: `Referencia: Pool2 HOT · top ${pSize} por frecuencia y co-ocurrencia (score ML).` },
+            { id: 'p3', label: 'Pool 10', border: '#ff9800', accent: '#ff9800', desc: `Referencia: Pool3 REVERSIÓN · top ${pSize} con mayor retraso (gap) y puntuación base media-alta.` },
+            { id: 'p4', label: 'Pool 11', border: '#76ff03', accent: '#76ff03', desc: `Referencia: Pool4 CO-OCURRENCIA · dígitos que tienden a salir juntos con el sorteo anterior.` },
+            { id: 'p5', label: 'Pool 12', border: '#e040fb', accent: '#e040fb', desc: `Referencia: Pool5 CICLOS · alineación de ciclos y frecuencia ponderada.` },
+            { id: 'p6', label: 'Pool 13', border: '#26c6da', accent: '#26c6da', desc: `Referencia: Pool6 MATRIZ · matriz de probabilidad posicional y co-ocurrencias cruzadas.` },
+            { id: 'p7', label: 'Pool 14', border: '#ff4081', accent: '#ff4081', desc: `Referencia: Pool7 FILAS MEDIAS · consolida filas medias de los pools Final y 2–6.` },
+            { id: 'frequency', label: 'Pool 1', border: '#80deea', accent: '#80deea', desc: 'Referencia: Frecuencia histórica · ranking por frecuencia acumulada del histórico anterior.' },
+            { id: 'longAbsence', label: 'Pool 2', border: '#bcaaa4', accent: '#bcaaa4', desc: 'Referencia: Ausencia larga · dígitos con mayor ausencia en el histórico previo.' },
+            { id: 'shortAbsence', label: 'Pool 3', border: '#ffcc80', accent: '#ffcc80', desc: 'Referencia: Ausencia corta · prioriza dígitos vistos más recientemente.' },
+            { id: 'balanced', label: 'Pool 4', border: '#b39ddb', accent: '#b39ddb', desc: 'Referencia: Balanceado base · frecuencia reciente y ausencia normalizada.' },
+            { id: 'recentFrequency', label: 'Pool 5', border: '#a5d6a7', accent: '#a5d6a7', desc: 'Referencia: Frecuencia reciente · ranking dentro de la ventana seleccionada.' },
+            { id: 'balanced8020', label: 'Pool 6', border: '#4dd0e1', accent: '#4dd0e1', desc: 'Referencia: Balanceado 80/20 · 80% frecuencia reciente y 20% ausencia.' },
+            { id: 'balanced7030', label: 'Pool 7', border: '#f48fb1', accent: '#f48fb1', desc: 'Referencia: Balanceado 70/30 · 70% frecuencia reciente y 30% ausencia.' },
         ];
         const list: any[] = [];
         for (let pos = 0; pos < 5; pos++) {
