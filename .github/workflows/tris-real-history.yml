@@ -105,6 +105,8 @@ jobs:
         run: npm run research:positional-pool-temporal-split -- reports/historical-regime-analysis/latest.json
       - name: Audit dual-null deviations for chronological persistence
         run: npm run research:positional-pool-persistence-audit -- reports/positional-pool-null-comparison/latest.json reports/positional-pool-temporal-split/latest.json
+      - name: Audit redundancy and inverse pairs among persistent signals
+        run: npm run research:positional-pool-redundancy-audit -- reports/positional-pool-persistence-audit/latest.json
       - name: Run temporal memory
         run: npm run research:memory -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run contextual memory
