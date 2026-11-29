@@ -2253,7 +2253,7 @@ export default function App() {
                                             const pcAll = topAllSets.filter((set, pos) => set.includes(s.digits[pos])).length;
                                             const chanceAll = topAllSets.reduce((a, set) => a + set.length / 10, 0);
                                             const pcAllClass = pcAll >= 4 ? 'bg-[#7c4dff] text-white' : pcAll === 3 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pcAll === 2 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
-                                            const topAllTip = topAllSets.map((set, pos) => `Pos ${pos + 1}: ${set.join(' ')} → ${set.includes(s.digits[pos]) ? '✓' : '✗'} (salió ${s.digits[pos]})`).join('\n') + `\nAzar ≈ ${chanceAll.toFixed(1)} de 5`;
+                                            const topAllTip = outputRefs.map(ref => { const top = preds.map(pr => ((pr as any)[ref.id] || [])[0] ?? '—'); const hits = top.filter((digit, pos) => digit === s.digits[pos]).length; return `${ref.label}: ${top.join('')} → ${hits}/5`; }).join('\n') + `\nAzar ≈ ${chanceAll.toFixed(1)} de 5`;
                                             return (
                                                 <tr key={s.num}>
                                                     <td className="border border-[#2a2a2a] p-2.5 font-black text-[11px] text-center cursor-pointer hover:bg-[#222] transition" onClick={() => openDrawPopoutModal(s.num)} title="Click para ver detalles del sorteo y consenso">
@@ -2265,7 +2265,7 @@ export default function App() {
                                                         ))}</span>
                                                     </td>
                                                     {posContain.map((cnt, pos) => (
-                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Pool 1–14 · Sorteo #${s.num} · Pos ${pos + 1} · Dígito ganador ${s.digits[pos]} · ${cnt}/14\\n${poolHitTip(pos)}`}>
+                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Pool 1–14 · Sorteo #${s.num} · Pos ${pos + 1} · Dígito ganador ${s.digits[pos]} · ${cnt}/14\n${poolHitTip(pos)}`}>
                                                             <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={poolHitTip(pos)}>
                                                                 {cnt}/14
                                                             </div>
