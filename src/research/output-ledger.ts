@@ -3,7 +3,7 @@
  * A snapshot is created using only draws strictly before targetDrawId.
  * Resolution is additive: it never changes the frozen prediction payload.
  */
-import {buildPool,digitStats,type Digit,type PoolMethod,type Draw} from "../research-core";
+import {buildResearchPool,type Digit,type Draw} from "../research-core";
 
 export type NewPoolId = PoolMethod | "balanced-80-20" | "balanced-70-30";
 export const NEW_POOL_IDS:NewPoolId[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
@@ -30,17 +30,8 @@ export interface ResolvedOutput {
  resolvedAt:string;
 }
 const isDigit=(n:unknown):n is Digit=>Number.isInteger(n)&&Number(n)>=0&&Number(n)<=9;
-function weighted(history:Digit[],size:number,window:number,w:number):Digit[]{
- const recent=history.slice(-window),stats=digitStats(recent),denom=Math.max(1,recent.length);
- return Array.from({length:10},(_,d)=>d as Digit).sort((a,b)=>{
-  const score=(d:Digit)=>w*stats[d].rate+(1-w)*stats[d].currentAbsence/denom;
-  return score(b)-score(a)||a-b;
- }).slice(0,size);
-}
 function methodPool(history:Digit[],method:NewPoolId,size:number,window:number):Digit[]{
- if(method==="balanced-80-20")return weighted(history,size,window,.8);
- if(method==="balanced-70-30")return weighted(history,size,window,.7);
- return buildPool(history,method as PoolMethod,size,window);
+ return buildResearchPool(history,method,size,window);
 }
 export function createDrawSnapshot(args:{
  draws:Draw[];targetDrawId:number;poolSize:number;windowSize:number;
