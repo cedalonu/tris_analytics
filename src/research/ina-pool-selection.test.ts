@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { Draw, PoolMethod, Validation } from "../research-core";
+import type { Draw, ResearchPoolMethod, Validation } from "../research-core";
 import { buildPool, evaluatePool } from "../research-core";
 import { createInaContext, type DatasetSnapshot } from "./ina-contracts";
 import { buildInaPoolSelection, rankPoolCombinations } from "./ina-pool-selection";
@@ -45,7 +45,7 @@ test("fixed-method pool selection matches the original buildPool algorithm", () 
 test("adaptive pool selection preserves the original best-hit-rate-per-position rule", () => {
   const context = createInaContext({ snapshot, validation, builtAt: "2026-01-01T00:01:00.000Z" });
   const output = buildInaPoolSelection(context, { poolSize: 4, windowSize: 40, method: "adaptive", minTrain: 30 });
-  const methods: PoolMethod[] = ["frequency", "recent-frequency", "long-absence", "short-absence", "balanced"];
+  const methods: ResearchPoolMethod[] = ["frequency", "recent-frequency", "long-absence", "short-absence", "balanced", "balanced-80-20", "balanced-70-30"];
   const expectedMethods = Array.from({ length: 5 }, (_, position) => {
     const rows = methods.map(method => evaluatePool(draws, position as 0|1|2|3|4, method, 4, 30, 40));
     return [...rows].sort((a, b) => b.hitRate - a.hitRate)[0].method;
