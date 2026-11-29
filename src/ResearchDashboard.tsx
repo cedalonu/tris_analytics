@@ -32,7 +32,7 @@ import TrisOpsDashboard from "./TrisOpsDashboard";
 import InaMemoryResearchView from "./InaMemoryResearchView";
 import PositionChangeNullCalibrationView from "./PositionChangeNullCalibrationView";
 import CrossSignalConcordanceView from "./CrossSignalConcordanceView";
-import StructuralPortfolioWalkForward from "./StructuralPortfolioWalkForward";
+import StructuralPortfolioWalkForward from "./StructuralPortfolioWalkForward";\nimport EqualBudgetBenchmarks from "./EqualBudgetBenchmarks";
 
 type StoredReportKind="structuralReproducibility"|"structuralExperimentLedger"|"structuralExperimentComparator"|"structuralExperimentSnapshotComparator"|"structuralExperimentEvolution"|"structuralFindingPersistence"|"structuralFindingConsensus"|"structuralEvidenceEvolution"|"structuralStabilityRanking"|"structuralProspectiveStability"|"structuralProspectiveDegradation"|"historicalRegimeComparison"|"positionalChangePoints"|"positionalCoordination"|"positionalSequences"|"conditionalPositionChanges"|"jointPositionalInteractions"|"jointDigitDependence"|"jointDigitDependenceValidation"|"ledger"|"coverage"|"performance"|"stability"|"sensitivity"|"structuralOutcome"|"structuralRandomControl"|"structuralTemporalRobustness"|"structuralBlockBootstrap"|"structuralBootstrapSensitivity"|"structuralJointStability"|"structuralChainAudit";
 type ReportRecordKind=StoredReportKind;
@@ -135,7 +135,7 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  const [showAdapterPanel,setShowAdapterPanel]=useState(false);
  const [showInaDashboard,setShowInaDashboard]=useState(false);
  const [showHypothesisPhase,setShowHypothesisPhase]=useState(false);
-  const [inaMemoryPhase,setInaMemoryPhase]=useState<3|4|5|6|7|null>(null);
+  const [inaMemoryPhase,setInaMemoryPhase]=useState<3|4|5|6|7|8|null>(null);
  const [reports,setReports]=useState<ReportRecord[]>([]);
  const [errors,setErrors]=useState<string[]>([]);
  const [active,setActive]=useState<ReportKind>("performance");
@@ -160,7 +160,7 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  if(showHypothesisPhase)return <HypothesisPhasePanel onClose={()=>setShowHypothesisPhase(false)}/>;
   if(inaMemoryPhase===5)return <PositionChangeNullCalibrationView onClose={()=>setInaMemoryPhase(null)}/>;
   if(inaMemoryPhase===6)return <CrossSignalConcordanceView onClose={()=>setInaMemoryPhase(null)}/>;
-  if(inaMemoryPhase===7)return <StructuralPortfolioWalkForward onClose={()=>setInaMemoryPhase(null)}/>;
+  if(inaMemoryPhase===7)return <StructuralPortfolioWalkForward onClose={()=>setInaMemoryPhase(null)}/>;\n  if(inaMemoryPhase===8)return <EqualBudgetBenchmarks onClose={()=>setInaMemoryPhase(null)}/>;
   if(inaMemoryPhase===3||inaMemoryPhase===4)return <InaMemoryResearchView phase={inaMemoryPhase} onClose={()=>setInaMemoryPhase(null)}/>;
  if(showMonitor)return <HypothesisMonitor onBack={()=>setShowMonitor(false)} />;
  if(showInaDashboard)return <div className="fixed inset-0 z-[120] overflow-y-auto bg-[#080d18] text-slate-100">
@@ -177,7 +177,7 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
     </div>
     <div className="relative mt-5 flex flex-wrap gap-2 text-[10px] font-semibold"><span className="rounded-full border border-emerald-800 bg-emerald-950/50 px-3 py-1.5 text-emerald-300">● Solo análisis local</span><span className="rounded-full border border-slate-700 bg-slate-950/50 px-3 py-1.5 text-slate-300">Sin APIs ni descargas</span><span className="rounded-full border border-slate-700 bg-slate-950/50 px-3 py-1.5 text-slate-300">Sin afirmaciones predictivas no validadas</span></div>
    </div>
-   <ResearchPhaseCatalog onSelectPhase={(phase)=>{if(phase.id===0)setShowAdapterPanel(true);if(phase.id===1)setShowInaDashboard(true);if(phase.id===2)setShowHypothesisPhase(true);if(phase.id===3)setInaMemoryPhase(3);if(phase.id===4)setInaMemoryPhase(4);if(phase.id===5)setInaMemoryPhase(5);if(phase.id===6)setInaMemoryPhase(6);if(phase.id===7)setInaMemoryPhase(7);}}/>
+   <ResearchPhaseCatalog onSelectPhase={(phase)=>{if(phase.id===0)setShowAdapterPanel(true);if(phase.id===1)setShowInaDashboard(true);if(phase.id===2)setShowHypothesisPhase(true);if(phase.id===3)setInaMemoryPhase(3);if(phase.id===4)setInaMemoryPhase(4);if(phase.id===5)setInaMemoryPhase(5);if(phase.id===6)setInaMemoryPhase(6);if(phase.id===7)setInaMemoryPhase(7);if(phase.id===8)setInaMemoryPhase(8);}}/>
    <nav aria-label="Fases del centro de investigación" className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
     {kinds.map((k,i)=><button key={k} type="button" aria-pressed={active===k} onClick={()=>setActive(k)} className={`group min-h-20 rounded-xl border p-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${active===k?"border-cyan-500/80 bg-cyan-950/40 shadow-[0_0_20px_rgba(34,211,238,.08)]":"border-slate-800 bg-slate-900/60 hover:border-slate-600"}`}>
      <div className="flex items-center justify-between"><span className="text-[10px] font-black tracking-widest text-slate-500">FASE {k==="structuralReproducibility"?101:k==="structuralEvidenceCenter"?100:k==="structuralExperimentComparator"?103:k==="structuralExperimentSnapshotComparator"?104:k==="structuralExperimentEvolution"?105:k==="structuralFindingPersistence"?106:k==="structuralFindingConsensus"?107:k==="structuralExperimentLedger"?102:k==="structuralOutcome"?93:k==="structuralRandomControl"?94:k==="structuralTemporalRobustness"?95:k==="structuralBlockBootstrap"?96:k==="structuralBootstrapSensitivity"?97:k==="structuralJointStability"?98:k==="jointPositionalInteractions"?117:k==="jointDigitDependence"?118:41+i}</span><span className={`text-xs ${hasReport(k)?"text-emerald-400":"text-slate-600"}`}>{k==="structuralEvidenceCenter"?"✦":hasReport(k)?"●":"○"}</span></div>
