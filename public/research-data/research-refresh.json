@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T09:14:09.998Z",
+  "generatedAt": "2026-11-29T18:32:36.255Z",
   "snapshot": "Tris-37012-9f741eddf220.csv",
   "snapshotSha256": "9f741eddf220d89d3c95f167c00c3ca244ca6430f9fca88506f9d5aa6e8cdc5a",
   "drawCutoff": 37012,
@@ -57,11 +57,11 @@
     },
     {
       "path": "reports/historical-regime-analysis/latest.json",
-      "bytes": 155651720
+      "bytes": 155825990
     },
     {
       "path": "reports/historical-regime-analysis/latest.md",
-      "bytes": 455459
+      "bytes": 455522
     },
     {
       "path": "reports/hypothesis-alerts/latest.json",
@@ -104,7 +104,7 @@
       "bytes": 3325062
     },
     {
-      "path": "reports/pool-matrix/report-2026-11-29T09-12-04-594Z.md",
+      "path": "reports/pool-matrix/report-2026-11-29T18-30-16-601Z.md",
       "bytes": 1279
     },
     {
@@ -117,27 +117,27 @@
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.json",
-      "bytes": 566235
+      "bytes": 566245
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.md",
-      "bytes": 178000
+      "bytes": 178045
     },
     {
       "path": "reports/positional-pool-null-controls/latest.json",
-      "bytes": 498285
+      "bytes": 498198
     },
     {
       "path": "reports/positional-pool-null-controls/latest.md",
-      "bytes": 162364
+      "bytes": 162331
     },
     {
       "path": "reports/positional-pool-temporal-split/latest.json",
-      "bytes": 566468
+      "bytes": 566109
     },
     {
       "path": "reports/positional-pool-temporal-split/latest.md",
-      "bytes": 154578
+      "bytes": 154264
     },
     {
       "path": "reports/regime/regime-change.json",
