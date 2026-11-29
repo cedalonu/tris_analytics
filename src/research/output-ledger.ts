@@ -43,7 +43,7 @@ function methodPool(history:Digit[],method:MethodId,size:number,window:number):D
 }
 export function createDrawSnapshot(args:{
  draws:Draw[];targetDrawId:number;poolSize:number;windowSize:number;
- sourceSha256?:string;createdAt?:string;
+ sourceSha256?:string;createdAt?:string;legacyPoolSize?:number;legacyWindowSize?:number;
  /** Exact outputs from the existing legacy pool engine, keyed by Final/Pool2...Pool7. */
  legacyPools?:Partial<Record<PoolId,Digit[][]>>;
 }):DrawSnapshot{
@@ -67,7 +67,7 @@ export function createDrawSnapshot(args:{
   if(!supplied)continue; // Never substitute or fabricate legacy pool logic.
   if(supplied.length!==5||supplied.some(row=>!Array.isArray(row)||row.some(n=>!isDigit(n))))throw new Error("Pool legado inválido: "+poolId);
   const positions=supplied.map((digits,p)=>({position:(p+1) as 1|2|3|4|5,digits:[...digits]}));
-  outputs.push({id:`pool:${poolId}`,kind:"pool",poolId,label:labels[poolId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"legacy-pool-engine-v1"});
+  outputs.push({id:`pool:${poolId}`,kind:"pool",poolId,label:labels[poolId],positions,createdFromDrawId,targetDrawId,poolSize:args.legacyPoolSize??poolSize,windowSize:args.legacyWindowSize??windowSize,algorithmVersion:"legacy-pool-engine-v1"});
  }
  return {schema:"tris-output-ledger-v1",targetDrawId,createdFromDrawId,sourceSha256:args.sourceSha256,createdAt:args.createdAt??new Date().toISOString(),outputs};
 }
