@@ -116,6 +116,15 @@ jobs:
           path: reports/fixed-budget-ablation/**
           if-no-files-found: error
           retention-days: 90
+      - name: Run focused positional robustness audit for Pools 2 and 3
+        run: npm run research:positional-ablation-audit -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Publish focused positional robustness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-positional-ablation-audit
+          path: reports/positional-ablation-audit/**
+          if-no-files-found: error
+          retention-days: 90
       - name: Run temporal memory
         run: npm run research:memory -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run contextual memory
