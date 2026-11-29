@@ -39,6 +39,7 @@ test("freezes the complete fourteen-pool catalogue when all seven legacy outputs
  const legacy=Object.fromEntries(ids.map((id,index)=>[id,Array.from({length:5},(_,position)=>[(index+position)%10,((index+position+1)%10)])])) as Record<typeof ids[number],Draw["digits"][]>;
  const snapshot=createDrawSnapshot({draws,targetDrawId:145,poolSize:3,windowSize:20,legacyPools:legacy});
  assert.equal(snapshot.outputs.length,14);
+ assert.ok(snapshot.outputs.every(x=>x.kind==="pool"),"all fourteen outputs must share the pool identity");
  assert.deepEqual(snapshot.outputs.map(x=>x.poolId),[...NEW_POOL_IDS,...ids]);
  for(const output of snapshot.outputs.slice(0,7)){
   for(const row of output.positions){
