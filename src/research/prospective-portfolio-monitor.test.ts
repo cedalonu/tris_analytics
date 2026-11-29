@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {generateIntuitionCandidates} from "./intuition-candidate-generator";
 import {createProspectivePortfolioManifest,validateProspectivePortfolioManifest,summarizeProspectivePortfolio} from "./prospective-portfolio-monitor";
 import type {FrozenForecast,ResolvedForecast} from "./intuition-prospective";
+import {summarizeProspectiveFamilyConcordance} from "./prospective-family-concordance";
 
 const catalog=generateIntuitionCandidates({modes:["full5"],lags:[1],positions:[0,1],absenceThresholds:[1],poolMethods:["frequency"],poolSizes:[2,3],windows:[20]});
 const manifest=createProspectivePortfolioManifest(catalog,{createdAt:"2026-11-25T12:00:00.000Z",firstTargetDrawId:9001,size:2,blockSize:2});
@@ -55,4 +56,15 @@ test("prospective monitor rejects duplicate or mismatched ledger rows",()=>{
  const id=manifest.candidateIds[0],f=forecast(id,9001,"f1");
  assert.throws(()=>summarizeProspectivePortfolio(manifest,[f,f],[result(f,true,false)],9001),/duplicate candidate forecast/);
  assert.throws(()=>summarizeProspectivePortfolio(manifest,[f],[{...result(f,true,false),forecastId:"wrong"}],9001),/no matching/);
+});
+
+test("prospective summaries support first bootstrap before the target draw is observed",()=>{
+ const lastObserved=manifest.firstTargetDrawId-1;
+ const summary=summarizeProspectivePortfolio(manifest,[],[],lastObserved);
+ assert.equal(summary.blocks.length,0);
+ assert.equal(summary.expectedSignals,undefined);
+ assert.equal(summary.coverage,0);
+ const families=summarizeProspectiveFamilyConcordance(manifest,catalog,[],[],lastObserved);
+ assert.ok(families.families.every(f=>f.expectedSignals===0&&f.coverage===0));
+ assert.equal(families.drawValues.length,0);
 });
