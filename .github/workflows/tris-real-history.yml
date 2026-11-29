@@ -210,3 +210,5 @@ jobs:
             data/tris-sync-checkpoint.json
           if-no-files-found: error
           retention-days: 90
+
+# Keep the canonical real-history workflow aligned with the optimized window-set audit.
