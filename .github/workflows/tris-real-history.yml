@@ -134,6 +134,15 @@ jobs:
           path: reports/rank-complementarity-audit/**
           if-no-files-found: error
           retention-days: 90
+      - name: Run P2/P3 candidate-set window stability audit
+        run: npm run research:window-set-stability -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Publish window-set stability audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-window-set-stability-audit
+          path: reports/window-set-stability/**
+          if-no-files-found: error
+          retention-days: 90
       - name: Run temporal memory
         run: npm run research:memory -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run contextual memory
