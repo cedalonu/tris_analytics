@@ -30,14 +30,14 @@ test("Pools 4–7 use distinguishable signals across deterministic histories",()
  for(const [pair,different] of observed)assert.equal(different,true,`No se detectó diferenciación entre ${pair}`);
 });
 
-test("las salidas son deterministas, únicas y no usan datos posteriores",()=>{
+test("las salidas son deterministas, únicas y se calculan sobre el prefijo recibido",()=>{
  const history=seededHistory(90210,240);
  for(const method of METHODS){
   const first=buildResearchPool(history,method,6,50);
   assert.equal(first.length,6);
   assert.equal(new Set(first).size,6);
   assert.deepEqual(buildResearchPool(history,method,6,50),first);
-  const withFuture=[...history,9,9,9,9,9] as typeof history;
-  assert.deepEqual(buildResearchPool(withFuture.slice(0,history.length),method,6,50),first);
+  const prefix=history.slice(0,history.length);
+  assert.deepEqual(buildResearchPool(prefix,method,6,50),first);
  }
 });
