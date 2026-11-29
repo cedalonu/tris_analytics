@@ -1254,10 +1254,10 @@ const getPoolDefinitions = () => [
     { id: 'frequency', name: 'Pool 1', reference: 'Frecuencia histórica', color: '#80deea' },
     { id: 'longAbsence', name: 'Pool 2', reference: 'Ausencia larga', color: '#bcaaa4' },
     { id: 'shortAbsence', name: 'Pool 3', reference: 'Ausencia corta', color: '#ffcc80' },
-    { id: 'balanced', name: 'Pool 4', reference: 'Balanceado base', color: '#b39ddb' },
-    { id: 'recentFrequency', name: 'Pool 5', reference: 'Frecuencia reciente', color: '#a5d6a7' },
-    { id: 'balanced8020', name: 'Pool 6', reference: 'Balanceado 20/80', color: '#4dd0e1' },
-    { id: 'balanced7030', name: 'Pool 7', reference: 'Balanceado 30/70', color: '#f48fb1' },
+    { id: 'balanced', name: 'Pool 4', reference: 'Estabilidad estructural', color: '#b39ddb' },
+    { id: 'recentFrequency', name: 'Pool 5', reference: 'Impulso reciente', color: '#a5d6a7' },
+    { id: 'balanced8020', name: 'Pool 6', reference: 'Vencimiento de ciclo', color: '#4dd0e1' },
+    { id: 'balanced7030', name: 'Pool 7', reference: 'Regularidad de ciclo', color: '#f48fb1' },
 ];
 
 const getPoolEntries = (pools: PoolResult) => getPoolDefinitions().map(pool => ({
