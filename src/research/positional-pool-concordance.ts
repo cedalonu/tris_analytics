@@ -3,7 +3,7 @@
  * Pools for target draw t are built exclusively from draws with drawId < t.
  * Rankings are precomputed incrementally so long histories remain tractable.
  */
-import type {Draw,Digit,Pos,ResearchResearchPoolMethod} from "../research-core";
+import type {Draw,Digit,Pos,ResearchPoolMethod} from "../research-core";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
 import type {PositionalRegimeStabilityReport} from "./positional-regime-stability";
 
