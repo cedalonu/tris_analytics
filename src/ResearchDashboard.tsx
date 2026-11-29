@@ -32,7 +32,8 @@ import TrisOpsDashboard from "./TrisOpsDashboard";
 import InaMemoryResearchView from "./InaMemoryResearchView";
 import PositionChangeNullCalibrationView from "./PositionChangeNullCalibrationView";
 import CrossSignalConcordanceView from "./CrossSignalConcordanceView";
-import StructuralPortfolioWalkForward from "./StructuralPortfolioWalkForward";\nimport EqualBudgetBenchmarks from "./EqualBudgetBenchmarks";
+import StructuralPortfolioWalkForward from "./StructuralPortfolioWalkForward";
+import EqualBudgetBenchmarks from "./EqualBudgetBenchmarks";
 
 type StoredReportKind="structuralReproducibility"|"structuralExperimentLedger"|"structuralExperimentComparator"|"structuralExperimentSnapshotComparator"|"structuralExperimentEvolution"|"structuralFindingPersistence"|"structuralFindingConsensus"|"structuralEvidenceEvolution"|"structuralStabilityRanking"|"structuralProspectiveStability"|"structuralProspectiveDegradation"|"historicalRegimeComparison"|"positionalChangePoints"|"positionalCoordination"|"positionalSequences"|"conditionalPositionChanges"|"jointPositionalInteractions"|"jointDigitDependence"|"jointDigitDependenceValidation"|"ledger"|"coverage"|"performance"|"stability"|"sensitivity"|"structuralOutcome"|"structuralRandomControl"|"structuralTemporalRobustness"|"structuralBlockBootstrap"|"structuralBootstrapSensitivity"|"structuralJointStability"|"structuralChainAudit";
 type ReportRecordKind=StoredReportKind;
