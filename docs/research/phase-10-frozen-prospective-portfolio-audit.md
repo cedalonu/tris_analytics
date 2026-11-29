@@ -1,7 +1,7 @@
 # Fase 10 — Cartera prospectiva congelada
 
 **Branch:** `research-core-v1`  
-**Estado:** motor/runner preexistentes auditados; panel informativo montado; build/despliegue, validación de investigación y ciclo prospectivo CI aprobados; validación de histórico real aún en curso; conexión web al ledger persistente pendiente; inspección visual externa no verificada.
+**Estado:** motor/runner preexistentes auditados; panel informativo montado; build/despliegue, validación de investigación y ciclo prospectivo CI aprobados; validación de histórico real aún en curso; ledger automatizado por GitHub Actions/artifacts (retención 90 días); conexión web al ledger persistente pendiente; inspección visual externa no verificada.
 
 ## Auditoría del motor
 - `src/research/prospective-portfolio-monitor.ts`: manifiesto de cartera congelada con IDs y configuraciones, validación de configuración, resumen por bloques y métricas descriptivas.
@@ -23,11 +23,16 @@
 - [x] Ciclo prospectivo CI completado exitosamente.
 - [ ] Validación integral de histórico real (workflow sigue en ejecución).
 - [ ] Inspección visual en navegador (no se pudo verificar la página externamente en esta sesión).
-- [ ] Inicializar manifiesto/ledger local persistente y verificar hash.
+- [x] Workflow automatizado creado para bootstrap/continuidad de manifiesto y ledger en artifact (90 días de retención; primera ejecución aún pendiente).
+- [ ] Verificar primer artifact, manifiesto y hash.
 - [ ] Verificar continuidad del mismo manifiesto entre ejecuciones.
 - [ ] Verificar forecast freeze antes del resultado; no backfill.
 - [ ] Validar resolución, cobertura, pending/unforecasted y paired baseline con registros reales.
 - [ ] Evidencia prospectiva suficiente; sin afirmaciones de edge ni EV.
+
+## Automatización
+- Workflow `.github/workflows/tris-frozen-prospective-portfolio.yml`: horario cada hora al minuto 45, manual dispatch; recupera último artifact exitoso, ejecuta runner sobre `data/canonical/Tris.csv`, publica reporte y ledger como artifact con retención 90 días.
+- La continuidad queda condicionada a artifacts de Actions; no es ledger web ni almacenamiento indefinido. Primera ejecución/bootstrap aún sin verificar.
 
 ## Operación
 Runner: `npm run research:prospective-portfolio -- ./data/Tris.csv ./data/prospective-portfolio`. El ledger debe conservarse entre corridas; no borrar ni regenerar el manifiesto para continuar.
