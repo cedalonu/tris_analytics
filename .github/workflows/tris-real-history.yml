@@ -77,6 +77,8 @@ jobs:
           echo "Restored prior ledger files. Integrity/portfolio checks run in downstream audit steps."
       - name: Validate and checkpoint the exact CSV snapshot
         run: npm run research:sync -- data/source-snapshots/Tris-2026-11-25.csv data/tris-sync-checkpoint.json
+      - name: Run dedicated v2 deterministic pools walk-forward
+        run: npm run research:v2-method-walk-forward -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run frozen chronological hypothesis validation
         run: npm run research:validate -- data/source-snapshots/Tris-2026-11-25.csv data/prospective
       - name: Run historical regime analysis
@@ -111,8 +113,6 @@ jobs:
         run: npm run research:persistence -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run full historical walk-forward pool matrix
         run: npm run research:pools -- data/source-snapshots/Tris-2026-11-25.csv
-      - name: Run dedicated v2 deterministic pools walk-forward
-        run: npm run research:v2-method-walk-forward -- data/source-snapshots/Tris-2026-11-25.csv
       - name: Run portfolio walk-forward benchmarks
         env:
           TRIS_PORTFOLIO_SIZES: "10"
