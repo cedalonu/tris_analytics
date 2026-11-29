@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-29T06:20:48.029Z",
+  "snapshot": "Tris-37012-9f741eddf220.csv",
+  "snapshotSha256": "9f741eddf220d89d3c95f167c00c3ca244ca6430f9fca88506f9d5aa6e8cdc5a",
+  "drawCutoff": 37012,
+  "rowCount": 25980,
+  "reportCount": 41,
+  "reports": [
+    {
+      "path": "reports/adaptive-memory/adaptive-memory.json",
+      "bytes": 10725452
+    },
+    {
+      "path": "reports/adaptive-memory/adaptive-memory.md",
+      "bytes": 2078296
+    },
+    {
+      "path": "reports/candidate-portfolio-walk-forward/latest.json",
+      "bytes": 3337883
+    },
+    {
+      "path": "reports/candidate-portfolio-walk-forward/latest.md",
+      "bytes": 645221
+    },
+    {
+      "path": "reports/collective/collective-behavior.json",
+      "bytes": 16889
+    },
+    {
+      "path": "reports/collective/collective-behavior.md",
+      "bytes": 2562
+    },
+    {
+      "path": "reports/concordance/concordance.json",
+      "bytes": 33213
+    },
+    {
+      "path": "reports/concordance/concordance.md",
+      "bytes": 10258
+    },
+    {
+      "path": "reports/context-memory/context-memory.json",
+      "bytes": 5187963
+    },
+    {
+      "path": "reports/context-memory/context-memory.md",
+      "bytes": 9188
+    },
+    {
+      "path": "reports/evidence-dossiers/index.json",
+      "bytes": 371
+    },
+    {
+      "path": "reports/evidence-dossiers/index.md",
+      "bytes": 246
+    },
+    {
+      "path": "reports/historical-regime-analysis/latest.json",
+      "bytes": 127044462
+    },
+    {
+      "path": "reports/historical-regime-analysis/latest.md",
+      "bytes": 445230
+    },
+    {
+      "path": "reports/hypothesis-alerts/latest.json",
+      "bytes": 263
+    },
+    {
+      "path": "reports/hypothesis-alerts/latest.md",
+      "bytes": 187
+    },
+    {
+      "path": "reports/hypothesis-tracker/latest.json",
+      "bytes": 286
+    },
+    {
+      "path": "reports/hypothesis-tracker/latest.md",
+      "bytes": 291
+    },
+    {
+      "path": "reports/interactions/interactions.json",
+      "bytes": 73815
+    },
+    {
+      "path": "reports/interactions/interactions.md",
+      "bytes": 9568
+    },
+    {
+      "path": "reports/joint-digit-dependence-validation/latest.json",
+      "bytes": 22521
+    },
+    {
+      "path": "reports/joint-digit-dependence-validation/latest.md",
+      "bytes": 2847
+    },
+    {
+      "path": "reports/persistence/persistence.json",
+      "bytes": 11170423
+    },
+    {
+      "path": "reports/persistence/persistence.md",
+      "bytes": 3325062
+    },
+    {
+      "path": "reports/pool-matrix/report-2026-11-29T06-19-37-577Z.md",
+      "bytes": 1248
+    },
+    {
+      "path": "reports/positional-pool-circular-shift/latest.json",
+      "bytes": 323471
+    },
+    {
+      "path": "reports/positional-pool-circular-shift/latest.md",
+      "bytes": 119460
+    },
+    {
+      "path": "reports/positional-pool-null-comparison/latest.json",
+      "bytes": 404562
+    },
+    {
+      "path": "reports/positional-pool-null-comparison/latest.md",
+      "bytes": 127229
+    },
+    {
+      "path": "reports/positional-pool-null-controls/latest.json",
+      "bytes": 355846
+    },
+    {
+      "path": "reports/positional-pool-null-controls/latest.md",
+      "bytes": 115805
+    },
+    {
+      "path": "reports/positional-pool-temporal-split/latest.json",
+      "bytes": 404638
+    },
+    {
+      "path": "reports/positional-pool-temporal-split/latest.md",
+      "bytes": 110351
+    },
+    {
+      "path": "reports/regime/regime-change.json",
+      "bytes": 16628
+    },
+    {
+      "path": "reports/regime/regime-change.md",
+      "bytes": 3966
+    },
+    {
+      "path": "reports/regime-memory/regime-memory.json",
+      "bytes": 9423839
+    },
+    {
+      "path": "reports/regime-memory/regime-memory.md",
+      "bytes": 1604594
+    },
+    {
+      "path": "reports/research-report-pack/latest.json",
+      "bytes": 1905
+    },
+    {
+      "path": "reports/research-report-pack/latest.md",
+      "bytes": 1410
+    },
+    {
+      "path": "reports/temporal-memory/temporal-memory.json",
+      "bytes": 1037943
+    },
+    {
+      "path": "reports/temporal-memory/temporal-memory.md",
+      "bytes": 5289
+    }
+  ]
+}
