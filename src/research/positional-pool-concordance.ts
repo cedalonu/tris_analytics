@@ -3,12 +3,12 @@
  * Pools for target draw t are built exclusively from draws with drawId < t.
  * Rankings are precomputed incrementally so long histories remain tractable.
  */
-import type {Draw,Digit,Pos,PoolMethod} from "../research-core";
+import type {Draw,Digit,Pos,ResearchResearchPoolMethod} from "../research-core";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
 import type {PositionalRegimeStabilityReport} from "./positional-regime-stability";
 
 export interface PositionalPoolBlockRow {
- regimeId:string;position:Pos;method:PoolMethod;poolSize:number;
+ regimeId:string;position:Pos;method:ResearchPoolMethod;poolSize:number;
  blockIndex:number;startDrawId:number;endDrawId:number;partial:boolean;
  positionalDominantDigit:Digit|null;positionalDominantShare:number|null;
  tested:number;poolHits:number;poolHitRate:number|null;uniformReference:number;
@@ -16,18 +16,18 @@ export interface PositionalPoolBlockRow {
  dominantChangedFromPreviousBlock:boolean|null;
 }
 export interface PositionalPoolConcordanceGroup {
- regimeId:string;position:Pos;method:PoolMethod;poolSize:number;blocks:number;
+ regimeId:string;position:Pos;method:ResearchPoolMethod;poolSize:number;blocks:number;
  dominantShareVsPoolInclusionCorrelation:number|null;
  dominantTransitionVsPoolTurnoverCorrelation:number|null;
  dominantInclusionVsHitRateCorrelation:number|null;
  interpretation:"concordant-descriptive"|"mixed-descriptive"|"distinct-descriptive"|"insufficient";
 }
 export interface PositionalPoolConcordanceReport {
- method:string;minimumHistory:number;poolMethods:PoolMethod[];poolSizes:number[];
+ method:string;minimumHistory:number;poolMethods:ResearchPoolMethod[];poolSizes:number[];
  blocks:PositionalPoolBlockRow[];groups:PositionalPoolConcordanceGroup[];
  limitations:string[];
 }
-const METHODS:PoolMethod[]=["frequency","long-absence","short-absence","balanced","recent-frequency"];
+const METHODS:ResearchPoolMethod[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
 const DIGITS:Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const POOL_WINDOW=50;
 const pearson=(pairs:Array<[number,number]>):number|null=>{
@@ -43,9 +43,9 @@ function lowerBound(draws:Draw[],drawId:number):number{
  return lo;
 }
 /** Build the same rankings as buildPool(history, method, 10, 50), but update counts once per target. */
-function precomputeRanks(draws:Draw[],position:Pos,methods:PoolMethod[]):Map<PoolMethod,Uint8Array>{
+function precomputeRanks(draws:Draw[],position:Pos,methods:ResearchPoolMethod[]):Map<ResearchPoolMethod,Uint8Array>{
  const n=draws.length,global=Array(10).fill(0) as number[],recent=Array(10).fill(0) as number[],lastSeen=Array(10).fill(-1) as number[];
- const result=new Map<PoolMethod,Uint8Array>(methods.map(m=>[m,new Uint8Array(n*10)]));
+ const result=new Map<ResearchPoolMethod,Uint8Array>(methods.map(m=>[m,new Uint8Array(n*10)]));
  for(let i=0;i<n;i++){
   if(i>0){
    const added=draws[i-1].digits[position];global[added]++;recent[added]++;lastSeen[added]=i-1;
@@ -65,6 +65,8 @@ function precomputeRanks(draws:Draw[],position:Pos,methods:PoolMethod[]):Map<Poo
      case "short-absence":scoreA=-absenceA;scoreB=-absenceB;break;
      case "recent-frequency":scoreA=recent[a];scoreB=recent[b];break;
      case "balanced":scoreA=rateA+absenceA/Math.max(1,i);scoreB=rateB+absenceB/Math.max(1,i);break;
+     case "balanced-80-20":scoreA=.8*rateA+.2*absenceA/Math.max(1,recentLength);scoreB=.8*rateB+.2*absenceB/Math.max(1,recentLength);break;
+     case "balanced-70-30":scoreA=.7*rateA+.3*absenceA/Math.max(1,recentLength);scoreB=.7*rateB+.3*absenceB/Math.max(1,recentLength);break;
     }
     return scoreA===scoreB?a-b:scoreB-scoreA;
    });
@@ -76,7 +78,7 @@ function precomputeRanks(draws:Draw[],position:Pos,methods:PoolMethod[]):Map<Poo
 }
 export function analyzePositionalPoolConcordance(
  draws:Draw[],labels:ProspectiveRegimeLabel[],stability:PositionalRegimeStabilityReport,
- options:{methods?:PoolMethod[];poolSizes?:number[];minimumHistory?:number}={}
+ options:{methods?:ResearchPoolMethod[];poolSizes?:number[];minimumHistory?:number}={}
 ):PositionalPoolConcordanceReport {
  const methods=options.methods??METHODS,sizes=options.poolSizes??[3,5,7],minimumHistory=options.minimumHistory??30;
  if(!Number.isInteger(minimumHistory)||minimumHistory<1)throw new Error("minimumHistory must be a positive integer");
@@ -89,7 +91,7 @@ export function analyzePositionalPoolConcordance(
   if(label.sourceEndDrawId>=label.drawId)throw new Error("regime label must be strictly past-only");
   labelByDraw.set(label.drawId,label);
  }
- const ranksByPosition=new Map<Pos,Map<PoolMethod,Uint8Array>>();
+ const ranksByPosition=new Map<Pos,Map<ResearchPoolMethod,Uint8Array>>();
  for(let p=0;p<5;p++)ranksByPosition.set(p as Pos,precomputeRanks(draws,p as Pos,methods));
  const blocks:PositionalPoolBlockRow[]=[];
  for(const profile of stability.regimes){
@@ -140,8 +142,8 @@ export function analyzePositionalPoolConcordance(
   const values=[inclusion,transition,hit].filter((x):x is number=>x!==null);
   const interpretation:PositionalPoolConcordanceGroup["interpretation"]=rows.length<3||values.length===0?"insufficient":
    values.every(x=>x>=.3)?"concordant-descriptive":values.every(x=>x<=-.3)?"distinct-descriptive":"mixed-descriptive";
-  const [regimeId,pos,method,size]=JSON.parse(key) as [string,number,PoolMethod,number];
-  groups.push({regimeId,position:Number(pos) as Pos,method:method as PoolMethod,poolSize:Number(size),blocks:rows.length,
+  const [regimeId,pos,method,size]=JSON.parse(key) as [string,number,ResearchPoolMethod,number];
+  groups.push({regimeId,position:Number(pos) as Pos,method:method as ResearchPoolMethod,poolSize:Number(size),blocks:rows.length,
    dominantShareVsPoolInclusionCorrelation:inclusion,dominantTransitionVsPoolTurnoverCorrelation:transition,
    dominantInclusionVsHitRateCorrelation:hit,interpretation});
  }
