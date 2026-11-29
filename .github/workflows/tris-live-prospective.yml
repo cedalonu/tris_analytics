@@ -20,7 +20,7 @@ jobs:
   cycle:
     if: github.ref == 'refs/heads/research-core-v1' && (github.event_name != 'push' || github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 180
     steps:
       - name: Check out research branch
         uses: actions/checkout@v4
@@ -97,6 +97,76 @@ jobs:
             git pull --rebase origin research-core-v1
             git push origin research-core-v1
           fi
+      - name: Run complete historical research suite on the refreshed canonical snapshot
+        run: |
+          set -euo pipefail
+          CSV=data/canonical/Tris.csv
+          npm run research:regime -- "$CSV"
+          npm run research:historical-regime-analysis -- "$CSV"
+          npm run research:joint-digit-dependence-validation -- "$CSV" 11033 30505 30506 36997 999 1192026
+          npm run research:positional-pool-null-controls -- reports/historical-regime-analysis/latest.json
+          npm run research:positional-pool-circular-shift -- reports/historical-regime-analysis/latest.json
+          npm run research:positional-pool-null-comparison
+          npm run research:positional-pool-temporal-split -- reports/historical-regime-analysis/latest.json
+          npm run research:memory -- "$CSV"
+          npm run research:context-memory -- "$CSV"
+          npm run research:adaptive-memory -- "$CSV"
+          npm run research:regime-memory -- "$CSV"
+          npm run research:concordance -- "$CSV"
+          npm run research:interactions -- "$CSV"
+          npm run research:collective -- "$CSV"
+          npm run research:persistence -- "$CSV"
+          npm run research:pools -- "$CSV"
+          npm run research:portfolio-walk-forward -- "$CSV"
+          npm run research:report-pack
+          npm run research:evidence-dossiers
+          npm run research:hypothesis-tracker
+          npm run research:hypothesis-alerts
+      - name: Record canonical cutoff for every regenerated research report
+        run: |
+          set -euo pipefail
+          mkdir -p reports/research-refresh
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
+          import { createHash } from 'node:crypto';
+          const csv = await readFile('data/canonical/Tris.csv');
+          const manifest = JSON.parse(await readFile('data/canonical/source-manifest.json', 'utf8'));
+          const sha256 = createHash('sha256').update(csv).digest('hex');
+          if (sha256 !== manifest.sha256) throw new Error('Canonical CSV SHA-256 does not match manifest.');
+          const inventory = [];
+          async function walk(dir) {
+            for (const name of await readdir(dir)) {
+              const path = dir + '/' + name;
+              const info = await stat(path);
+              if (info.isDirectory()) await walk(path);
+              else if (path.endsWith('.json') || path.endsWith('.md')) inventory.push({ path, bytes: info.size });
+            }
+          }
+          await walk('reports');
+          const report = {
+            schemaVersion: 1,
+            generatedAt: new Date().toISOString(),
+            snapshot: manifest.snapshot,
+            snapshotSha256: sha256,
+            drawCutoff: manifest.latestDrawId,
+            rowCount: manifest.rowCount,
+            reportCount: inventory.length,
+            reports: inventory
+          };
+          await writeFile('reports/research-refresh/latest.json', JSON.stringify(report, null, 2) + '\\n');
+          await writeFile('reports/research-refresh/latest.md', [
+            '# Investigación TRIS recalculada',
+            '',
+            '- Sorteo de corte: ' + manifest.latestDrawId,
+            '- Registros históricos: ' + manifest.rowCount,
+            '- SHA-256: ' + sha256,
+            '- Informes detectados: ' + inventory.length,
+            '- Generado: ' + report.generatedAt,
+            '',
+            'Todos los procesos de la suite finalizaron antes de generar este manifiesto.',
+            'La huella identifica exactamente el histórico utilizado.'
+          ].join('\\n') + '\\n');
+          NODE
       - name: Rebuild and audit INA outputs against the newly validated canonical snapshot
         run: npm run research:ina-canonical-audit -- data/canonical/Tris.csv data/canonical/source-manifest.json reports/ina-canonical-audit data/cycles
       - name: Audit phase 1 descriptive INA outputs and dashboard bindings
@@ -172,5 +242,7 @@ jobs:
             reports/research-phase-audit/latest.md
             reports/research-mount-audit/latest.json
             reports/research-mount-audit/latest.md
+            reports/research-refresh/latest.json
+            reports/research-refresh/latest.md
           if-no-files-found: error
           retention-days: 90
