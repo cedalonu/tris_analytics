@@ -1359,7 +1359,7 @@ function savePredictionIfNotExists(concurso: number, draws: Draw[], poolSize: nu
     const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v9_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v10_sz_${poolSize}_p${pos}_` + concurso;
     const saved = localStorage.getItem(key);
     if (saved) {
         try { 
@@ -1384,7 +1384,7 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
     const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v9_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v10_sz_${poolSize}_p${pos}_` + concurso;
     const saved = localStorage.getItem(key);
     if (saved) {
         try { 
@@ -1397,7 +1397,7 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
 }
 
 // Composición histórica de los catorce métodos/pools por posición.
-// La caché v9 contiene el catálogo completo y se conserva sin recalcular ni
+// La caché v10 contiene el catálogo completo y se conserva sin recalcular ni
 // sustituir métodos al consultar sorteos anteriores. Si falta una entrada,
 // se reconstruye de forma determinista usando exclusivamente el prefijo previo
 // y se guarda como reproducción histórica; no se etiqueta como pronóstico
@@ -1572,7 +1572,7 @@ export default function App() {
                 try {
                     for (let i = localStorage.length - 1; i >= 0; i--) {
                         const k = localStorage.key(i);
-                        if (k && k.startsWith('tris_pred_') && !k.startsWith('tris_pred_v9_')) localStorage.removeItem(k);
+                        if (k && k.startsWith('tris_pred_') && !k.startsWith('tris_pred_v10_')) localStorage.removeItem(k);
                     }
                 } catch (e) { /* ignorar */ }
 
@@ -1595,7 +1595,7 @@ export default function App() {
                     try {
                         for (let i = localStorage.length - 1; i >= 0; i--) {
                             const k = localStorage.key(i);
-                            if (k && k.startsWith('tris_pred_v9_sz_')) {
+                            if (k && k.startsWith('tris_pred_v10_sz_')) {
                                 const parts = k.split('_');
                                 const drawNum = parseInt(parts[parts.length - 1], 10);
                                 if (drawNum > lastRealizedNum) localStorage.removeItem(k);
