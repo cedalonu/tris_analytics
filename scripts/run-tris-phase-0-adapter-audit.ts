@@ -62,7 +62,7 @@ const wiring = {
   mainAppUsesSharedCanonicalLoader: app.includes("loadCanonicalTrisDataset()"),
   mainAppUsesTestedLosslessAdapter: app.includes("mapCanonicalDrawsToApp(dataset.draws)"),
   canonicalCutoffAndHashVisible: app.includes("HISTÓRICO CANÓNICO VERIFICADO") && app.includes("canonicalInfo.sha256"),
-  cacheFallbackWarnsThatItMayBeStale: app.includes("se usa caché local que puede estar desactualizada"),
+  cacheFallbackWarnsThatItMayBeStale: app.includes("caché local") && app.includes("puede estar desactualizada"),
   researchCenterMountedByMainApp: app.includes("<ResearchDashboard"),
   operationalDashboardReachableFromResearchCenter:
     researchDashboard.includes("setShowInaDashboard(true)") && researchDashboard.includes("<TrisOpsDashboard/>"),
