@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "sourceUrl": "https://raw.githubusercontent.com/pakinja/pakin/master/Tris.csv",
-  "fetchedAt": "2026-11-29T00:33:38.114Z",
-  "sha256": "0472a0a9e92f6c882d06eecf99d0e4c37c4af2b45c922afd1facc48949cbe94d",
-  "byteLength": 958361,
-  "rowCount": 25978,
+  "fetchedAt": "2026-11-29T01:58:50.534Z",
+  "sha256": "06fb412dbe6ed4e72578adac4069c8e2232e96dd3dd0ca5539d9d729ba99049f",
+  "byteLength": 958398,
+  "rowCount": 25979,
   "earliestDrawId": 11033,
-  "latestDrawId": 37010,
+  "latestDrawId": 37011,
   "earliestDate": "2007-09-03",
   "latestDate": "2026-11-28",
-  "snapshot": "Tris-37010-0472a0a9e92f.csv",
-  "etag": "W/\"df418678b5fab2f54c7aecf2f4e28e06451068646dcfecd3a2530a5d14fe26ad\"",
+  "snapshot": "Tris-37011-06fb412dbe6e.csv",
+  "etag": "W/\"e4e148ee07ffce8e87a50898b832b7d0ccaa20adb6df775b9aa6e55488571a83\"",
   "lastModified": null
 }
