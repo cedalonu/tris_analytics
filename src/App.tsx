@@ -1226,13 +1226,13 @@ const getPoolDefinitions = () => [
     { id: 'p5', name: 'Pool5', color: '#e040fb' },
     { id: 'p6', name: 'Pool6', color: '#26c6da' },
     { id: 'p7', name: 'Pool7', color: '#ff4081' },
-    { id: 'frequency', name: 'Frecuencia histórica', color: '#80deea' },
-    { id: 'longAbsence', name: 'Ausencia larga', color: '#bcaaa4' },
-    { id: 'shortAbsence', name: 'Ausencia corta', color: '#ffcc80' },
-    { id: 'balanced', name: 'Balanceado base', color: '#b39ddb' },
-    { id: 'recentFrequency', name: 'Frecuencia reciente', color: '#a5d6a7' },
-    { id: 'balanced8020', name: 'Balanceado 80/20', color: '#4dd0e1' },
-    { id: 'balanced7030', name: 'Balanceado 70/30', color: '#f48fb1' },
+    { id: 'frequency', name: 'Método · Frecuencia histórica', color: '#80deea' },
+    { id: 'longAbsence', name: 'Método · Ausencia larga', color: '#bcaaa4' },
+    { id: 'shortAbsence', name: 'Método · Ausencia corta', color: '#ffcc80' },
+    { id: 'balanced', name: 'Método · Balanceado base', color: '#b39ddb' },
+    { id: 'recentFrequency', name: 'Método · Frecuencia reciente', color: '#a5d6a7' },
+    { id: 'balanced8020', name: 'Método · Balanceado 80/20', color: '#4dd0e1' },
+    { id: 'balanced7030', name: 'Método · Balanceado 70/30', color: '#f48fb1' },
 ];
 
 const getPoolEntries = (pools: PoolResult) => getPoolDefinitions().map(pool => ({
@@ -1606,13 +1606,13 @@ export default function App() {
             { id: 'p5', label: 'Pool5 CICLOS Y PATRONES (Index 2)', border: '#e040fb', accent: '#e040fb', desc: `Top ${pSize} basado en alineación de ciclos y distribución de frecuencia ponderada.` },
             { id: 'p6', label: 'Pool6 MATRIZ PROBABILÍSTICA (Index 2)', border: '#26c6da', accent: '#26c6da', desc: `Top ${pSize} basado en matriz de probabilidad posicional y co-ocurrencias cruzadas.` },
             { id: 'p7', label: 'Pool7 FILAS MEDIAS (Consolidado)', border: '#ff4081', accent: '#ff4081', desc: `Consolida las filas medias de los pools Final, 2, 3, 4, 5 y 6.` },
-            { id: 'frequency', label: 'Pool Frecuencia histórica', border: '#80deea', accent: '#80deea', desc: 'Ranking por frecuencia acumulada del histórico anterior al sorteo.' },
-            { id: 'longAbsence', label: 'Pool Ausencia larga', border: '#bcaaa4', accent: '#bcaaa4', desc: 'Dígitos con mayor ausencia en el histórico previo.' },
-            { id: 'shortAbsence', label: 'Pool Ausencia corta', border: '#ffcc80', accent: '#ffcc80', desc: 'Dígitos priorizados por ausencia corta.' },
-            { id: 'balanced', label: 'Pool Balanceado base', border: '#b39ddb', accent: '#b39ddb', desc: 'Pool balanceado según el método base.' },
-            { id: 'recentFrequency', label: 'Pool Frecuencia reciente', border: '#a5d6a7', accent: '#a5d6a7', desc: 'Ranking de frecuencia dentro de la ventana reciente.' },
-            { id: 'balanced8020', label: 'Pool Balanceado 80/20', border: '#4dd0e1', accent: '#4dd0e1', desc: '80% frecuencia reciente y 20% ausencia normalizada.' },
-            { id: 'balanced7030', label: 'Pool Balanceado 70/30', border: '#f48fb1', accent: '#f48fb1', desc: '70% frecuencia reciente y 30% ausencia normalizada.' },
+            { id: 'frequency', label: 'Método Frecuencia histórica', border: '#80deea', accent: '#80deea', desc: 'Ranking por frecuencia acumulada del histórico anterior al sorteo.' },
+            { id: 'longAbsence', label: 'Método Ausencia larga', border: '#bcaaa4', accent: '#bcaaa4', desc: 'Dígitos con mayor ausencia en el histórico previo.' },
+            { id: 'shortAbsence', label: 'Método Ausencia corta', border: '#ffcc80', accent: '#ffcc80', desc: 'Dígitos priorizados por ausencia corta.' },
+            { id: 'balanced', label: 'Método Balanceado base', border: '#b39ddb', accent: '#b39ddb', desc: 'Pool balanceado según el método base.' },
+            { id: 'recentFrequency', label: 'Método Frecuencia reciente', border: '#a5d6a7', accent: '#a5d6a7', desc: 'Ranking de frecuencia dentro de la ventana reciente.' },
+            { id: 'balanced8020', label: 'Método Balanceado 80/20', border: '#4dd0e1', accent: '#4dd0e1', desc: '80% frecuencia reciente y 20% ausencia normalizada.' },
+            { id: 'balanced7030', label: 'Método Balanceado 70/30', border: '#f48fb1', accent: '#f48fb1', desc: '70% frecuencia reciente y 30% ausencia normalizada.' },
         ];
         const list: any[] = [];
         for (let pos = 0; pos < 5; pos++) {
@@ -1965,7 +1965,7 @@ export default function App() {
                         {/* Pools de TODAS las posiciones en una sola vista: filas = pools, columnas = Pos 1–5 */}
                         <div className="bg-[#141414] border border-[#2e2e2e] rounded-xl p-3 overflow-x-auto">
                             <div className="text-[11px] font-black text-[#00e5ff] mb-2">
-                                Pools · todas las posiciones <span className="text-[#888] font-bold">(predicción sorteo {nextNum} · {poolSize} dígitos por pool)</span>
+                                Métodos y pools · todas las posiciones <span className="text-[#888] font-bold">(predicción sorteo {nextNum} · {poolSize} dígitos por pool)</span>
                             </div>
                             <div className="min-w-[720px] grid gap-x-3 gap-y-2 items-center" style={{ gridTemplateColumns: '52px repeat(5, minmax(0, 1fr))' }}>
                                 <div />
@@ -2208,7 +2208,7 @@ export default function App() {
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[10%] text-[#76ff03]">Pos 4</th>
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[10%] text-[#e040fb]">Pos 5</th>
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]">Pos. correctas (top Final)</th>
-                                            <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]" title="Una posición cuenta como correcta si el dígito ganador es el PRIMER dígito de al menos uno de los 14 pools">Pos. correctas (top de los 14 pools)</th>
+                                            <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]" title="Una posición cuenta como correcta si el dígito ganador es el PRIMER dígito de al menos uno de los 7 métodos o 7 pools">Pos. correctas (top de 7 métodos + 7 pools)</th>
 
                                         </tr>
                                     </thead>
@@ -2225,7 +2225,7 @@ export default function App() {
                                             const topFinal = preds.map(pr => pr.final[0]);
                                             const pc = positionsCorrect(topFinal, s);
                                             const pcClass = pc >= 3 ? 'bg-[#7c4dff] text-white' : pc === 2 ? 'bg-[#2e7d32] text-[#a5d6a7]' : pc === 1 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]';
-                                            // Top-1 de TODOS los 14 pools: por posición, los
+                                            // Top-1 de los 7 métodos y 7 pools: por posición, los
                                             // dígitos distintos que aparecen al frente de algún pool.
                                             const topAllSets: number[][] = preds.map(pr => Array.from(new Set([pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030].map(pl => pl[0]).filter(v => v !== undefined))));
                                             const pcAll = topAllSets.filter((set, pos) => set.includes(s.digits[pos])).length;
@@ -2243,8 +2243,8 @@ export default function App() {
                                                         ))}</span>
                                                     </td>
                                                     {posContain.map((cnt, pos) => (
-                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 14 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 14)`}>
-                                                            <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={`Pools que contienen el dígito ${s.digits[pos]} en pos ${pos + 1}`}>
+                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 7 métodos y 7 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 14)`}>
+                                                            <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={`Métodos/pools que contienen el dígito ${s.digits[pos]} en pos ${pos + 1}`}>
                                                                 {cnt}/14
                                                             </div>
                                                         </td>
@@ -4499,7 +4499,7 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                     {/* Pools de las 5 posiciones en una sola vista (filas = pools, columnas = Pos 1–5) */}
                     <div className="bg-[#141414] border border-[#2e2e2e] rounded-xl p-3 overflow-x-auto">
                         <div className="text-[11px] font-black text-[#00e5ff] mb-2">
-                            Pools · todas las posiciones <span className="text-[#888] font-bold">(ganador: {draw.digits.join('')})</span>
+                            Métodos y pools · todas las posiciones <span className="text-[#888] font-bold">(ganador: {draw.digits.join('')})</span>
                         </div>
                         <div className="min-w-[760px] grid gap-x-3 gap-y-2 items-center" style={{ gridTemplateColumns: '52px repeat(5, minmax(0, 1fr))' }}>
                             <div />
