@@ -4580,7 +4580,7 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                             </span>
                         </div>
                         <div className="mb-2">
-                            <div className="text-[8px] font-bold text-[#aaa] mb-1">POOLS INCLUIDOS:</div>
+                            <div className="text-[8px] font-bold text-[#aaa] mb-1">MÉTODOS Y POOLS INCLUIDOS:</div>
                             <div className="flex flex-wrap gap-1.5">
                                 {poolList.map(pp => (
                                     <label key={pp.id} className="flex items-center gap-1 text-[10px] font-bold cursor-pointer bg-[#1a1a1a] border border-[#333] px-2 py-1 rounded-lg hover:border-[#555]">
