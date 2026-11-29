@@ -422,6 +422,7 @@ import { RandomForestClassifier } from 'ml-random-forest';
 import * as XLSX from 'xlsx';
 import ResearchDashboard from './ResearchDashboard';
 import IntuitionDashboard from './IntuitionDashboard';
+import NextDrawPoolsPanel from './NextDrawPoolsPanel';
 
 
 
@@ -1948,6 +1949,8 @@ export default function App() {
                         </div>}
                         {csvImportError && <p role="alert" className="text-[11px] text-red-400">{csvImportError}</p>}
                     </div>
+
+                    <div className="mt-4"><NextDrawPoolsPanel draws={allDraws.map(d => ({drawId:d.num,date:d.date,digits:d.win}))} sourceVerified={!!canonicalInfo} snapshotSha256={canonicalInfo?.sha256}/></div>
 
                     <div className="mt-4 bg-[#121212] border border-[#2a2a2a] rounded-xl p-3">
                         <div className="flex items-center gap-2 mb-3 flex-wrap justify-between">
