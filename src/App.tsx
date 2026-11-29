@@ -423,7 +423,7 @@ import * as XLSX from 'xlsx';
 import ResearchDashboard from './ResearchDashboard';
 import IntuitionDashboard from './IntuitionDashboard';
 import NextDrawPoolsPanel from './NextDrawPoolsPanel';
-import { buildPool, digitStats, type Digit, type PoolMethod } from './research-core';
+import { buildResearchPool, type Digit, type ResearchPoolMethod } from './research-core';
 import { calculateLegacyPools } from './research/legacy-pool-engine';
 
 
@@ -1267,21 +1267,16 @@ function calculateMLPools(draws: Draw[], poolSize: number = 6): PoolResult {
     if (!legacy.final.length) return { ...legacy, frequency: [], longAbsence: [], shortAbsence: [], balanced: [], recentFrequency: [], balanced8020: [], balanced7030: [] };
     const history = draws.map(d => d.win[0] as Digit);
     const windowSize = 150;
-    const recent = history.slice(-windowSize);
-    const stats = digitStats(recent);
-    const weighted = (weight: number) => Array.from({ length: 10 }, (_, n) => n as Digit)
-        .sort((a, b) => (weight * stats[b].rate + (1 - weight) * stats[b].currentAbsence / Math.max(1, recent.length)) -
-                        (weight * stats[a].rate + (1 - weight) * stats[a].currentAbsence / Math.max(1, recent.length)) || a - b)
-        .slice(0, poolSize);
+    const pool = (method: ResearchPoolMethod) => buildResearchPool(history, method, poolSize, windowSize);
     return {
         ...legacy,
-        frequency: buildPool(history, 'frequency', poolSize, windowSize),
-        longAbsence: buildPool(history, 'long-absence', poolSize, windowSize),
-        shortAbsence: buildPool(history, 'short-absence', poolSize, windowSize),
-        balanced: buildPool(history, 'balanced', poolSize, windowSize),
-        recentFrequency: buildPool(history, 'recent-frequency', poolSize, windowSize),
-        balanced8020: weighted(.8),
-        balanced7030: weighted(.7),
+        frequency: pool('frequency'),
+        longAbsence: pool('long-absence'),
+        shortAbsence: pool('short-absence'),
+        balanced: pool('balanced'),
+        recentFrequency: pool('recent-frequency'),
+        balanced8020: pool('balanced-80-20'),
+        balanced7030: pool('balanced-70-30'),
     };
 }
 
