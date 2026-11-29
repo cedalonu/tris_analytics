@@ -75,16 +75,19 @@ jobs:
       - name: Publish validated canonical historical dataset
         run: |
           set -euo pipefail
-          mkdir -p data/canonical
+          mkdir -p data/canonical public/data/canonical
           snapshot=$(find data/source-snapshots -maxdepth 1 -type f -name 'Tris-*.csv' | sort -V | tail -n 1)
           test -n "$snapshot"
           manifest="${snapshot%.csv}.json"
           test -f "$manifest"
+          # Keep validated research dataset and static dashboard copy in sync.
           cp "$snapshot" data/canonical/Tris.csv
           cp "$manifest" data/canonical/source-manifest.json
+          cp "$snapshot" public/data/canonical/Tris.csv
+          cp "$manifest" public/data/canonical/source-manifest.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/canonical/Tris.csv data/canonical/source-manifest.json
+          git add data/canonical/Tris.csv data/canonical/source-manifest.json public/data/canonical/Tris.csv public/data/canonical/source-manifest.json
           if git diff --cached --quiet; then
             echo "Canonical TRIS dataset is unchanged; no commit required."
           else
