@@ -6,6 +6,7 @@ export interface Validation { valid:Draw[]; errors:string[]; warnings:string[] }
 export interface Stats { digit:Digit; count:number; rate:number; currentAbsence:number; meanGap:number|null; gaps:number[] }
 export type PoolMethod = "frequency"|"long-absence"|"short-absence"|"balanced"|"recent-frequency";
 export type ResearchPoolMethod = PoolMethod|"balanced-80-20"|"balanced-70-30";
+export const RESEARCH_POOL_METHODS:ResearchPoolMethod[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
 export interface Evaluation { method:ResearchPoolMethod; position:Pos; size:number; tested:number; hits:number; hitRate:number; uniformReference:number; lift:number; hitDistribution:number[]; warnings:string[] }
 const DIGITS:Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const isDigit=(v:unknown):v is Digit=>Number.isInteger(v)&&Number(v)>=0&&Number(v)<=9;
