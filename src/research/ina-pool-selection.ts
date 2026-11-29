@@ -1,4 +1,4 @@
-import type { ResearchPoolMethod } from "../research-core";
+import { RESEARCH_POOL_METHODS, type ResearchPoolMethod } from "../research-core";
 import { buildResearchPool } from "../research-core";
 import type { InaContext, ResearchOutput } from "./ina-contracts";
 import { createResearchOutput } from "./ina-contracts";
@@ -57,7 +57,7 @@ export function buildInaPoolSelection(
   const windowSize = Math.max(1, Math.floor(parameters.windowSize));
   const minTrain = Math.max(1, Math.floor(parameters.minTrain ?? 30));
   const historyLimit = Math.max(minTrain + 1, Math.floor(parameters.historyLimit ?? 500));
-  const methods: ResearchPoolMethod[] = ["frequency", "recent-frequency", "long-absence", "short-absence", "balanced", "balanced-80-20", "balanced-70-30"];
+  const methods: ResearchPoolMethod[] = RESEARCH_POOL_METHODS;
   const evaluation = buildInaPoolEvaluation(context, { poolSize, windowSize, minTrain, historyLimit, methods });
   const selectedMethods = evaluation.result.evaluations.map(rows =>
     parameters.method === "adaptive"
