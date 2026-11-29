@@ -47,9 +47,10 @@ Clasifica cada objetivo como multi-familia, una familia, contradictorio o sin se
 
 - [x] Inventario motor / tests / runner / especificación.
 - [x] Vista interactiva nueva.
+- [x] Cálculo pesado trasladado a Web Worker para evitar congelar Firefox; se muestra estado de progreso y se puede cerrar/cancelar terminando el worker.
 - [x] Vista montada en dashboard y catálogo clicable.
 - [x] Fuente canónica, validación y huella.
-- [ ] CI y build de la revisión actual.
+- [ ] CI y build de la revisión actual tras el parche del Web Worker.
 - [ ] Inspección visual del panel en preview.
 - [ ] Paridad numérica runner vs. panel con el mismo snapshot.
 - [ ] Control nulo de dependencia y multiplicidad en TRIS.
