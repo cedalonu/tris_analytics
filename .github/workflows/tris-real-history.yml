@@ -80,6 +80,13 @@ jobs:
         run: npm run research:sync -- data/source-snapshots/Tris-2026-11-25.csv data/tris-sync-checkpoint.json
       - name: Run dedicated v2 deterministic pools walk-forward
         run: npm run research:v2-method-walk-forward -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Publish dedicated v2 walk-forward report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-v2-method-walk-forward
+          path: reports/v2-method-walk-forward/**
+          if-no-files-found: error
+          retention-days: 90
       - name: Run frozen chronological hypothesis validation
         run: npm run research:validate -- data/source-snapshots/Tris-2026-11-25.csv data/prospective
       - name: Run historical regime analysis
