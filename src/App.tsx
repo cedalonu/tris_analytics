@@ -424,6 +424,7 @@ import ResearchDashboard from './ResearchDashboard';
 import IntuitionDashboard from './IntuitionDashboard';
 import NextDrawPoolsPanel from './NextDrawPoolsPanel';
 import { buildPool, digitStats, type Digit, type PoolMethod } from './research-core';
+import { calculateLegacyPools } from './research/legacy-pool-engine';
 
 
 
@@ -1290,88 +1291,7 @@ function detectFrequencyTrendShift(draws: Draw[]): string | null {
 }
 
 function calculateMLPools(draws: Draw[], poolSize: number = 6): PoolResult {
-    // Sin historial suficiente (datos aún sin cargar): pools vacíos en vez de fallar.
-    if (!draws || draws.length < 2) return { final: [], anti: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [] };
-    const lastDraw = draws[draws.length - 1].win;
-    const prevDraw = draws[draws.length - 2].win;
-    const window50 = draws.slice(-50).map(d => d.win);
-    
-    let scores: { num: number; score: number; freq: number; gap: number; coOccur: number }[] = [];
-    for (let i = 0; i <= 9; i++) {
-        let freq = 0;
-        window50.forEach(d => { if (d.includes(i)) freq++; });
-        let gap = 0;
-        for (let j = draws.length - 1; j >= Math.max(0, draws.length - 50); j--) {
-            if (draws[j].win.includes(i)) { gap = draws.length - 1 - j; break; }
-        }
-        let coOccur = 0;
-        draws.slice(-20).forEach(d => {
-            if (d.win.includes(i) && lastDraw.some(ld => d.win.includes(ld))) coOccur++;
-        });
-        let score = (freq * 2.5) + (coOccur * 3.5) + (gap > 0 && gap <= 15 ? gap * 0.8 : 0);
-        if (lastDraw.includes(i) || prevDraw.includes(i)) score -= 20;
-        scores.push({ num: i, score, freq, gap, coOccur });
-    }
-
-    scores.sort((a, b) => a.score - b.score);
-    const antiPool = scores.slice(0, 2).map(s => s.num);
-
-    scores.sort((a, b) => b.score - a.score);
-
-    const p2 = [...scores].sort((a, b) => b.score - a.score).slice(0, poolSize).map(s => s.num);
-    const p3 = [...scores].sort((a, b) => b.gap - a.gap).slice(0, poolSize).map(s => s.num);
-    const p4 = [...scores].sort((a, b) => b.coOccur - a.coOccur).slice(0, poolSize).map(s => s.num);
-    const p5 = [...scores].sort((a, b) => (b.freq * 1.5 + (10 - b.gap)) - (a.freq * 1.5 + (10 - a.gap))).slice(0, poolSize).map(s => s.num);
-    const p6 = [...scores].sort((a, b) => (b.coOccur * 2 + b.freq) - (a.coOccur * 2 + a.freq)).slice(0, poolSize).map(s => s.num);
-
-    let allPoolsList = [p2, p3, p4, p5, p6];
-    let candidateFinal = Array.from(new Set([...p4, ...p2, ...p3, ...p5, ...p6]));
-    candidateFinal.sort((a, b) => {
-        let freqA = allPoolsList.filter(p => p.includes(a)).length;
-        let freqB = allPoolsList.filter(p => p.includes(b)).length;
-        if (freqB !== freqA) return freqB - freqA;
-        let scoreA = scores.find(s => s.num === a)?.score || 0;
-        let scoreB = scores.find(s => s.num === b)?.score || 0;
-        return scoreB - scoreA;
-    });
-    const finalPool = candidateFinal.slice(0, poolSize);
-
-    const chunkSize = Math.max(1, Math.floor(poolSize / 3));
-    let middleRowsList = [
-        finalPool.slice(chunkSize, chunkSize * 2),
-        p2.slice(chunkSize, chunkSize * 2),
-        p3.slice(chunkSize, chunkSize * 2),
-        p4.slice(chunkSize, chunkSize * 2),
-        p5.slice(chunkSize, chunkSize * 2),
-        p6.slice(chunkSize, chunkSize * 2)
-    ];
-    
-    let middleFreqMap: Record<number, number> = {};
-    middleRowsList.forEach(row => {
-        row.forEach(n => {
-            middleFreqMap[n] = (middleFreqMap[n] || 0) + 1;
-        });
-    });
-
-    let candidatePool7 = Object.keys(middleFreqMap).map(Number);
-    candidatePool7.sort((a, b) => {
-        let fA = middleFreqMap[a];
-        let fB = middleFreqMap[b];
-        if (fB !== fA) return fB - fA;
-        let scoreA = scores.find(s => s.num === a)?.score || 0;
-        let scoreB = scores.find(s => s.num === b)?.score || 0;
-        return scoreB - scoreA;
-    });
-
-    scores.forEach(s => {
-        if (candidatePool7.length < poolSize && !candidatePool7.includes(s.num)) {
-            candidatePool7.push(s.num);
-        }
-    });
-
-    const p7 = candidatePool7.slice(0, poolSize);
-
-    return { final: finalPool, anti: antiPool, p2, p3, p4, p5, p6, p7 };
+    return calculateLegacyPools(draws, poolSize);
 }
 
 // localStorage seguro: si se llena la cuota (QuotaExceededError), borra las
