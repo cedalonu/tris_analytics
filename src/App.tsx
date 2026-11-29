@@ -1219,20 +1219,20 @@ interface PoolResult {
 }
 
 const getPoolDefinitions = () => [
-    { id: 'final', name: 'Final', color: '#ffeb3b' },
-    { id: 'p2', name: 'Pool2', color: '#00e5ff' },
-    { id: 'p3', name: 'Pool3', color: '#ff9800' },
-    { id: 'p4', name: 'Pool4', color: '#76ff03' },
-    { id: 'p5', name: 'Pool5', color: '#e040fb' },
-    { id: 'p6', name: 'Pool6', color: '#26c6da' },
-    { id: 'p7', name: 'Pool7', color: '#ff4081' },
-    { id: 'frequency', name: 'Método · Frecuencia histórica', color: '#80deea' },
-    { id: 'longAbsence', name: 'Método · Ausencia larga', color: '#bcaaa4' },
-    { id: 'shortAbsence', name: 'Método · Ausencia corta', color: '#ffcc80' },
-    { id: 'balanced', name: 'Método · Balanceado base', color: '#b39ddb' },
-    { id: 'recentFrequency', name: 'Método · Frecuencia reciente', color: '#a5d6a7' },
-    { id: 'balanced8020', name: 'Método · Balanceado 80/20', color: '#4dd0e1' },
-    { id: 'balanced7030', name: 'Método · Balanceado 70/30', color: '#f48fb1' },
+    { id: 'final', name: 'Pool 8', reference: 'Final · motor legado', color: '#ffeb3b' },
+    { id: 'p2', name: 'Pool 9', reference: 'Pool2 HOT · frecuencia + co-ocurrencia', color: '#00e5ff' },
+    { id: 'p3', name: 'Pool 10', reference: 'Pool3 REVERSIÓN · gap inteligente', color: '#ff9800' },
+    { id: 'p4', name: 'Pool 11', reference: 'Pool4 CO-OCURRENCIA · sorteo previo', color: '#76ff03' },
+    { id: 'p5', name: 'Pool 12', reference: 'Pool5 CICLOS · patrones ponderados', color: '#e040fb' },
+    { id: 'p6', name: 'Pool 13', reference: 'Pool6 MATRIZ · matriz posicional', color: '#26c6da' },
+    { id: 'p7', name: 'Pool 14', reference: 'Pool7 FILAS MEDIAS · consolidación', color: '#ff4081' },
+    { id: 'frequency', name: 'Pool 1', reference: 'Frecuencia histórica', color: '#80deea' },
+    { id: 'longAbsence', name: 'Pool 2', reference: 'Ausencia larga', color: '#bcaaa4' },
+    { id: 'shortAbsence', name: 'Pool 3', reference: 'Ausencia corta', color: '#ffcc80' },
+    { id: 'balanced', name: 'Pool 4', reference: 'Balanceado base', color: '#b39ddb' },
+    { id: 'recentFrequency', name: 'Pool 5', reference: 'Frecuencia reciente', color: '#a5d6a7' },
+    { id: 'balanced8020', name: 'Pool 6', reference: 'Balanceado 80/20', color: '#4dd0e1' },
+    { id: 'balanced7030', name: 'Pool 7', reference: 'Balanceado 70/30', color: '#f48fb1' },
 ];
 
 const getPoolEntries = (pools: PoolResult) => getPoolDefinitions().map(pool => ({
@@ -2216,11 +2216,33 @@ export default function App() {
                                         {sorteos.slice().reverse().map(s => {
                                             const preds = getPoolsForDrawAllPos(allDraws, s.num, poolSize);
                                             // Por posición: ¿cuántos de los 14 pools contienen el dígito ganador?
+                                            const outputRefs = [
+                                                { id: 'frequency', label: 'Pool 1 · Frecuencia histórica' },
+                                                { id: 'longAbsence', label: 'Pool 2 · Ausencia larga' },
+                                                { id: 'shortAbsence', label: 'Pool 3 · Ausencia corta' },
+                                                { id: 'balanced', label: 'Pool 4 · Balanceado base' },
+                                                { id: 'recentFrequency', label: 'Pool 5 · Frecuencia reciente' },
+                                                { id: 'balanced8020', label: 'Pool 6 · Balanceado 80/20' },
+                                                { id: 'balanced7030', label: 'Pool 7 · Balanceado 70/30' },
+                                                { id: 'final', label: 'Pool 8 · Final (legado)' },
+                                                { id: 'p2', label: 'Pool 9 · Pool2 HOT' },
+                                                { id: 'p3', label: 'Pool 10 · Pool3 REVERSIÓN' },
+                                                { id: 'p4', label: 'Pool 11 · Pool4 CO-OCURRENCIA' },
+                                                { id: 'p5', label: 'Pool 12 · Pool5 CICLOS' },
+                                                { id: 'p6', label: 'Pool 13 · Pool6 MATRIZ' },
+                                                { id: 'p7', label: 'Pool 14 · Pool7 FILAS MEDIAS' },
+                                            ];
                                             const posContain = [0, 1, 2, 3, 4].map(pos => {
                                                 const pr = preds[pos];
-                                                const poolsArr = [pr.final, pr.p2, pr.p3, pr.p4, pr.p5, pr.p6, pr.p7, pr.frequency, pr.longAbsence, pr.shortAbsence, pr.balanced, pr.recentFrequency, pr.balanced8020, pr.balanced7030];
-                                                return poolsArr.filter(pl => pl.includes(s.digits[pos])).length;
+                                                return outputRefs.filter(ref => ((pr as any)[ref.id] || []).includes(s.digits[pos])).length;
                                             });
+                                            const poolHitTip = (pos: number) => {
+                                                const pr = preds[pos];
+                                                return outputRefs.map(ref => {
+                                                    const values = (pr as any)[ref.id] || [];
+                                                    return `${ref.label}: ${values.join(' ')} · ${values.includes(s.digits[pos]) ? '✓ contiene' : '✗ no contiene'} el ganador ${s.digits[pos]}`;
+                                                }).join('\\n');
+                                            };
                                             // Posiciones correctas usando el top-1 del Pool Final por posición.
                                             const topFinal = preds.map(pr => pr.final[0]);
                                             const pc = positionsCorrect(topFinal, s);
@@ -2243,8 +2265,8 @@ export default function App() {
                                                         ))}</span>
                                                     </td>
                                                     {posContain.map((cnt, pos) => (
-                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Ver los 7 métodos y 7 pools de la Pos ${pos + 1} en el sorteo #${s.num} (el dígito ${s.digits[pos]} está en ${cnt} de 14)`}>
-                                                            <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={`Métodos/pools que contienen el dígito ${s.digits[pos]} en pos ${pos + 1}`}>
+                                                        <td key={pos} className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num, pos)} title={`Pool 1–14 · Sorteo #${s.num} · Pos ${pos + 1} · Dígito ganador ${s.digits[pos]} · ${cnt}/14\\n${poolHitTip(pos)}`}>
+                                                            <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${cnt >= 5 ? 'bg-[#2e7d32] text-[#a5d6a7]' : cnt >= 3 ? 'bg-[#424242] text-[#aaa]' : 'bg-[#212121] text-[#666]'}`} title={poolHitTip(pos)}>
                                                                 {cnt}/14
                                                             </div>
                                                         </td>
