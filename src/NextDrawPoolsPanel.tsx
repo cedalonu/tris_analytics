@@ -1,5 +1,8 @@
 import React,{useMemo,useState} from "react";
-import {buildPool,digitStats,type Draw,type PoolMethod} from "./research-core";
+import {buildPool,digitStats,type Digit,type PoolMethod} from "./research-core";
+c
+
+type PoolDraw={drawId:number;date?:string;digits:number[]};
 type MethodKey=PoolMethod|"balanced-80-20"|"balanced-70-30";
 const METHODS:{id:MethodKey;name:string;detail:string}[]=[
 {id:"frequency",name:"Frecuencia histórica",detail:"Ranking por conteo de todo el histórico previo"},
@@ -10,20 +13,20 @@ const METHODS:{id:MethodKey;name:string;detail:string}[]=[
 {id:"balanced-80-20",name:"Balanceado 80/20",detail:"80% frecuencia reciente · 20% ausencia"},
 {id:"balanced-70-30",name:"Balanceado 70/30",detail:"70% frecuencia reciente · 30% ausencia"}];
 function weightedBalanced(history:number[],size:number,windowSize:number,frequencyWeight:number):number[]{
- const recent=history.slice(-windowSize),stats=digitStats(recent as any),denom=Math.max(1,recent.length);
+ const recent=history.slice(-windowSize),stats=digitStats(recent as Digit[]),denom=Math.max(1,recent.length);
  return Array.from({length:10},(_,digit)=>digit).sort((a,b)=>{
   const score=(digit:number)=>frequencyWeight*stats[digit].rate+(1-frequencyWeight)*stats[digit].currentAbsence/denom;
   return score(b)-score(a)||a-b;
  }).slice(0,size);
 }
-export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:Draw[];sourceVerified:boolean;snapshotSha256?:string}){
+export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
  const [poolSize,setPoolSize]=useState(3),[windowSize,setWindowSize]=useState(150);
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]),latest=sorted.at(-1);
  const methods=useMemo(()=>METHODS.map(method=>({...method,pools:Array.from({length:5},(_,position)=>{
   const history=sorted.map(draw=>draw.digits[position]);
   if(method.id==="balanced-80-20")return weightedBalanced(history,poolSize,windowSize,.8);
   if(method.id==="balanced-70-30")return weightedBalanced(history,poolSize,windowSize,.7);
-  return buildPool(history,method.id as PoolMethod,poolSize,windowSize);
+  return buildPool(history as Digit[],method.id as PoolMethod,poolSize,windowSize);
  })})),[sorted,poolSize,windowSize]);
  return <section className="space-y-4 rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-4 md:p-5">
   <header className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">Dashboard principal · módulo 01</div><h2 className="mt-1 text-2xl font-bold text-white">Próximo sorteo</h2><p className="mt-1 text-sm text-slate-400">Pools de dígitos por posición para los siete métodos de investigación</p></div>
