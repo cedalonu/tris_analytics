@@ -423,6 +423,7 @@ import * as XLSX from 'xlsx';
 import ResearchDashboard from './ResearchDashboard';
 import IntuitionDashboard from './IntuitionDashboard';
 import NextDrawPoolsPanel from './NextDrawPoolsPanel';
+import { buildPool, digitStats, type Digit, type PoolMethod } from './research-core';
 
 
 
@@ -1202,6 +1203,36 @@ function modalityHits(pred: number[], draw: Draw): { d5: boolean; d4: boolean; d
     };
 }
 
+type ResearchMethodId = PoolMethod | 'balanced-80-20' | 'balanced-70-30';
+const RESEARCH_METHODS: { id: ResearchMethodId; label: string }[] = [
+    { id: 'frequency', label: 'Frecuencia histórica' },
+    { id: 'long-absence', label: 'Ausencia larga' },
+    { id: 'short-absence', label: 'Ausencia corta' },
+    { id: 'balanced', label: 'Balanceado base' },
+    { id: 'recent-frequency', label: 'Frecuencia reciente' },
+    { id: 'balanced-80-20', label: 'Balanceado 80/20' },
+    { id: 'balanced-70-30', label: 'Balanceado 70/30' },
+];
+type ResearchMethodOutput = { id: ResearchMethodId; label: string; positions: number[][] };
+function getResearchMethodOutputs(allDraws: Draw[], targetDrawNum: number, size: number, windowSize = 150): ResearchMethodOutput[] {
+    const prior = [...allDraws].filter(d => d.num < targetDrawNum).sort((a, b) => a.num - b.num);
+    if (!prior.length) return [];
+    return RESEARCH_METHODS.map(method => ({
+        ...method,
+        positions: [0, 1, 2, 3, 4].map(pos => {
+            const history = prior.map(d => d.win[pos] as Digit);
+            if (method.id === 'balanced-80-20' || method.id === 'balanced-70-30') {
+                const weight = method.id === 'balanced-80-20' ? .8 : .7;
+                const recent = history.slice(-windowSize), stats = digitStats(recent), denom = Math.max(1, recent.length);
+                return Array.from({ length: 10 }, (_, n) => n as Digit)
+                    .sort((a, b) => (weight * stats[b].rate + (1 - weight) * stats[b].currentAbsence / denom) - (weight * stats[a].rate + (1 - weight) * stats[a].currentAbsence / denom) || a - b)
+                    .slice(0, size);
+            }
+            return buildPool(history, method.id as PoolMethod, size, windowSize);
+        }),
+    }));
+}
+
 interface PoolResult {
     final: number[];
     anti: number[];
@@ -1868,6 +1899,12 @@ export default function App() {
         document.body.removeChild(ta);
     }
 
+    // Deterministic seven-method outputs for the upcoming draw. Each method remains separate.
+    const nextMethodOutputs = useMemo(
+        () => getResearchMethodOutputs(allDraws, nextNum, poolSize, 150),
+        [allDraws, nextNum, poolSize]
+    );
+
     // --- Consensus Frequency Filter Calculation (User Request #8 & #9) ---
     // Frequency counts across selected pools for numbers 1 to 28
     // Consenso POR POSICIÓN: el mismo filtro (pools + frecuencias) se aplica a cada
@@ -2104,6 +2141,29 @@ export default function App() {
                         </>
                         )}
 
+                        {/* Seven deterministic research methods · same positional output shape as pools */}
+                        <div className="mt-4 rounded-xl border border-cyan-800/60 bg-[#101a20] p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div>
+                                    <h3 className="text-[13px] font-black text-[#80deea]">Métodos deterministas · Predicción #{nextNum}</h3>
+                                    <p className="text-[9px] text-[#888]">Salidas independientes por método y posición. Cada grupo muestra todos los dígitos resultantes; no se construyen picks.</p>
+                                </div>
+                                <span className="text-[9px] text-[#80deea]">Corte #{lastDrawInfo.num} · ventana 150 · {poolSize} dígitos/posición</span>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full min-w-[760px] border-collapse text-[10px]">
+                                    <thead><tr className="bg-[#18252b] text-[#9be7f0]">
+                                        <th className="border border-[#29414a] p-2 text-left">Método</th>
+                                        {[1,2,3,4,5].map(pos => <th key={pos} className="border border-[#29414a] p-2 text-center">R{pos}</th>)}
+                                    </tr></thead>
+                                    <tbody>{nextMethodOutputs.map(method => <tr key={method.id}>
+                                        <td className="border border-[#29414a] p-2 font-bold text-[#b2ebf2] whitespace-nowrap">{method.label}</td>
+                                        {method.positions.map((digits,pos) => <td key={pos} className="border border-[#29414a] p-2 text-center font-mono text-white">{digits.join(' · ')}</td>)}
+                                    </tr>)}</tbody>
+                                </table>
+                            </div>
+                        </div>
+
                         {/* ========================================================= */}
                         {/* NEW SECTION: Cross-Pool Consensus Frequency Filter        */}
                         {/* ========================================================= */}
@@ -2249,11 +2309,13 @@ export default function App() {
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[10%] text-[#e040fb]">Pos 5</th>
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]">Pos. correctas (top Final)</th>
                                             <th className="border border-[#2a2a2a] p-2 bg-[#1a1a1a] text-center text-[10px] w-[12%]" title="Una posición cuenta como correcta si el dígito ganador es el PRIMER dígito de al menos uno de los 7 pools (Final y Pool2–Pool7)">Pos. correctas (top de los 7 pools)</th>
+                                            <th className="border border-[#2a2a2a] p-2 bg-[#102027] text-center text-[10px] min-w-[520px]">Métodos · salidas R1–R5 y aciertos</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {sorteos.slice().reverse().map(s => {
                                             const preds = getPoolsForDrawAllPos(allDraws, s.num, poolSize);
+                                            const methodResults = getResearchMethodOutputs(allDraws, s.num, poolSize, 150);
                                             // Por posición: ¿cuántos de los 7 pools contienen el dígito ganador?
                                             const posContain = [0, 1, 2, 3, 4].map(pos => {
                                                 const pr = preds[pos];
@@ -2296,6 +2358,17 @@ export default function App() {
                                                     <td className="border border-[#2a2a2a] p-0 text-center cursor-pointer" onClick={() => openDrawPopoutModal(s.num)} title={topAllTip}>
                                                         <div className={`hit-cell p-2 rounded-md m-0.5 font-extrabold whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${pcAllClass}`}>
                                                             {pcAll}/5
+                                                        </div>
+                                                    </td>
+                                                    <td className="border border-[#29414a] p-1 align-top">
+                                                        <div className="space-y-1">
+                                                            {methodResults.map(method => {
+                                                                const hitCount = method.positions.filter((digits,pos) => digits.includes(s.digits[pos])).length;
+                                                                return <div key={method.id} className="grid grid-cols-[112px_1fr] gap-1 items-start" title={`${method.label}: ${hitCount}/5 posiciones cubiertas`}>
+                                                                    <span className="text-[8px] font-bold text-[#80deea] whitespace-nowrap">{method.label} <b className="text-white">{hitCount}/5</b></span>
+                                                                    <span className="font-mono text-[8px] leading-relaxed break-words">{method.positions.map((digits,pos) => <span key={pos} className={digits.includes(s.digits[pos]) ? 'text-[#69f0ae] font-black' : 'text-[#888]'}>R{pos+1}[{digits.join('')}] </span>)}</span>
+                                                                </div>;
+                                                            })}
                                                         </div>
                                                     </td>
                                                 </tr>
