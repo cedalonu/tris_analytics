@@ -9,6 +9,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
+      - '.github/workflows/tris-real-history.yml'
   workflow_dispatch:
     inputs:
       restore_run_id:
