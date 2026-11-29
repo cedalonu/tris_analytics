@@ -18,14 +18,11 @@ test("ablation compares all seven subsets on identical targets and fixed budgets
   assert.ok(group.every(r=>r.tested===60));
  }
 });
-test("ablation requires a strictly prior training prefix",()=>{
+test("future observations cannot alter an earlier phase",()=>{
  const digits=Array.from({length:180},(_,i)=>(i%10) as 0|1|2|3|4|5|6|7|8|9);
- const phase=[{phase:"holdout",start:120,end:180}];
+ const phase=[{phase:"validation",start:120,end:150}];
  const a=runFixedBudgetAblation(digits,0,phase,[5],[20]);
- const changed=[...digits];changed[150]=((changed[150]+1)%10) as typeof changed[number];
+ const changed=[...digits];changed[150]=((changed[150]+7)%10) as typeof changed[number];
  const b=runFixedBudgetAblation(changed,0,phase,[5],[20]);
- // A target mutation cannot affect its own forecast, only its subsequent forecasts.
- const rowA=a.find(r=>r.subset.length===1&&r.subset[0]==="long-absence")!;
- const rowB=b.find(r=>r.subset.length===1&&r.subset[0]==="long-absence")!;
- assert.notEqual(rowA.hits,rowB.hits);
+ assert.deepEqual(b,a);
 });
