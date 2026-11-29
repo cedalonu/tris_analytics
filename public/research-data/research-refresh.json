@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T18:32:36.255Z",
+  "generatedAt": "2026-11-29T18:41:58.963Z",
   "snapshot": "Tris-37012-9f741eddf220.csv",
   "snapshotSha256": "9f741eddf220d89d3c95f167c00c3ca244ca6430f9fca88506f9d5aa6e8cdc5a",
   "drawCutoff": 37012,
@@ -104,24 +104,24 @@
       "bytes": 3325062
     },
     {
-      "path": "reports/pool-matrix/report-2026-11-29T18-30-16-601Z.md",
+      "path": "reports/pool-matrix/report-2026-11-29T18-39-54-566Z.md",
       "bytes": 1279
     },
     {
       "path": "reports/positional-pool-circular-shift/latest.json",
-      "bytes": 452501
+      "bytes": 554944
     },
     {
       "path": "reports/positional-pool-circular-shift/latest.md",
-      "bytes": 167280
+      "bytes": 174480
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.json",
-      "bytes": 566245
+      "bytes": 613349
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.md",
-      "bytes": 178045
+      "bytes": 190307
     },
     {
       "path": "reports/positional-pool-null-controls/latest.json",
