@@ -2241,7 +2241,7 @@ export default function App() {
                                                 return outputRefs.map(ref => {
                                                     const values = (pr as any)[ref.id] || [];
                                                     return `${ref.label}: ${values.join(' ')} · ${values.includes(s.digits[pos]) ? '✓ contiene' : '✗ no contiene'} el ganador ${s.digits[pos]}`;
-                                                }).join('\\n');
+                                                }).join('\n');
                                             };
                                             // Posiciones correctas usando el top-1 del Pool Final por posición.
                                             const topFinal = preds.map(pr => pr.final[0]);
