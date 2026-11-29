@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -44,6 +45,24 @@ jobs:
         with:
           ref: research-core-v1
           path: research-preview-source
+
+      - name: Publish latest frozen prospective ledger into research preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "TRIS frozen prospective portfolio" --branch research-core-v1 --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          target="research-preview-source/public/data/phase10"
+          mkdir -p "$target"
+          if [ -z "$run_id" ]; then
+            echo "No successful frozen-portfolio run found; leave preview ledger unavailable."
+            exit 0
+          fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name tris-frozen-prospective-portfolio-ledger --dir /tmp/tris-phase10-ledger
+          for file in latest-report.md portfolio-manifest.json forecasts.jsonl results.jsonl family-concordance.json family-concordance.md; do
+            if [ -f "/tmp/tris-phase10-ledger/$file" ]; then cp "/tmp/tris-phase10-ledger/$file" "$target/$file"; fi
+          done
+          echo "Published ledger snapshot from workflow run $run_id"
 
       - name: Install research preview dependencies
         working-directory: research-preview-source
