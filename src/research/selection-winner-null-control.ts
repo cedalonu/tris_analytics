@@ -22,8 +22,7 @@ export function simulateSelectionWinnerNull(groups:ContextSelectionNullGroup[],o
  const eligible=methods.filter(m=>counts.get(m)!.n>=min).sort((a,b)=>counts.get(b)!.h/counts.get(b)!.n-counts.get(a)!.h/counts.get(a)!.n||a.localeCompare(b));const choice=eligible[0]??baseline;if(!eligible.length)fallbackContexts++;
  const h=g.holdout.filter(r=>r.candidatesByPool[choice].includes(r.target)).length,b=g.holdout.filter(r=>r.candidatesByPool[baseline].includes(r.target)).length;
  observedHits+=h;baseHits+=b;nHold+=g.holdout.length;return {group:g,methods,baseline,choice};});
- const observedDelta=nHold?(observedHits-baseHits)/nHold:null,random=rng(seed),nullDeltas:number[]=[],randomChoiceDeltas:number[];
- randomChoiceDeltas=[];
+ const observedDelta=nHold?(observedHits-baseHits)/nHold:null,random=rng(seed),nullDeltas:number[]=[];let randomChoiceDeltas:number[]=[];
  for(let k=0;k<reps;k++){let h=0,b=0,n=0,rh=0;
   for(const gs of groupScores){const g=gs.group,targets=g.discovery.map(x=>x.target);for(let i=targets.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}
    const counts=new Map(methods.map(m=>[m,0]));for(let i=0;i<g.discovery.length;i++)for(const m of methods)if(g.discovery[i].candidatesByPool[m].includes(targets[i]))counts.set(m,counts.get(m)!+1);
