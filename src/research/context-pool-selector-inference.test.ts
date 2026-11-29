@@ -1,0 +1,4 @@
+import {test} from "node:test";import assert from "node:assert/strict";
+import {pairedDrawInference} from "./context-pool-selector-inference";
+test("paired inference clusters per-draw differences and is deterministic",()=>{const rows=Array.from({length:30},(_,i)=>({drawId:100+i,difference:i<20?.2:-.1}));const a=pairedDrawInference(rows,2000,77),b=pairedDrawInference(rows,2000,77);assert.deepEqual(a,b);assert.equal(a.pairedDraws,30);assert.ok(a.bootstrap95[0]<=a.meanDifference&&a.bootstrap95[1]>=a.meanDifference);assert.ok(a.signPermutationP>=0&&a.signPermutationP<=1);});
+test("paired inference rejects invalid inputs",()=>{assert.throws(()=>pairedDrawInference([],1000));assert.throws(()=>pairedDrawInference([{drawId:1,difference:0},{drawId:1,difference:0}],1000));assert.throws(()=>pairedDrawInference([{drawId:1,difference:2}],1000));assert.throws(()=>pairedDrawInference([{drawId:1,difference:0}],999));});
