@@ -5,7 +5,8 @@ export interface Draw { drawId:number; date?:string; digits:Digit[]; source?:str
 export interface Validation { valid:Draw[]; errors:string[]; warnings:string[] }
 export interface Stats { digit:Digit; count:number; rate:number; currentAbsence:number; meanGap:number|null; gaps:number[] }
 export type PoolMethod = "frequency"|"long-absence"|"short-absence"|"balanced"|"recent-frequency";
-export interface Evaluation { method:PoolMethod; position:Pos; size:number; tested:number; hits:number; hitRate:number; uniformReference:number; lift:number; hitDistribution:number[]; warnings:string[] }
+export type ResearchPoolMethod = PoolMethod|"balanced-80-20"|"balanced-70-30";
+export interface Evaluation { method:ResearchPoolMethod; position:Pos; size:number; tested:number; hits:number; hitRate:number; uniformReference:number; lift:number; hitDistribution:number[]; warnings:string[] }
 const DIGITS:Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const isDigit=(v:unknown):v is Digit=>Number.isInteger(v)&&Number(v)>=0&&Number(v)<=9;
 
@@ -54,18 +55,28 @@ export function buildPool(history:Digit[],method:PoolMethod,size:number,window=5
  return ranked.slice(0,k);
 }
 
+/** Canonical seven-pool engine. All rankings use only the supplied prior positional history. */
+export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50):Digit[]{
+ if(method!=="balanced-80-20"&&method!=="balanced-70-30")return buildPool(history,method,size,window);
+ const recent=history.slice(-window),stats=digitStats(recent),denom=Math.max(1,recent.length),weight=method==="balanced-80-20"?.8:.7;
+ return DIGITS.slice().sort((a,b)=>{
+  const score=(d:Digit)=>weight*stats[d].rate+(1-weight)*stats[d].currentAbsence/denom;
+  return score(b)-score(a)||a-b;
+ }).slice(0,Math.max(1,Math.min(10,Math.floor(size))));
+}
+
 /** Walk-forward: for each evaluated draw, pool construction sees only earlier draws. */
-export function evaluatePool(draws:Draw[],position:Pos,method:PoolMethod,size:number,minTrain=30,window=50):Evaluation{
+export function evaluatePool(draws:Draw[],position:Pos,method:ResearchPoolMethod,size:number,minTrain=30,window=50):Evaluation{
  const k=Math.max(1,Math.min(10,Math.floor(size))),dist=[0,0,0,0,0,0];let hits=0,tested=0;
  for(let i=minTrain;i<draws.length;i++){
   const prior=draws.slice(0,i).map(d=>d.digits[position]);
-  const pool=buildPool(prior,method,k,window),hit=pool.includes(draws[i].digits[position])?1:0;
+  const pool=buildResearchPool(prior,method,k,window),hit=pool.includes(draws[i].digits[position])?1:0;
   tested++;hits+=hit;dist[hit]++;
  }
  const rate=tested?hits/tested:0,ref=k/10;
  return {method,position,size:k,tested,hits,hitRate:rate,uniformReference:ref,lift:ref?rate/ref:0,hitDistribution:dist,warnings:["Reference k/10 assumes uniform digit distribution.","Exploratory historical performance is not proof; selection and repeated testing can overfit.","Keep prospective/holdout evaluation separate."]};
 }
 
-export function comparePoolSizes(draws:Draw[],position:Pos,method:PoolMethod,sizes:number[]= [2,3,4,5,6,7,8,9],minTrain=30,window=50):Evaluation[]{
+export function comparePoolSizes(draws:Draw[],position:Pos,method:ResearchPoolMethod,sizes:number[]= [2,3,4,5,6,7,8,9],minTrain=30,window=50):Evaluation[]{
  return [...new Set(sizes)].filter(s=>s>=1&&s<=10).sort((a,b)=>a-b).map(s=>evaluatePool(draws,position,method,s,minTrain,window));
 }
