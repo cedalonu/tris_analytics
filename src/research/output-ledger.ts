@@ -11,8 +11,8 @@ export type NewPoolId=MethodId;
 export const METHOD_IDS:MethodId[]=RESEARCH_POOL_METHODS;
 export const METHOD_LABELS:Record<MethodId,string>={
  frequency:"Frecuencia histórica","long-absence":"Ausencia larga","short-absence":"Ausencia corta",
- balanced:"Balanceado base","recent-frequency":"Frecuencia reciente",
- "balanced-80-20":"Balanceado 20/80","balanced-70-30":"Balanceado 30/70"
+ balanced:"Estabilidad estructural","recent-frequency":"Impulso reciente",
+ "balanced-80-20":"Vencimiento de ciclo","balanced-70-30":"Regularidad de ciclo"
 };
 /** Backward-compatible aliases; these seven identifiers are methods, not legacy pools. */
 export const NEW_POOL_IDS=METHOD_IDS;
@@ -62,7 +62,7 @@ export function createDrawSnapshot(args:{
  const outputs:FrozenOutput[]=[];
  for(const methodId of METHOD_IDS){
   const positions=Array.from({length:5},(_,p)=>({position:(p+1) as 1|2|3|4|5,digits:methodPool(prior.map(d=>d.digits[p]),methodId,poolSize,windowSize)}));
-  outputs.push({id:`method:${methodId}`,kind:"method",methodId,label:METHOD_LABELS[methodId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"tris-positional-methods-v1"});
+  outputs.push({id:`method:${methodId}`,kind:"method",methodId,label:METHOD_LABELS[methodId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"tris-positional-methods-v2"});
  }
  const poolIds:LegacyPoolId[]=["final","p2","p3","p4","p5","p6","p7"];
  const labels:Record<LegacyPoolId,string>={final:"Final",p2:"Pool2",p3:"Pool3",p4:"Pool4",p5:"Pool5",p6:"Pool6",p7:"Pool7"};
