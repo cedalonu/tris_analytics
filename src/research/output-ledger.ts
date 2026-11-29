@@ -1,27 +1,39 @@
 /**
- * Immutable, draw-scoped registry for deterministic TRIS method and pool outputs.
+ * Immutable, draw-scoped registry for deterministic TRIS method and legacy-pool outputs.
  * A snapshot is created using only draws strictly before targetDrawId.
  * Resolution is additive: it never changes the frozen prediction payload.
  */
 import {buildResearchPool,RESEARCH_POOL_METHODS,type Digit,type Draw,type ResearchPoolMethod} from "../research-core";
 
-export type NewPoolId = ResearchPoolMethod;
-export const NEW_POOL_IDS:NewPoolId[]=RESEARCH_POOL_METHODS;
-export const NEW_POOL_LABELS:Record<NewPoolId,string>={
+export type MethodId=ResearchPoolMethod;
+/** Backward-compatible alias for existing research runners. */
+export type NewPoolId=MethodId;
+export const METHOD_IDS:MethodId[]=RESEARCH_POOL_METHODS;
+export const METHOD_LABELS:Record<MethodId,string>={
  frequency:"Frecuencia histórica","long-absence":"Ausencia larga","short-absence":"Ausencia corta",
  balanced:"Balanceado base","recent-frequency":"Frecuencia reciente",
  "balanced-80-20":"Balanceado 80/20","balanced-70-30":"Balanceado 70/30"
 };
+/** Backward-compatible aliases; these seven identifiers are methods, not legacy pools. */
+export const NEW_POOL_IDS=METHOD_IDS;
+export const NEW_POOL_LABELS=METHOD_LABELS;
 export type LegacyPoolId="final"|"p2"|"p3"|"p4"|"p5"|"p6"|"p7";
-export type PoolId=LegacyPoolId|NewPoolId;
+/** Includes method IDs only for reading immutable v1 snapshots written before the schema split. */
+export type PoolId=LegacyPoolId|MethodId;
 export interface OutputByPosition {position:1|2|3|4|5;digits:Digit[]}
-export interface FrozenOutput {
- id:string;kind:"pool";poolId:PoolId;label:string;
- positions:OutputByPosition[];createdFromDrawId:number;targetDrawId:number;
+interface FrozenOutputBase {
+ label:string;positions:OutputByPosition[];createdFromDrawId:number;targetDrawId:number;
  poolSize:number;windowSize:number;algorithmVersion:string;
 }
+/**
+ * v1 snapshots represented all outputs as pools. v2 distinguishes the seven
+ * method-generated pools from the seven pre-existing legacy pools.
+ */
+export type FrozenOutput =
+ | (FrozenOutputBase & {id:string;kind:"method";methodId:MethodId;poolId?:never})
+ | (FrozenOutputBase & {id:string;kind:"pool";poolId:PoolId;methodId?:never});
 export interface DrawSnapshot {
- schema:"tris-output-ledger-v1";targetDrawId:number;createdFromDrawId:number;
+ schema:"tris-output-ledger-v1"|"tris-output-ledger-v2";targetDrawId:number;createdFromDrawId:number;
  sourceSha256?:string;createdAt:string;outputs:FrozenOutput[];
 }
 export interface ResolvedOutput {
@@ -30,7 +42,7 @@ export interface ResolvedOutput {
  resolvedAt:string;
 }
 const isDigit=(n:unknown):n is Digit=>Number.isInteger(n)&&Number(n)>=0&&Number(n)<=9;
-function methodPool(history:Digit[],method:NewPoolId,size:number,window:number):Digit[]{
+function methodPool(history:Digit[],method:MethodId,size:number,window:number):Digit[]{
  return buildResearchPool(history,method,size,window);
 }
 export function createDrawSnapshot(args:{
@@ -48,9 +60,9 @@ export function createDrawSnapshot(args:{
  if(prior.some(d=>d.digits.length!==5||d.digits.some(n=>!isDigit(n))))throw new Error("Histórico previo contiene sorteos inválidos");
  const createdFromDrawId=prior[prior.length-1].drawId;
  const outputs:FrozenOutput[]=[];
- for(const poolId of NEW_POOL_IDS){
-  const positions=Array.from({length:5},(_,p)=>({position:(p+1) as 1|2|3|4|5,digits:methodPool(prior.map(d=>d.digits[p]),poolId,poolSize,windowSize)}));
-  outputs.push({id:`pool:${poolId}`,kind:"pool",poolId,label:NEW_POOL_LABELS[poolId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"tris-positional-pools-v1"});
+ for(const methodId of METHOD_IDS){
+  const positions=Array.from({length:5},(_,p)=>({position:(p+1) as 1|2|3|4|5,digits:methodPool(prior.map(d=>d.digits[p]),methodId,poolSize,windowSize)}));
+  outputs.push({id:`method:${methodId}`,kind:"method",methodId,label:METHOD_LABELS[methodId],positions,createdFromDrawId,targetDrawId,poolSize,windowSize,algorithmVersion:"tris-positional-methods-v1"});
  }
  const poolIds:LegacyPoolId[]=["final","p2","p3","p4","p5","p6","p7"];
  const labels:Record<LegacyPoolId,string>={final:"Final",p2:"Pool2",p3:"Pool3",p4:"Pool4",p5:"Pool5",p6:"Pool6",p7:"Pool7"};
@@ -61,7 +73,7 @@ export function createDrawSnapshot(args:{
   const positions=supplied.map((digits,p)=>({position:(p+1) as 1|2|3|4|5,digits:[...digits]}));
   outputs.push({id:`pool:${poolId}`,kind:"pool",poolId,label:labels[poolId],positions,createdFromDrawId,targetDrawId,poolSize:args.legacyPoolSize??poolSize,windowSize:args.legacyWindowSize??windowSize,algorithmVersion:"legacy-pool-engine-v1"});
  }
- return {schema:"tris-output-ledger-v1",targetDrawId,createdFromDrawId,sourceSha256:args.sourceSha256,createdAt:args.createdAt??new Date().toISOString(),outputs};
+ return {schema:"tris-output-ledger-v2",targetDrawId,createdFromDrawId,sourceSha256:args.sourceSha256,createdAt:args.createdAt??new Date().toISOString(),outputs};
 }
 /** Resolves a frozen output without mutating it. A digit hit is counted once per position. */
 export function resolveFrozenOutput(output:FrozenOutput,winningDigits:number[],resolvedAt=new Date().toISOString()):ResolvedOutput{
