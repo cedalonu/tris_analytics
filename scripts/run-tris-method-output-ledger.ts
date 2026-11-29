@@ -52,7 +52,7 @@ const latest={
  newlyFrozenOutputs:newSnapshot?.outputs.length??0,newlyResolvedOutputs:newResolutions.length,
  resolvedOutputs:resolutions.length+newResolutions.length,
  pendingOutputs:(snapshots.length+(newSnapshot?1:0))*14-(resolutions.length+newResolutions.length),
- note:"Each snapshot contains fourteen independent positional outputs: seven deterministic frequency/absence/balanced methods and seven existing Final/Pool2-Pool7 pools. All are resolved against the official draw."
+ note:"Each snapshot contains fourteen independent positional outputs: seven deterministic structural, momentum and cycle methods and seven existing Final/Pool2-Pool7 pools. All are resolved against the official draw."
 };
 await writeFile(resolve(outDir,"latest.json"),JSON.stringify(latest,null,2)+"\n");
 console.log(JSON.stringify(latest,null,2));
