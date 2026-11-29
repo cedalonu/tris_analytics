@@ -73,6 +73,8 @@ jobs:
             reports/ina-canonical-audit/latest.md
             reports/regime-calibration/latest.json
             reports/regime-calibration/latest.md
+            reports/context-pool-selector/latest.json
+            reports/context-pool-selector/latest.md
             reports/positional-stability-calibration/latest.json
             reports/positional-stability-calibration/latest.md
             reports/positional-transition-calibration/latest.json
