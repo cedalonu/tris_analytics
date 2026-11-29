@@ -153,7 +153,7 @@ jobs:
             reportCount: inventory.length,
             reports: inventory
           };
-          await writeFile('reports/research-refresh/latest.json', JSON.stringify(report, null, 2) + '\\n');
+          await writeFile('reports/research-refresh/latest.json', JSON.stringify(report, null, 2) + '\n');
           await writeFile('reports/research-refresh/latest.md', [
             '# Investigación TRIS recalculada',
             '',
@@ -165,7 +165,7 @@ jobs:
             '',
             'Todos los procesos de la suite finalizaron antes de generar este manifiesto.',
             'La huella identifica exactamente el histórico utilizado.'
-          ].join('\\n') + '\\n');
+          ].join('\n') + '\n');
           NODE
       - name: Rebuild and audit INA outputs against the newly validated canonical snapshot
         run: npm run research:ina-canonical-audit -- data/canonical/Tris.csv data/canonical/source-manifest.json reports/ina-canonical-audit data/cycles
@@ -198,10 +198,11 @@ jobs:
           git reset --hard origin/research-core-v1
           mkdir -p public/research-data
           cp reports/ina-canonical-audit/prospective-evaluation.json public/research-data/prospective-evaluation.json
+          cp reports/research-refresh/latest.json public/research-data/research-refresh.json
           jq 'del(.generatedAt,.canonical.fetchedAt,.phase0Evidence.generatedAt,.phase0Evidence.canonical.fetchedAt,.phase1Evidence.generatedAt,.phase1Evidence.canonical.fetchedAt,.phase3Evidence.generatedAt,.phase3Evidence.canonical.fetchedAt,.phase4Evidence.generatedAt,.phase4Evidence.canonical.fetchedAt)' reports/research-phase-audit/latest.json > public/research-data/research-phase-audit.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/research-data/prospective-evaluation.json public/research-data/research-phase-audit.json
+          git add public/research-data/prospective-evaluation.json public/research-data/research-phase-audit.json public/research-data/research-refresh.json
           if git diff --cached --quiet; then
             echo "Frozen prospective and phase audit dashboard payloads unchanged; no publication commit required."
           else
