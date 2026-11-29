@@ -53,23 +53,18 @@ function precomputeRanks(draws:Draw[],position:Pos,methods:ResearchPoolMethod[])
   }
   const recentLength=Math.min(i,POOL_WINDOW);
   for(const method of methods){
+   if(method==="balanced"||method==="recent-frequency"||method==="balanced-80-20"||method==="balanced-70-30"){
+    const history=draws.slice(Math.max(0,i-2*POOL_WINDOW),i).map(draw=>draw.digits[position]);
+    const ranking=buildResearchPool(history,method,10,POOL_WINDOW);
+    const ranks=result.get(method)!;
+    ranking.forEach((digit,rank)=>{ranks[i*10+digit]=rank;});
+    continue;
+   }
    const ranking=[...DIGITS].sort((a,b)=>{
     const absenceA=recent[a]>0?i-1-lastSeen[a]:recentLength;
     const absenceB=recent[b]>0?i-1-lastSeen[b]:recentLength;
-    const rateA=recentLength?recent[a]/recentLength:0;
-    const rateB=recentLength?recent[b]/recentLength:0;
-    let scoreA=0,scoreB=0;
-    switch(method){
-     case "frequency":scoreA=global[a];scoreB=global[b];break;
-     case "long-absence":scoreA=absenceA;scoreB=absenceB;break;
-     case "short-absence":scoreA=-absenceA;scoreB=-absenceB;break;
-     case "recent-frequency":scoreA=recent[a];scoreB=recent[b];break;
-     case "balanced":scoreA=rateA+absenceA/Math.max(1,i);scoreB=rateB+absenceB/Math.max(1,i);break;
-     // Match buildResearchPool: the first share weights recent frequency;
-     // the second share weights absence. These two methods are 20/80 and 30/70.
-     case "balanced-80-20":scoreA=.2*rateA+.8*absenceA/Math.max(1,recentLength);scoreB=.2*rateB+.8*absenceB/Math.max(1,recentLength);break;
-     case "balanced-70-30":scoreA=.3*rateA+.7*absenceA/Math.max(1,recentLength);scoreB=.3*rateB+.7*absenceB/Math.max(1,recentLength);break;
-    }
+    const scoreA=method==="frequency"?global[a]:method==="long-absence"?absenceA:-absenceA;
+    const scoreB=method==="frequency"?global[b]:method==="long-absence"?absenceB:-absenceB;
     return scoreA===scoreB?a-b:scoreB-scoreA;
    });
    const ranks=result.get(method)!;
