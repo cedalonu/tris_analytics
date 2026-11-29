@@ -3,7 +3,7 @@
  * Pools for target draw t are built exclusively from draws with drawId < t.
  * Rankings are precomputed incrementally so long histories remain tractable.
  */
-import {RESEARCH_POOL_METHODS,type Draw,type Digit,type Pos,type ResearchPoolMethod} from "../research-core";
+import {RESEARCH_POOL_METHODS,buildResearchPool,type Draw,type Digit,type Pos,type ResearchPoolMethod} from "../research-core";
 import type {ProspectiveRegimeLabel} from "./prospective-regime-persistence";
 import type {PositionalRegimeStabilityReport} from "./positional-regime-stability";
 
@@ -42,7 +42,7 @@ function lowerBound(draws:Draw[],drawId:number):number{
  while(lo<hi){const mid=(lo+hi)>>>1;if(draws[mid].drawId<drawId)lo=mid+1;else hi=mid;}
  return lo;
 }
-/** Build the same rankings as buildPool(history, method, 10, 50), but update counts once per target. */
+/** Precompute rankings with the canonical engine; pools 4-7 use bounded two-window cycle/trend signals. */
 function precomputeRanks(draws:Draw[],position:Pos,methods:ResearchPoolMethod[]):Map<ResearchPoolMethod,Uint8Array>{
  const n=draws.length,global=Array(10).fill(0) as number[],recent=Array(10).fill(0) as number[],lastSeen=Array(10).fill(-1) as number[];
  const result=new Map<ResearchPoolMethod,Uint8Array>(methods.map(m=>[m,new Uint8Array(n*10)]));
