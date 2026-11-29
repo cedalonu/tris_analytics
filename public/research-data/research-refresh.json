@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T21:54:02.744Z",
+  "generatedAt": "2026-11-29T22:02:23.051Z",
   "snapshot": "Tris-37014-b1ecb6f81328.csv",
   "snapshotSha256": "b1ecb6f81328f0a213e1ac7fda76d58a538838bab02a5711a2de36476439c9ed",
   "drawCutoff": 37014,
@@ -104,7 +104,7 @@
       "bytes": 3325062
     },
     {
-      "path": "reports/pool-matrix/report-2026-11-29T21-52-39-302Z.md",
+      "path": "reports/pool-matrix/report-2026-11-29T22-00-46-857Z.md",
       "bytes": 1279
     },
     {
