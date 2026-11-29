@@ -26,7 +26,7 @@
 4. Tasa de señal estructural y delta no equivalen a acierto de boleto, profit, ROI ni EV.
 5. Holdout histórico es retrospectivo; prospective frozen ledger sigue siendo requisito antes de inferencia confirmatoria.
 
-## Checklist
+## Corrección de rendimiento (tras congelamiento en Firefox)\n- Primera versión: ejecutaba ambos presupuestos 10 y 20 con 5 réplicas aleatorias por presupuesto; podía producir 16 evaluaciones de cartera y cada evaluación recalculaba walk-forward sobre toda la historia. Costo excesivo para navegador.\n- Corrección: presupuesto único por corrida (default 10), 1 réplica aleatoria por defecto (máximo 3), ventana de 400 sorteos recientes con 200 warm-up y cálculo Worker. Emite mensajes de progreso por benchmark. El reporte declara ventana y total histórico.\n- La ventana limitada es una prueba de rendimiento y comparación local; no sustituye análisis histórico completo ni prospective.\n\n## Checklist
 - [x] Auditar implementación y tests benchmark.
 - [x] Panel dedicado, controles de presupuestos/repeticiones/bloques.
 - [x] Worker de cálculo separado.
