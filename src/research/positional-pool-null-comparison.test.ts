@@ -5,12 +5,12 @@ import type {PositionalPoolNullControlReport} from "./positional-pool-null-contr
 import type {PositionalPoolCircularShiftReport} from "./positional-pool-circular-shift";
 const permutation:PositionalPoolNullControlReport={method:"perm",seed:1,replications:99,minimumPairs:3,limitations:[],groups:[{regimeId:"A",position:0,method:"frequency",poolSize:3,metrics:[
  {metric:"dominant-share-inclusion",support:12,observedCorrelation:.8,nullMean:0,nullSd:.2,nullP025:-.4,nullMedian:0,nullP975:.4,exceedances:0,replications:99,empiricalTwoSidedTailRate:.01},
- {metric:"dominant-transition-turnover",support:12,gapCount:0,observedCorrelation:.1,nullMean:0,nullSd:.2,nullP025:-.4,nullMedian:0,nullP975:.4,exceedances:40,replications:99,empiricalTwoSidedTailRate:.41},
+ {metric:"dominant-transition-turnover",support:12,observedCorrelation:.1,nullMean:0,nullSd:.2,nullP025:-.4,nullMedian:0,nullP975:.4,exceedances:40,replications:99,empiricalTwoSidedTailRate:.41},
  {metric:"inclusion-hit-rate",support:12,observedCorrelation:-.7,nullMean:0,nullSd:.2,nullP025:-.4,nullMedian:0,nullP975:.4,exceedances:1,replications:99,empiricalTwoSidedTailRate:.02}
 ]}]};
 const circular:PositionalPoolCircularShiftReport={method:"shift",seed:2,replications:99,minimumPairs:5,limitations:[],groups:[{regimeId:"A",position:0,method:"frequency",poolSize:3,metrics:[
  {metric:"dominant-share-inclusion",support:12,gapCount:0,observedCorrelation:.8,nullMean:0,nullSd:.2,nullP025:-.3,nullMedian:0,nullP975:.3,exceedances:0,replications:99,empiricalTwoSidedTailRate:.01,status:"evaluated"},
- {metric:"dominant-transition-turnover",support:12,observedCorrelation:.1,nullMean:0,nullSd:.2,nullP025:-.4,nullMedian:0,nullP975:.4,exceedances:40,replications:99,empiricalTwoSidedTailRate:.41,status:"evaluated"},
+ {metric:"dominant-transition-turnover",support:12,gapCount:0,observedCorrelation:.1,nullMean:0,nullSd:.2,nullP025:-.4,nullMedian:0,nullP975:.4,exceedances:40,replications:99,empiricalTwoSidedTailRate:.41,status:"evaluated"},
  {metric:"inclusion-hit-rate",support:12,gapCount:0,observedCorrelation:-.7,nullMean:0,nullSd:.2,nullP025:-.8,nullMedian:0,nullP975:.8,exceedances:1,replications:99,empiricalTwoSidedTailRate:.02,status:"evaluated"}
 ]}]};
 test("dual comparison classifies only matched metrics against both reference envelopes",()=>{const r=comparePositionalPoolNullControls(permutation,circular);assert.equal(r.matchedMetrics,3);assert.equal(r.unmatchedMetrics,0);assert.deepEqual(r.groups[0].metrics.map(x=>x.status),["outside-both-reference-envelopes","inside-both-reference-envelopes","outside-permutation-only"]);});
