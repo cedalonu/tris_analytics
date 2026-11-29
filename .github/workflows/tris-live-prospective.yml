@@ -67,6 +67,10 @@ jobs:
             elif [ -d restored-ledger/source-snapshots ]; then
               cp -a restored-ledger/source-snapshots/. data/source-snapshots/
             fi
+            if [ -d restored-ledger/data/method-output-ledger ]; then
+              mkdir -p data/method-output-ledger
+              cp -a restored-ledger/data/method-output-ledger/. data/method-output-ledger/
+            fi
           else
             echo "No prior successful live ledger; this is the prospective bootstrap."
           fi
@@ -97,6 +101,8 @@ jobs:
             git pull --rebase origin research-core-v1
             git push origin research-core-v1
           fi
+      - name: Freeze and resolve deterministic method outputs against canonical history
+        run: npm run research:method-output-ledger -- data/canonical/Tris.csv data/method-output-ledger
       - name: Run complete historical research suite on the refreshed canonical snapshot
         run: |
           set -euo pipefail
@@ -235,6 +241,7 @@ jobs:
           name: tris-live-prospective-ledger
           path: |
             data/cycles/
+            data/method-output-ledger/
             data/source-snapshots/Tris-*.csv
             data/source-snapshots/Tris-*.json
             reports/ina-canonical-audit/latest.json
