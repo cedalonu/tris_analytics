@@ -26,8 +26,8 @@ const byPhase=(phase:string)=>rows.filter(r=>r.phase===phase);
 const aggregate=(phase:string)=>{
  const rs=byPhase(phase),n=rs.reduce((s,r)=>s+r.tested,0)||1;
  const fields=["p2p3Hits","pool6Hits","combinedHits","combinedEqualsPool6","combinedEqualsP2P3","pool6ChangedP2P3","pool6AddedDigits","pool6RemovedDigits","meanCorrP2P3","meanCorrP2P6","meanCorrP3P6","meanP2ContributionSelected","meanP3ContributionSelected","meanP6ContributionSelected"];
- const out:any={phase,configurations:rs.length};
- for(const f of fields)out[f]=rs.reduce((s,r)=>s+r[f]*(f.startsWith("mean")?r.tested:1),0)/(f.startsWith("mean")?n:rs.length||1);
+ const out:any={phase,configurations:rs.length,tested:n};
+ for(const f of fields)out[f]=rs.reduce((s,r)=>s+r[f]*(f.startsWith("mean")?r.tested:1),0)/(f.startsWith("mean")?n:1);
  return out;
 };
 const output={method:"tris-rank-complementarity-audit-v1",generatedAt:new Date().toISOString(),inputFile:basename(file),sha256,
@@ -56,7 +56,7 @@ const lines=["# TRIS · auditoría de complementariedad de rankings",
 "","## Resumen por fase",
 "| Fase | Configs | Corr. P2-P3 | Corr. P2-P6 | Corr. P3-P6 | Igual a P6 | Cambia P2+P3 al añadir P6 |",
 "|---|---:|---:|---:|---:|---:|---:|",
-...output.summaries.map((s:any)=>"| "+s.phase+" | "+s.configurations+" | "+s.meanCorrP2P3.toFixed(3)+" | "+s.meanCorrP2P6.toFixed(3)+" | "+s.meanCorrP3P6.toFixed(3)+" | "+pct(s.combinedEqualsPool6/s.configurations)+" | "+pct(s.pool6ChangedP2P3/s.configurations)+" |"),
+...output.summaries.map((s:any)=>"| "+s.phase+" | "+s.configurations+" | "+s.meanCorrP2P3.toFixed(3)+" | "+s.meanCorrP2P6.toFixed(3)+" | "+s.meanCorrP3P6.toFixed(3)+" | "+pct(s.combinedEqualsPool6/s.tested)+" | "+pct(s.pool6ChangedP2P3/s.tested)+" |"),
 "","## Resultados por posición / presupuesto / ventana / fase",
 "| Fase | Pos. | K | Ventana | Hit P2+P3 | Hit P6 | Hit P2+P3+P6 | Igual a P6 | Cambia selección | Corr. P2-P3 | Corr. P2-P6 | Corr. P3-P6 |",
 "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
