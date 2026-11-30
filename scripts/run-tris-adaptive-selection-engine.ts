@@ -2,6 +2,7 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { buildAdaptiveSelection, type ProposalKind } from "../src/research/adaptive-selection-engine";
+import type { AdaptiveProposalOutcome } from "../src/research/adaptive-proposal-meta-selector";
 import type { Digit, Pos } from "../src/research-core";
 
 type Row={drawId:number;digits:Digit[]};
@@ -25,25 +26,37 @@ const eligible=Array.from({length:Math.max(0,rows.length-minTrain)},(_,offset)=>
 const indices=eligible.length<=sampleLimit?eligible:Array.from({length:sampleLimit},(_,i)=>eligible[Math.floor(i*(eligible.length-1)/(sampleLimit-1))]);
 type Metric={tested:number;hits:number};
 const metrics=new Map<string,Metric>(),regimes=new Map<string,number>();
+const metaOutcomes:AdaptiveProposalOutcome[]=[];
 const kinds:ProposalKind[]=["adaptive","continuity","transition","equilibrium","pool-consensus"];
 for(const i of indices){
  const prior=rows.slice(0,i),target=rows[i];
+ const pendingOutcomes:AdaptiveProposalOutcome[]=[];
  for(let p=0;p<5;p++){
   for(const poolSize of poolSizes){
-   const result=buildAdaptiveSelection(prior.map(r=>r.digits[p]),p as Pos,poolSize,budgets);
+   const result=buildAdaptiveSelection(prior.map(r=>r.digits[p]),p as Pos,poolSize,budgets,{beforeDrawId:target.drawId,outcomes:metaOutcomes});
    const regimeKey=poolSize+"|"+result.context.regime;
    regimes.set(regimeKey,(regimes.get(regimeKey)??0)+1);
-   for(const proposal of result.proposals){
-    for(const budget of budgets){
-     const selected=proposal.ranking.slice(0,budget).map(x=>x.digit);
+   for(const budget of budgets){
+    const baseline=result.proposals.find(proposal=>proposal.kind==="pool-consensus")!;
+    const baselineHit=baseline.ranking.slice(0,budget).some(row=>row.digit===target.digits[p]);
+    for(const proposal of result.proposals){
+     const hit=proposal.ranking.slice(0,budget).some(row=>row.digit===target.digits[p]);
      const key=[poolSize,proposal.kind,budget].join("|");
      const metric=metrics.get(key)??{tested:0,hits:0};
-     metric.tested++;if(selected.includes(target.digits[p]))metric.hits++;
+     metric.tested++;if(hit)metric.hits++;
      metrics.set(key,metric);
+     pendingOutcomes.push({targetDrawId:target.drawId,position:p,poolSize,budget,regime:result.context.regime,kind:proposal.kind,hit,baselineHit});
     }
+    const mixture=result.metaBudgets.find(item=>item.size===budget)!;
+    const mixtureHit=mixture.digits.includes(target.digits[p]);
+    const mixtureKey=[poolSize,"meta-mixture",budget].join("|");
+    const mixtureMetric=metrics.get(mixtureKey)??{tested:0,hits:0};
+    mixtureMetric.tested++;if(mixtureHit)mixtureMetric.hits++;
+    metrics.set(mixtureKey,mixtureMetric);
    }
   }
  }
+ metaOutcomes.push(...pendingOutcomes);
 }
 const wilson=(hits:number,n:number)=>{
  if(!n)return {low:null,high:null};
@@ -55,9 +68,10 @@ const results=[...metrics.entries()].map(([key,m])=>{
  const [poolSize,proposal,budget]=key.split("|"),ci=wilson(m.hits,m.tested);
  return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate:m.tested?m.hits/m.tested:null,uniformReference:Number(budget)/10,ci95:ci};
 }).sort((a,b)=>a.poolSize-b.poolSize||a.budget-b.budget||a.proposal.localeCompare(b.proposal));
-const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),results,warnings:[
+const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),metaOutcomeRows:metaOutcomes.length,results,warnings:[
  "Walk-forward estricto: cada pronóstico utiliza únicamente sorteos anteriores al objetivo.",
  "La muestra usa objetivos cronológicos distribuidos uniformemente; no es una evaluación prospectiva congelada.",
+ "La meta-mezcla ajusta pesos con resultados anteriores y mantiene exploración; sus decisiones también se evalúan cronológicamente.",
  "Las propuestas y pesos son experimentales; los intervalos Wilson no corrigen por comparaciones múltiples.",
  "El azar uniforme de referencia es budget/10; debe interpretarse junto con las dependencias y la variabilidad temporal."
 ]};
