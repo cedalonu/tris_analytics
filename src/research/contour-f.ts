@@ -33,7 +33,7 @@ export function buildFrequencyContour(history:Digit[], requestedWindows=[10,20,5
     const block=history.slice(-2*w,-w);
     return block.filter(x=>x===d).length/Math.max(1,block.length);
   }));
-  const global=DIGITS.map(d=>history.length?history.filter(x=>x===d).length/history.length:0.1);
+  const baselineHistory=history.slice(0,-Math.max(...windows));\n  const reference=baselineHistory.length>=10?baselineHistory:history;\n  const global=DIGITS.map(d=>reference.length?reference.filter(x=>x===d).length/reference.length:0.1);
   const rows= DIGITS.map((digit,i)=>{
     const levels=windows.map((w,j)=>history.length>=w?ratesByWindow[j][i]-global[i]:0);
     const deltas=windows.map((w,j)=>history.length>=2*w?ratesByWindow[j][i]-priorRatesByWindow[j][i]:0);
@@ -60,16 +60,16 @@ export function buildFrequencyContour(history:Digit[], requestedWindows=[10,20,5
       .sort((a,b)=>b.score-a.score||a.digit-b.digit).map(x=>x.digit);
   };
   const rankings={
-    "f-level":rank("level"),
+    "f-level":rank("levelMagnitude"),
     "f-warming":rank("warming"),
     "f-cooling":rank("cooling"),
     "f-persistence":rank("persistence"),
-    "f-multiscale":combine([rank("level"),rank("warming"),rank("persistence")],[0.4,0.3,0.3]),
+    "f-multiscale":combine([rank("levelMagnitude"),rank("trendMagnitude"),rank("persistence")],[0.4,0.3,0.3]),
   };
   return {windows,rows,rankings,warnings:[
     "Contorno F es descriptivo y relativo; no representa probabilidades calibradas.",
-    "Nivel compara tasas observadas con la frecuencia global previa; no presupone reversión a la media.",
-    "Tendencia compara cada ventana trailing con su bloque anterior; persistencia mide consistencia direccional entre escalas disponibles.",
+    "Nivel usa la magnitud de la desviación en ambos sentidos; la referencia histórica excluye la ventana más reciente cuando hay suficiente historial.",
+    "Tendencia separa magnitud, calentamiento y enfriamiento; la propuesta multiescala no privilegia una sola dirección. Persistencia mide consistencia direccional entre escalas disponibles.",
     "Ventanas sin historia suficiente aportan cero y se mantienen explícitas; requiere mínimo 2×ventana para una comparación temporal.",
     "Solo usa el historial recibido, que debe ser estrictamente anterior al sorteo objetivo."
   ]};
