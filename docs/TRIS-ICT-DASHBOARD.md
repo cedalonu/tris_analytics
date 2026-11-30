@@ -45,6 +45,8 @@ Attach the following object to the prospective performance report:
 - `summary` separately reports complete and pending cohorts; incomplete or unresolved five-position cohorts are not scored.
 - `exactReconstructions` counts cohorts with all five positional candidate sets containing the actual digit. `exactReconstructionRate` divides this count by complete proposals. This is an exact five-position inclusion event, not proof of a unique ordered ticket if each position has multiple candidates.
 - `positions` reports hits/opportunities for each R1–R5; do not infer it from aggregate ICT.
+- `expectedRandomICTPercent` uses each proposal’s frozen candidate-set size as its per-position random inclusion rate (`candidateSetSize / 10`), averaged across five positions. It is a same-budget independent-uniform reference, not a claim that the algorithm’s candidate sets are actually random.
+- `expectedRandomExactReconstructions` sums the product of the five per-position inclusion rates for each complete proposal. `exactReconstructionLift` compares observed 5/5 events with that null expectation. `meanCandidateSpaceSize` reports the average Cartesian candidate-space size; it is not a count of generated tickets.
 - Zero-hit proposals must be retained as `0`.
 - Do not include unresolved proposals in `hitsByProposal`; report them separately in the source report.
 - Every proposal must use the same five-position scoring rule and frozen candidate budget within its comparison cohort.
