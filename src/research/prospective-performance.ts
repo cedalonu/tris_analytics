@@ -10,6 +10,7 @@ export interface ProspectivePerformanceReport {
  method:"prospective-performance-by-config-v1";
  summary:{forecastRecords:number;resolvedRecords:number;pendingRecords:number;groups:number;groupsWithEvidence:number;duplicateForecastIds:number;duplicateOrMismatchedResolutions:number};
  groups:PerformanceGroup[];
+ characterization:{method:"tris-ict-positional-density-v1";idealPercent:100;summary:{completeProposals:number;pendingProposals:number;resolvedPositionForecasts:number;pendingPositionForecasts:number};byContest:{targetDrawId:number;hitsByProposal:number[]}[]};
  limitations:string[];
 }
 function wilson(hits:number,n:number):{lower:number;upper:number}|null {
@@ -31,6 +32,38 @@ export function buildProspectivePerformanceReport(forecasts:FrozenForecast[],res
   groups.push({key,family:first.family,config:first.frozenConfig,position:numeric(config,"position"),mode:typeof config.mode==="string"?config.mode:null,method:typeof config.method==="string"?config.method:null,poolSize:numeric(config,"poolSize"),window:numeric(config,"window"),forecasts:items.length,resolved:n,pending:items.length-n,candidateHits:ch,baselineHits:bh,candidateRate:n?ch/n:null,baselineRate:n?bh/n:null,candidateWilson:wilson(ch,n),baselineWilson:wilson(bh,n),candidateOnlyWins:cw,baselineOnlyWins:bw,ties,pairedDifference:n?(cw-bw)/n:null});
  }
  groups.sort((a,b)=>a.family.localeCompare(b.family)||a.key.localeCompare(b.key));
+ // Build complete five-position proposals only. Each source forecast represents one position;
+ // never infer five-position density from aggregate rates or from a partial position cohort.
+ type PositionEntry={forecast:FrozenForecast;resolution:ResolvedForecast|null;position:number};
+ const cohorts=new Map<string,PositionEntry[]>();
+ for(const f of uniqueForecasts){
+  let config:Record<string,unknown>;
+  try{const parsed=JSON.parse(f.frozenConfig);if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))continue;config=parsed;}
+  catch{continue;}
+  const position=config.position;
+  if(!Number.isInteger(position)||Number(position)<0||Number(position)>4)continue;
+  delete config.position;
+  const cohortKey=[f.targetDrawId,f.family,JSON.stringify(config)].join("|");
+  const list=cohorts.get(cohortKey)??[];
+  list.push({forecast:f,resolution:resolved.get(f.forecastId)??null,position:Number(position)});
+  cohorts.set(cohortKey,list);
+ }
+ const byContest=new Map<number,number[]>();
+ let completeProposals=0,pendingProposals=0,resolvedPositionForecasts=0,pendingPositionForecasts=0;
+ for(const entries of cohorts.values()){
+  const positions=Array.from({length:5},(_,p)=>entries.filter(x=>x.position===p));
+  const complete=positions.every(items=>items.length===1);
+  if(!complete){pendingProposals++;pendingPositionForecasts+=entries.filter(x=>!x.resolution).length;continue;}
+  const ordered=positions.map(items=>items[0]);
+  const unresolved=ordered.filter(x=>!x.resolution);
+  if(unresolved.length){pendingProposals++;pendingPositionForecasts+=unresolved.length;resolvedPositionForecasts+=5-unresolved.length;continue;}
+  const hits=ordered.reduce((sum,x)=>sum+(x.resolution!.candidateHit?1:0),0);
+  const drawId=ordered[0].forecast.targetDrawId;
+  const list=byContest.get(drawId)??[];
+  list.push(hits);byContest.set(drawId,list);
+  completeProposals++;resolvedPositionForecasts+=5;
+ }
+ const characterization={method:"tris-ict-positional-density-v1" as const,idealPercent:100 as const,summary:{completeProposals,pendingProposals,resolvedPositionForecasts,pendingPositionForecasts},byContest:[...byContest.entries()].sort((a,b)=>a[0]-b[0]).map(([targetDrawId,hitsByProposal])=>({targetDrawId,hitsByProposal}))};
  const resolvedRecords=groups.reduce((s,g)=>s+g.resolved,0),forecastRecords=uniqueForecasts.length;
- return {method:"prospective-performance-by-config-v1",summary:{forecastRecords,resolvedRecords,pendingRecords:Math.max(0,forecastRecords-resolvedRecords),groups:groups.length,groupsWithEvidence:groups.filter(g=>g.resolved>0).length,duplicateForecastIds:duplicateIds.size,duplicateOrMismatchedResolutions:invalidResolutions},groups,limitations:["Cada grupo conserva la familia y la configuración congelada exactas; no se mezclan posiciones, modalidades, tamaños de pool ni ventanas diferentes.","Las tasas e intervalos de Wilson son descriptivos y no corrigen selección múltiple ni dependencia temporal entre sorteos.","La diferencia pareada compara los mismos pronósticos resueltos; no demuestra predictibilidad ni ventaja futura.","Los pronósticos pendientes se conservan en el denominador de cobertura, pero no en tasas de acierto.","Los registros duplicados de pronóstico se señalan; para el cálculo se conserva una sola resolución por ID y se evita duplicar la fila dentro del grupo. La auditoría de integridad debe revisarse por separado."]};
+ return {method:"prospective-performance-by-config-v1",summary:{forecastRecords,resolvedRecords,pendingRecords:Math.max(0,forecastRecords-resolvedRecords),groups:groups.length,groupsWithEvidence:groups.filter(g=>g.resolved>0).length,duplicateForecastIds:duplicateIds.size,duplicateOrMismatchedResolutions:invalidResolutions},groups,characterization,limitations:["Cada grupo conserva la familia y la configuración congelada exactas; no se mezclan posiciones, modalidades, tamaños de pool ni ventanas diferentes.","Las tasas e intervalos de Wilson son descriptivos y no corrigen selección múltiple ni dependencia temporal entre sorteos.","La diferencia pareada compara los mismos pronósticos resueltos; no demuestra predictibilidad ni ventaja futura.","Los pronósticos pendientes se conservan en el denominador de cobertura, pero no en tasas de acierto.","Los registros duplicados de pronóstico se señalan; para el cálculo se conserva una sola resolución por ID y se evita duplicar la fila dentro del grupo. La auditoría de integridad debe revisarse por separado."]};
 }
