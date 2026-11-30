@@ -65,6 +65,8 @@ jobs:
           TRIS_FAMILY_NULL_DRAWS: "100"
           TRIS_FAMILY_NULL_SEED: "20261125"
         run: npm run research:family-concordance-null
+      - name: Run exact Contour Z color walk-forward validation
+        run: npm run research:contour-z -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -72,6 +74,8 @@ jobs:
         with:
           name: tris-position-null-calibration
           path: |
+            reports/contour-z-validation/latest.json
+            reports/contour-z-validation/latest.md
             reports/position-null/latest.json
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
