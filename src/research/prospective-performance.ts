@@ -53,7 +53,8 @@ export function buildProspectivePerformanceReport(forecasts:FrozenForecast[],res
  const expectedExactByContest=new Map<number,number>();
  const candidateSpacesByContest=new Map<number,number[]>();
  const positionHits=Array(5).fill(0),positionSlots=Array(5).fill(0);
- let completeProposals=0,pendingProposals=0,resolvedPositionForecasts=0,pendingPositionForecasts=0,exactReconstructions=0,expectedRandomExactReconstructions=0,expectedRandomPositionHits=0;\n const candidateSpaceSizes:number[]=[];
+ let completeProposals=0,pendingProposals=0,resolvedPositionForecasts=0,pendingPositionForecasts=0,exactReconstructions=0,expectedRandomExactReconstructions=0,expectedRandomPositionHits=0;
+ const candidateSpaceSizes:number[]=[];
  for(const entries of cohorts.values()){
   const positions=Array.from({length:5},(_,p)=>entries.filter(x=>x.position===p));
   const complete=positions.every(items=>items.length===1);
@@ -78,7 +79,9 @@ export function buildProspectivePerformanceReport(forecasts:FrozenForecast[],res
   const drawId=ordered[0].forecast.targetDrawId;
   const list=byContest.get(drawId)??[];
   list.push(hits);byContest.set(drawId,list);
-  if(hits===5){exactReconstructions++;exactByContest.set(drawId,(exactByContest.get(drawId)??0)+1);}\n  expectedExactByContest.set(drawId,(expectedExactByContest.get(drawId)??0)+randomExactProbability);\n  const spaces=candidateSpacesByContest.get(drawId)??[];spaces.push(candidateSpace);candidateSpacesByContest.set(drawId,spaces);
+  if(hits===5){exactReconstructions++;exactByContest.set(drawId,(exactByContest.get(drawId)??0)+1);}
+  expectedExactByContest.set(drawId,(expectedExactByContest.get(drawId)??0)+randomExactProbability);
+  const spaces=candidateSpacesByContest.get(drawId)??[];spaces.push(candidateSpace);candidateSpacesByContest.set(drawId,spaces);
   completeProposals++;resolvedPositionForecasts+=5;
  }
  const characterization={method:"tris-ict-positional-density-v1" as const,idealPercent:100 as const,summary:{completeProposals,pendingProposals,resolvedPositionForecasts,pendingPositionForecasts,exactReconstructions,exactReconstructionRate:completeProposals?exactReconstructions/completeProposals:null,expectedRandomExactReconstructions,exactReconstructionLift:expectedRandomExactReconstructions>0?exactReconstructions/expectedRandomExactReconstructions:null,expectedRandomICTPercent:completeProposals?expectedRandomPositionHits/(5*completeProposals)*100:null,meanCandidateSpaceSize:candidateSpaceSizes.length?candidateSpaceSizes.reduce((a,b)=>a+b,0)/candidateSpaceSizes.length:null,minimumCandidateSpaceSize:candidateSpaceSizes.length?Math.min(...candidateSpaceSizes):null,maximumCandidateSpaceSize:candidateSpaceSizes.length?Math.max(...candidateSpaceSizes):null,positions:positionHits.map((hits,i)=>({position:i+1,hits,opportunities:completeProposals,candidateSlots:positionSlots[i],rate:completeProposals?hits/completeProposals:null,expectedRandomRate:completeProposals?positionSlots[i]/(10*completeProposals):null}))},byContest:[...byContest.entries()].sort((a,b)=>a[0]-b[0]).map(([targetDrawId,hitsByProposal])=>({targetDrawId,hitsByProposal,exactReconstructions:exactByContest.get(targetDrawId)??0,expectedRandomExactReconstructions:expectedExactByContest.get(targetDrawId)??0,candidateSpaceSizes:candidateSpacesByContest.get(targetDrawId)??[]}))};
