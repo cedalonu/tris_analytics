@@ -116,7 +116,7 @@ function CharacterizationReferencePanel({report}:{report:any}) {
   <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
    <Metric label="ICT observado" value={ict===null?"Pendiente":ict.toFixed(2)+"%"} detail={ict===null?"Falta el desglose de aciertos por propuesta y sorteo":"Aciertos / (5 × propuestas resueltas)"}/>
    <Metric label="Propuestas evaluadas" value={num(proposals)} detail={valid.length?num(valid.length)+" sorteos con detalle":"Sin filas de densidad válidas"}/>
-   <Metric label="Aciertos posicionales" value={num(hits)} detail="Máximo teórico: cinco por propuesta"/>
+   <Metric label="Aciertos posicionales" value={num(hits)} detail="Máximo teórico: cinco por propuesta"/><Metric label="Propuestas pendientes" value={num(report?.characterization?.summary?.pendingProposals??0)} detail={num(report?.characterization?.summary?.pendingPositionForecasts??0)+" posiciones pendientes o incompletas"}/>
   </div>
   <div className="mt-4 overflow-x-auto rounded-lg border border-slate-800">
    <table className="w-full min-w-[620px] text-left text-xs"><thead className="bg-slate-900 text-slate-400"><tr><th className="p-3">Aciertos por propuesta</th>{distribution.map((_,i)=><th key={i} className="p-3 text-center">{i}/5</th>)}<th className="p-3 text-right">Total</th></tr></thead><tbody><tr className="border-t border-slate-800"><td className="p-3 font-semibold text-slate-200">Número de propuestas</td>{distribution.map((v,i)=><td key={i} className="p-3 text-center tabular-nums">{num(v)}</td>)}<td className="p-3 text-right font-bold">{num(proposals)}</td></tr></tbody></table>
