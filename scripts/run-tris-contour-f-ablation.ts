@@ -31,8 +31,8 @@ for(const i of indices)for(let p=0;p<5;p++)for(const poolSize of poolSizes){
  const integrated=buildIntegratedPosition(prior,p as Pos,poolSize);
  const base=buildV2AblationRankings(integrated);
  const f=buildFrequencyContour(prior,windows);
- const z=base["z-level+movement"];
- const pool=base["pool-vote-partial"];
+ const z=base["z-level+movement"].map(r=>r.digit);
+ const pool=base["pool-vote-partial"].map(r=>r.digit);
  const toScore=(ranking:Digit[])=>{const s=Array(10).fill(0);ranking.forEach((d,j)=>s[d]=9-j);return s;};
  const combine=(parts:Digit[][],weights:number[])=>{
   const scores=parts.map(toScore);
