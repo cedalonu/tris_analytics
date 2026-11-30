@@ -111,7 +111,8 @@
     "research:adaptive-engine": "tsx scripts/run-tris-adaptive-selection-engine.ts",
     "research:v2-integral-ablation": "tsx scripts/run-tris-v2-integral-ablation.ts",
     "research:contour-f-ablation": "tsx scripts/run-tris-contour-f-ablation.ts",
-    "research:integrated-portfolio": "tsx scripts/run-tris-integrated-portfolio-audit.ts"
+    "research:integrated-portfolio": "tsx scripts/run-tris-integrated-portfolio-audit.ts",
+    "research:complementarity-selector-v2": "tsx scripts/run-tris-complementarity-selector-v2.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
