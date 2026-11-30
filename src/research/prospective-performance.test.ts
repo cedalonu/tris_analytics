@@ -17,6 +17,9 @@ test("ICT groups five resolved position forecasts into proposals and preserves z
  assert.equal(out.characterization.summary.completeProposals,1);
  assert.equal(out.characterization.summary.exactReconstructions,0);
  assert.equal(out.characterization.summary.exactReconstructionRate,0);
+ assert.equal(out.characterization.summary.expectedRandomICTPercent,20);
+ assert.equal(out.characterization.summary.expectedRandomExactReconstructions,0.00032);
+ assert.equal(out.characterization.summary.meanCandidateSpaceSize,32);
  assert.deepEqual(out.characterization.summary.positions.map(x=>x.hits),[1,0,0,0,0]);
  assert.deepEqual(out.characterization.byContest,[{targetDrawId:501,hitsByProposal:[1],exactReconstructions:0}]);
 });
@@ -45,6 +48,9 @@ test("ICT reconstruction counts a complete five-position match separately from p
  assert.equal(out.characterization.summary.completeProposals,1);
  assert.equal(out.characterization.summary.exactReconstructions,1);
  assert.equal(out.characterization.summary.exactReconstructionRate,1);
- assert.ok(out.characterization.summary.positions.every(x=>x.rate===1));
+ assert.equal(out.characterization.summary.expectedRandomICTPercent,20);
+ assert.equal(out.characterization.summary.expectedRandomExactReconstructions,0.00032);
+ assert.equal(out.characterization.summary.exactReconstructionLift,3125);
+ assert.ok(out.characterization.summary.positions.every(x=>x.rate===1&&x.expectedRandomRate===0.2));
  assert.deepEqual(out.characterization.byContest,[{targetDrawId:503,hitsByProposal:[5],exactReconstructions:1}]);
 });
