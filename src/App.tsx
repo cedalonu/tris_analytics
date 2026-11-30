@@ -4445,6 +4445,13 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
         { name: 'Primer Dígito', hit: topFinalMods.primer, chance: '1/10' },
     ];
     const poolDefs = getPoolDefinitions();
+    // Contorno Z posicional: solo resultados anteriores al sorteo mostrado.
+    const contourZByPos = React.useMemo(() => {
+        const priorDraws = allDraws.filter(d => d.num < draw.num).slice(-20);
+        return Array.from({ length: 5 }, (_, pos) =>
+            Array.from({ length: 10 }, (_, n) => priorDraws.filter(d => d.digits[pos] === n).length)
+        );
+    }, [allDraws, draw.num]);
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
         const pr = preds[pos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
@@ -4589,11 +4596,11 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                                         return (
                                             <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={has ? `${d.name} · Pos ${pos + 1}: contiene al ganador (${win})` : `${d.name} · Pos ${pos + 1}: no contiene al ganador (${win})`}>
                                                 {(() => {
-                                                    const maxZ = Math.max(...nums.map((m: number) => contourZ[m] ?? 0), 1);
+                                                    const maxZ = Math.max(...nums.map((m: number) => contourZByPos[pos]?.[m] ?? 0), 1);
                                                     return nums.map((n: number, idx: number) => {
                                                         const z = contourZByPos[pos]?.[n] ?? 0;
                                                         return (
-                                                            <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Dígito ${n}: ${z} ac. en los 20 sorteos previos`}>
+                                                            <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Dígito ${n}: ${z} aciertos en R${pos + 1}, 20 sorteos previos`}>
                                                                 <span
                                                                     className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black ${n === win ? 'bg-[#ffeb3b] text-black' : 'bg-[#1e1e1e] text-[#ccc] border border-[#333]'}`}
                                                                 >
