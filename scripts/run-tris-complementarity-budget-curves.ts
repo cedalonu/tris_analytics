@@ -26,7 +26,7 @@ const total=evalRows.length*5;
 const randomRates:number[][]=Array.from({length:11},()=>Array(reps).fill(0));
 const posRates:Record<string,number[][]>=Object.fromEntries(methodNames.map(m=>[m,Array.from({length:11},()=>Array(5).fill(0))]));
 for(let i=evalStart;i<rows.length;i++){
- const priorDigits: number[][]=Array.from({length:5},(_,p)=>context.map(d=>d.digits[p]).concat(rows.slice(evalStart,i).map(d=>d.digits[p])));
+ const priorDigits: number[][]=Array.from({length:5},(_,p)=>context.map(d=>d.positions[p].actual).concat(rows.slice(evalStart,i).map(d=>d.positions[p].actual)));
  const draw=rows[i];
  for(let p=0;p<5;p++){
   const pr=draw.positions[p],actual=pr.actual,prev=priorDigits[p];
