@@ -19,6 +19,8 @@ The denominator includes every resolved proposal, including those with zero hits
 
 ## JSON contract consumed by ResearchDashboard
 
+The current frozen ledger stores one forecast per position (R1–R5). The report generator forms a complete proposal only when exactly one forecast exists for every position with the same family and the same frozen parameters after removing the `position` field. A position hit contributes 1; five positions therefore produce 0–5 hits per complete proposal. Incomplete or unresolved cohorts are counted as pending and are not scored. Full-combination transition forecasts without an explicit position are excluded from this ICT cohort rather than misinterpreted.
+
 Attach the following object to the prospective performance report:
 
 ```json
@@ -26,7 +28,7 @@ Attach the following object to the prospective performance report:
   "characterization": {
     "method": "tris-ict-positional-density-v1",
     "idealPercent": 100,
-    "byContest": [
+    "summary": {"completeProposals": 1, "pendingProposals": 0, "resolvedPositionForecasts": 5, "pendingPositionForecasts": 0},\n  "byContest": [
       {
         "targetDrawId": "37018",
         "hitsByProposal": [0, 1, 2, 0, 3]
@@ -37,7 +39,7 @@ Attach the following object to the prospective performance report:
 ```
 
 - `targetDrawId` identifies the draw being evaluated.
-- `hitsByProposal` contains one integer from 0 through 5 for each resolved proposal in that draw.
+- `hitsByProposal` contains one integer from 0 through 5 for each complete, resolved five-position proposal in that draw.\n- `summary` separately reports complete and pending cohorts; incomplete or unresolved five-position cohorts are not scored.
 - Zero-hit proposals must be retained as `0`.
 - Do not include unresolved proposals in `hitsByProposal`; report them separately in the source report.
 - Every proposal must use the same five-position scoring rule and frozen candidate budget within its comparison cohort.
