@@ -116,6 +116,7 @@ function CharacterizationReferencePanel({report}:{report:any}) {
  return <>
   <section className="shrink-0 rounded-xl border border-violet-800/60 bg-violet-950/15 p-3">
    <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[10px] font-black uppercase tracking-[.18em] text-violet-300">Índice de Caracterización TRIS · ICT</div><div className="mt-0.5 text-[11px] text-slate-400">Densidad real de aciertos posicionales frente al ideal absoluto.</div></div><button onClick={()=>setShowBreakdown(true)} className="rounded-lg border border-violet-700/70 px-3 py-1.5 text-[11px] font-bold text-violet-200">Desglose ↗</button></div>
+   <div className="mt-1 text-[10px] text-slate-500">{report?.drawCutoff?`Corte ${report.drawCutoff} · ${report.generatedAt?new Date(report.generatedAt).toLocaleString("es-MX"):"fecha no disponible"}`:"Informe no sincronizado automáticamente"}</div>
    <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
     <div className="rounded-lg border border-violet-800/50 bg-slate-950/60 p-2"><div className="text-[10px] uppercase text-slate-500">ICT observado</div><div className="mt-1 text-2xl font-black text-violet-200">{ict===null?"Pendiente":ict.toFixed(2)+"%"}</div><div className="text-[10px] text-slate-500">Aciertos / máximo posible</div></div>
     <div className="rounded-lg border border-emerald-800/50 bg-slate-950/60 p-2"><div className="text-[10px] uppercase text-slate-500">Ideal teórico</div><div className="mt-1 text-2xl font-black text-emerald-200">100%</div><div className="text-[10px] text-slate-500">5/5 por propuesta</div></div>
@@ -178,6 +179,26 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  const [showPhaseCatalog,setShowPhaseCatalog]=useState(false);
  const [showImport,setShowImport]=useState(false);
  const byKind=useMemo(()=>Object.fromEntries(reports.map(r=>[r.kind,r])) as Partial<Record<ReportRecordKind,ReportRecord>>,[reports]);
+ useEffect(()=>{
+  let live=true;
+  fetch("./research-data/prospective-evaluation.json",{cache:"no-store"})
+   .then(response=>{if(!response.ok)throw new Error("Informe prospectivo no publicado ("+response.status+").");return response.json();})
+   .then(payload=>{
+    if(!live)return;
+    const result=payload?.result??payload;
+    const performance=result?.performance;
+    if(!performance||performance.method!=="prospective-performance-by-config-v1"||performance.characterization?.method!=="tris-ict-positional-density-v1")throw new Error("El informe publicado no contiene un ICT válido.");
+    const enriched={...performance,generatedAt:payload.generatedAt??null,drawCutoff:payload.drawCutoff??null,snapshotSha256:payload.snapshotSha256??null};
+    setReports(previous=>{
+     const next=new Map(previous.map(item=>[item.kind,item]));
+     next.set("performance",{kind:"performance",name:"prospective-evaluation.json · publicación automática",data:enriched});
+     if(result.ledgerAudit)next.set("ledger",{kind:"ledger",name:"prospective-evaluation.json · auditoría",data:result.ledgerAudit});
+     return [...next.values()];
+    });
+   })
+   .catch(error=>{if(live)setErrors(previous=>[...previous.filter(x=>!x.startsWith("ICT automático:")), "ICT automático: "+(error instanceof Error?error.message:"no disponible")]);});
+  return()=>{live=false;};
+ },[]);
  async function importFiles(files:FileList|null){
   if(!files?.length)return;setBusy(true);const next:ReportRecord[]=[];const problems:string[]=[];
   for(const file of Array.from(files)){try{const data=JSON.parse(await file.text());const payload=data.report??data;const kind=classify(payload);if(!kind){problems.push(file.name+": formato de informe no reconocido");continue;}next.push({kind,name:file.name,data:payload});}catch{problems.push(file.name+": no se pudo leer como JSON válido");}}
