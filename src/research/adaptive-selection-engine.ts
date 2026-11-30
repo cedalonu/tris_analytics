@@ -1,6 +1,6 @@
 import { buildIntegratedPosition, type IntegratedPosition, type SignalBreakdown } from "./contour-equilibrium-integration";
 import type { Digit, Pos } from "../research-core";
-import {selectAdaptiveProposalWeights,type AdaptiveProposalOutcome,type AdaptiveProposalMetaSelection,PROPOSAL_KINDS} from "./adaptive-proposal-meta-selector";
+import {selectAdaptiveProposalWeights,type AdaptiveProposalOutcome,type AdaptiveProposalMetaSelection,PROPOSAL_KINDS,type MetaSelectorOptions} from "./adaptive-proposal-meta-selector";
 
 export type BehaviorRegime = "concentration" | "dispersion" | "transition" | "mixed";
 export type ProposalKind = "adaptive" | "continuity" | "transition" | "equilibrium" | "pool-consensus";
@@ -59,9 +59,10 @@ export function buildAdaptiveSelection(
   position: Pos,
   poolSize: number,
   budgets: number[] = [2,3,4,5,6,8,10],
-  meta?: {beforeDrawId:number;outcomes:AdaptiveProposalOutcome[]},
+  meta?: {beforeDrawId:number;outcomes:AdaptiveProposalOutcome[];globalCounts?:number[];historyCount?:number;selectorOptions?:MetaSelectorOptions},
 ): AdaptiveSelection {
-  const base=buildIntegratedPosition(history,position,poolSize);
+  const actualHistoryCount=meta?.historyCount??history.length;
+  const base=buildIntegratedPosition(history,position,poolSize,{globalCounts:meta?.globalCounts,historyCount:actualHistoryCount});
   const current=history.slice(-20), prior=history.slice(-40,-20), medium=history.slice(-50);
   const entropy20=entropy(current), entropy50=entropy(medium);
   const concentration20=current.length?Math.max(...rates(current)):null;
@@ -78,7 +79,7 @@ export function buildAdaptiveSelection(
     else if(entropy20>=0.96&&entropy20>=entropy50-0.015) regime="dispersion";
   }
   const confidence:AdaptiveSelection["context"]["confidence"] =
-    history.length<50?"low":history.length<150?"medium":"high";
+    actualHistoryCount<50?"low":actualHistoryCount<150?"medium":"high";
 
   const rows=base.ranking;
   const pool=rank01(rows.map(r=>r.poolSupport));
@@ -130,9 +131,9 @@ export function buildAdaptiveSelection(
   });
   const metaBudgets=cleanBudgets.map(size=>{
     const metaSelection=selectAdaptiveProposalWeights(meta?.outcomes??[],{
-      beforeDrawId:meta?.beforeDrawId??Math.max(1,history.length+1),
+      beforeDrawId:meta?.beforeDrawId??Math.max(1,actualHistoryCount+1),
       position,poolSize,budget:size,regime,
-    });
+    },meta?.selectorOptions);
     const rankByKind=new Map(proposals.map(proposal=>[proposal.kind,new Map(proposal.ranking.map((row,index)=>[row.digit,index]))]));
     const mixture=rows.map(row=>{
       const score=PROPOSAL_KINDS.reduce((sum,kind)=>sum+metaSelection.weights[kind]*(10-(rankByKind.get(kind)?.get(row.digit)??9))/10,0);
@@ -141,7 +142,7 @@ export function buildAdaptiveSelection(
     return {size,digits:mixture.slice(0,size).map(row=>row.digit),meta:metaSelection};
   });
   return {
-    position,poolSize,historyCount:history.length,base,
+    position,poolSize,historyCount:actualHistoryCount,base,
     context:{regime,entropy20,entropy50,concentration20,volatility20,persistence20,confidence},
     proposals,
     metaBudgets,

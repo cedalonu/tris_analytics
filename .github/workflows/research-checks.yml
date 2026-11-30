@@ -1,9 +1,10 @@
 name: Research core checks
 on:
   push:
-    branches: [research-core-v1]
+    branches: [research-core-v1, research-integrated-portfolio-evidence]
     paths:
       - 'src/research/**'
+      - 'scripts/run-tris-complementarity-selector-*.ts'
       - 'package.json'
       - 'tsconfig.json'
       - '.github/workflows/research-checks.yml'
@@ -11,9 +12,13 @@ on:
     branches: [research-core-v1]
     paths:
       - 'src/research/**'
+      - 'scripts/run-tris-complementarity-selector-*.ts'
       - 'package.json'
       - 'tsconfig.json'
       - '.github/workflows/research-checks.yml'
+concurrency:
+  group: research-checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -30,3 +35,24 @@ jobs:
         run: npm run lint
       - name: Research tests
         run: npm run test:research
+      - name: Integrated portfolio historical audit
+        run: npm run research:integrated-portfolio
+      - name: Upload integrated portfolio report
+        uses: actions/upload-artifact@v4
+        with:
+          name: integrated-portfolio-audit
+          path: reports/integrated-portfolio/
+      - name: Complementarity selector V2 walk-forward audit
+        run: npm run research:complementarity-selector-v2
+      - name: Upload V2 complementarity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: complementarity-selector-v2-audit
+          path: reports/complementarity-selector-v2/
+      - name: Complementarity selector V2 null and robustness audit
+        run: npm run research:complementarity-null-robustness
+      - name: Upload null and robustness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: complementarity-selector-null-robustness
+          path: reports/complementarity-selector-null-robustness/

@@ -38,3 +38,14 @@ test("con historial corto reporta baja confianza y no inventa volatilidad",()=>{
  assert.equal(result.context.confidence,"low");
  assert.equal(result.context.volatility20,null);
 });
+
+test("compact history plus global counts reproduces full-history pools and rankings",()=>{
+ const long=Array.from({length:650},(_,i)=>((i*7+Math.floor(i/9)*3)%10) as 0|1|2|3|4|5|6|7|8|9);
+ const counts=Array.from({length:10},(_,d)=>long.filter(x=>x===d).length);
+ const full=buildAdaptiveSelection(long,3,4,[5]);
+ const compact=buildAdaptiveSelection(long.slice(-400),3,4,[5],{beforeDrawId:651,outcomes:[],globalCounts:counts,historyCount:long.length});
+ assert.equal(compact.historyCount,full.historyCount);
+ assert.deepEqual(compact.base.pools,full.base.pools);
+ assert.deepEqual(compact.proposals.map(p=>p.budgets.map(b=>b.digits)),full.proposals.map(p=>p.budgets.map(b=>b.digits)));
+ assert.equal(compact.context.confidence,full.context.confidence);
+});
