@@ -1,7 +1,7 @@
 name: Research core checks
 on:
   push:
-    branches: [research-core-v1, research-integrated-portfolio-evidence]
+    branches: [research-core-v1, research-integrated-portfolio-evidence, research-complementarity-selector-v2]
     paths:
       - 'src/research/**'
       - 'package.json'
