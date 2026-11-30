@@ -108,7 +108,8 @@
     "research:contour-z": "tsx scripts/run-tris-contour-z-validation.ts",
     "research:contour-equilibrium": "tsx scripts/run-tris-contour-equilibrium-integration.ts",
     "research:adaptive-engine": "tsx scripts/run-tris-adaptive-selection-engine.ts",
-    "research:v2-integral-ablation": "tsx scripts/run-tris-v2-integral-ablation.ts"
+    "research:v2-integral-ablation": "tsx scripts/run-tris-v2-integral-ablation.ts",
+    "research:contour-f-ablation": "tsx scripts/run-tris-contour-f-ablation.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
