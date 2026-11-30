@@ -28,10 +28,12 @@ Attach the following object to the prospective performance report:
   "characterization": {
     "method": "tris-ict-positional-density-v1",
     "idealPercent": 100,
-    "summary": {"completeProposals": 1, "pendingProposals": 0, "resolvedPositionForecasts": 5, "pendingPositionForecasts": 0},\n  "byContest": [
+    "summary": {"completeProposals": 1, "pendingProposals": 0, "resolvedPositionForecasts": 5, "pendingPositionForecasts": 0},
+  "byContest": [
       {
-        "targetDrawId": "37018",
-        "hitsByProposal": [0, 1, 2, 0, 5],\n        "exactReconstructions": 1
+        "targetDrawId": 37018,
+        "hitsByProposal": [0, 1, 2, 0, 5],
+        "exactReconstructions": 1
       }
     ]
   }
@@ -39,7 +41,10 @@ Attach the following object to the prospective performance report:
 ```
 
 - `targetDrawId` identifies the draw being evaluated.
-- `hitsByProposal` contains one integer from 0 through 5 for each complete, resolved five-position proposal in that draw.\n- `summary` separately reports complete and pending cohorts; incomplete or unresolved five-position cohorts are not scored.\n- `exactReconstructions` counts cohorts with all five positional candidate sets containing the actual digit. `exactReconstructionRate` divides this count by complete proposals. This is an exact five-position inclusion event, not proof of a unique ordered ticket if each position has multiple candidates.\n- `positions` reports hits/opportunities for each R1–R5; do not infer it from aggregate ICT.
+- `hitsByProposal` contains one integer from 0 through 5 for each complete, resolved five-position proposal in that draw.
+- `summary` separately reports complete and pending cohorts; incomplete or unresolved five-position cohorts are not scored.
+- `exactReconstructions` counts cohorts with all five positional candidate sets containing the actual digit. `exactReconstructionRate` divides this count by complete proposals. This is an exact five-position inclusion event, not proof of a unique ordered ticket if each position has multiple candidates.
+- `positions` reports hits/opportunities for each R1–R5; do not infer it from aggregate ICT.
 - Zero-hit proposals must be retained as `0`.
 - Do not include unresolved proposals in `hitsByProposal`; report them separately in the source report.
 - Every proposal must use the same five-position scoring rule and frozen candidate budget within its comparison cohort.
@@ -52,6 +57,8 @@ The dashboard presents:
 2. ICT observed, only when valid per-proposal/per-draw data are supplied.
 3. The count of proposals with 0, 1, 2, 3, 4, and 5 positional hits.
 4. Per-draw proposal counts grouped as 0, 1–2, 3–4, and 5 hits, plus per-draw density.
-5. Exact five-position reconstruction (5/5) separately from positional density.\n6. Per-position contribution R1–R5, when generated from granular resolutions.\n7. IDA separately, against the baseline.
+5. Exact five-position reconstruction (5/5) separately from positional density.
+6. Per-position contribution R1–R5, when generated from granular resolutions.
+7. IDA separately, against the baseline.
 
 An aggregated hit rate or an IDA value is not sufficient to reconstruct the distribution of hits per proposal. If the detailed contract is absent, the dashboard must display “Pendiente” rather than fabricate density or estimate it from aggregate rates.
