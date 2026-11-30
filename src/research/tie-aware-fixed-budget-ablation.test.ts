@@ -23,6 +23,6 @@ test("tie-aware ablation preserves equal targets and reports cutoff ambiguity",(
   assert.equal(new Set(group.map(r=>r.frequencyExpectedHits)).size,1);
  }
  const pair=rows.find(r=>r.subset.length===2&&r.subset.includes("long-absence")&&r.subset.includes("short-absence")&&r.budget===3)!;
- assert.equal(pair.expectedHitRate,.3);
+ assert.ok(Math.abs(pair.expectedHitRate-.3)<1e-12);
  assert.equal(pair.ambiguousRate,1);
 });
