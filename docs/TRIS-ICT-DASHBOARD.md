@@ -43,7 +43,7 @@ Attach the following object to the prospective performance report:
 - `targetDrawId` identifies the draw being evaluated.
 - `hitsByProposal` contains one integer from 0 through 5 for each complete, resolved five-position proposal in that draw.
 - `summary` separately reports complete and pending cohorts; incomplete or unresolved five-position cohorts are not scored.
-- `exactReconstructions` counts cohorts with all five positional candidate sets containing the actual digit. `exactReconstructionRate` divides this count by complete proposals. This is an exact five-position inclusion event, not proof of a unique ordered ticket if each position has multiple candidates.
+- `exactReconstructions` counts cohorts with all five positional candidate sets containing the actual digit. `exactReconstructionRate` divides this count by complete proposals. This means the winning digit is contained in each of the five positional candidate sets; it does not mean a unique ticket was emitted when candidate sets contain multiple digits. The winning ordered tuple is covered somewhere inside the Cartesian candidate space.
 - `positions` reports hits/opportunities for each R1–R5; do not infer it from aggregate ICT.
 - `expectedRandomICTPercent` uses each proposal’s frozen candidate-set size as its per-position random inclusion rate (`candidateSetSize / 10`), averaged across five positions. It is a same-budget independent-uniform reference, not a claim that the algorithm’s candidate sets are actually random.
 - `expectedRandomExactReconstructions` sums the product of the five per-position inclusion rates for each complete proposal. `exactReconstructionLift` compares observed 5/5 events with that null expectation. `meanCandidateSpaceSize` reports the average Cartesian candidate-space size; it is not a count of generated tickets.
@@ -59,7 +59,7 @@ The dashboard presents:
 2. ICT observed, only when valid per-proposal/per-draw data are supplied.
 3. The count of proposals with 0, 1, 2, 3, 4, and 5 positional hits.
 4. Per-draw proposal counts grouped as 0, 1–2, 3–4, and 5 hits, plus per-draw density.
-5. Exact five-position reconstruction (5/5) separately from positional density.
+5. Full five-position coverage (5/5) separately from positional density.
 6. Per-position contribution R1–R5, when generated from granular resolutions.
 7. IDA separately, against the baseline.
 
