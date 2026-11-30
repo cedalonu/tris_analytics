@@ -10,6 +10,9 @@ test("genera cinco propuestas distintas sin reemplazar los 14 pools",()=>{
  assert.equal(Object.keys(result.base.pools).length,14);
  assert.deepEqual(result.proposals.map(p=>p.kind),["adaptive","continuity","transition","equilibrium","pool-consensus"]);
  assert.ok(result.proposals.every(p=>p.ranking.length===10));
+ assert.equal(result.metaBudgets.length,5);
+ assert.ok(result.metaBudgets.every(x=>x.digits.length===x.size));
+ assert.ok(result.metaBudgets.every(x=>Math.abs(Object.values(x.meta.weights).reduce((s,v)=>s+v,0)-1)<1e-10));
 });
 
 test("cada propuesta mantiene presupuestos anidados y válidos",()=>{
