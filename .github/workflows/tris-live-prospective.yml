@@ -109,6 +109,10 @@ jobs:
           CSV=data/canonical/Tris.csv
           npm run research:regime -- "$CSV"
           npm run research:historical-regime-analysis -- "$CSV"
+          # Targeted retrospective diagnosis of the user-identified transition window.
+          # These reports are descriptive; no tuning or model weights are changed.
+          npm run research:positional-change-points -- "$CSV" 36998 37017 20 20 0.20
+          npm run research:joint-positional-interactions -- "$CSV" 36998 37017 999 1172026 10
           npm run research:joint-digit-dependence-validation -- "$CSV" 11033 30505 30506 36997 999 1192026
           npm run research:positional-pool-null-controls -- reports/historical-regime-analysis/latest.json
           npm run research:positional-pool-circular-shift -- reports/historical-regime-analysis/latest.json
@@ -203,12 +207,14 @@ jobs:
           fi
           git reset --hard origin/research-core-v1
           mkdir -p public/research-data
+          cp reports/positional-change-points/latest.json public/research-data/zone-positional-change-points.json
+          cp reports/joint-positional-interactions/latest.json public/research-data/zone-joint-positional-interactions.json
           cp reports/ina-canonical-audit/prospective-evaluation.json public/research-data/prospective-evaluation.json
           cp reports/research-refresh/latest.json public/research-data/research-refresh.json
           jq 'del(.generatedAt,.canonical.fetchedAt,.phase0Evidence.generatedAt,.phase0Evidence.canonical.fetchedAt,.phase1Evidence.generatedAt,.phase1Evidence.canonical.fetchedAt,.phase3Evidence.generatedAt,.phase3Evidence.canonical.fetchedAt,.phase4Evidence.generatedAt,.phase4Evidence.canonical.fetchedAt)' reports/research-phase-audit/latest.json > public/research-data/research-phase-audit.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/research-data/prospective-evaluation.json public/research-data/research-phase-audit.json public/research-data/research-refresh.json
+          git add public/research-data/prospective-evaluation.json public/research-data/research-phase-audit.json public/research-data/research-refresh.json public/research-data/zone-positional-change-points.json public/research-data/zone-joint-positional-interactions.json
           if git diff --cached --quiet; then
             echo "Frozen prospective and phase audit dashboard payloads unchanged; no publication commit required."
           else
