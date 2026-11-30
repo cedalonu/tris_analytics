@@ -84,7 +84,27 @@ Como mínimo operativo inicial, exigir una ventana de confirmación prospectiva 
 La versión actual se etiqueta **V1 experimental**. Su IDA queda **pendiente** hasta completar el benchmark cronológico de la propuesta integrada/meta-mezcla y calcularlo frente al consenso de pools con el mismo presupuesto. No se debe usar el resultado del portafolio congelado de 20 familias como si fuera el desempeño de V1: son sistemas y oportunidades diferentes.
 
 El primer IDA publicado debe incluir una fila por tamaño interno de pool y presupuesto. Se podrá elegir una configuración operativa después de revisar la matriz completa, pero no seleccionar retrospectivamente la combinación más favorable y presentarla como rendimiento general.
+\n## 8. Principio de interpretación\n\nTRIS es un sorteo. La frecuencia histórica no demuestra que un dígito tenga mayor probabilidad futura. El IDA mide desempeño observado de selección bajo un protocolo definido; no demuestra causalidad, ventaja estable ni rentabilidad.\n
 
-## 8. Principio de interpretación
+## 9. Primera medición histórica de V1 (30-11-2026)
 
-TRIS es un sorteo. La frecuencia histórica no demuestra que un dígito tenga mayor probabilidad futura. El IDA mide desempeño observado de selección bajo un protocolo definido; no demuestra causalidad, ventaja estable ni rentabilidad.
+Se recuperó el artefacto del benchmark walk-forward ejecutado sobre 25,985 sorteos (concurso 11033–37017), con 150 objetivos cronológicos muestreados, cinco posiciones, tamaños internos de pool 3/5/8 y presupuestos 2/3/5/8/10.
+
+Para evitar que el presupuesto 10 (que cubre necesariamente los diez dígitos y por tanto produce 100% para todos) infle la métrica, la lectura agregada principal excluye presupuesto 10. En los presupuestos 2/3/5/8, cada variante acumula 9,000 oportunidades de configuración-posicionamiento:
+
+| Variante | Aciertos | Oportunidades | Tasa | IDA histórico vs consenso |
+|---|---:|---:|---:|---:|
+| Consenso 14 pools (baseline) | 4,079 | 9,000 | 45.32% | 100.00 |
+| Meta-mezcla V1 | 3,960 | 9,000 | 44.00% | **97.08** |
+| Adaptativa | 3,993 | 9,000 | 44.37% | 97.89 |
+| Continuidad | 3,954 | 9,000 | 43.93% | 96.94 |
+| Transición | 4,008 | 9,000 | 44.53% | 98.26 |
+| Equilibrio | 3,963 | 9,000 | 44.03% | 97.16 |
+
+**Lectura:** el IDA histórico agregado de la meta-mezcla V1 es **97.08**, es decir, su tasa observada quedó 1.32 puntos porcentuales por debajo del consenso de los 14 pools. En esta evaluación no superó al baseline.
+
+Este agregado es una síntesis descriptiva de una matriz: las oportunidades se repiten entre presupuestos anidados, tamaños de pool y objetivos comunes, por lo que no deben tratarse como 9,000 observaciones independientes para construir un intervalo de confianza global. La inferencia debe apoyarse en comparaciones pareadas por concurso y confirmación temporal independiente.
+
+El benchmark incluyó 150 objetivos reconstruidos cronológicamente, no predicciones congeladas antes de cada sorteo. Por ello **97.08 es IDA-HIST-V1 provisional, no el IDA prospectivo oficial ni una estimación de probabilidad futura**. El baseline queda fijado en 100. La V1 permanece experimental; no se promueve ni se retira solo con esta evaluación.
+
+La matriz por configuración muestra variación: la meta-mezcla alcanzó IDA 101.87 en pool 5/presupuesto 8, pero la diferencia pareada no fue significativa (p=0.4026); en pool 8/presupuesto 8 obtuvo IDA 94.88 (p=0.0060), resultado exploratorio sujeto a comparaciones múltiples. No se seleccionará una configuración aislada como prueba de superioridad.
