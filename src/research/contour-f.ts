@@ -9,6 +9,8 @@ const percentile = (xs:number[]) => {
 export type FrequencyContourRow = {
   digit: Digit;
   level: number;
+  levelMagnitude: number;
+  trendMagnitude: number;
   warming: number;
   cooling: number;
   persistence: number;
@@ -44,6 +46,8 @@ export function buildFrequencyContour(history:Digit[], requestedWindows=[10,20,5
     return {
       digit,
       level:mean(levels),
+      levelMagnitude:mean(levels.map(Math.abs)),
+      trendMagnitude:mean(deltas.map(Math.abs)),
       warming:mean(deltas),
       cooling:-mean(deltas),
       persistence,
