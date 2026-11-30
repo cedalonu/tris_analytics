@@ -10,7 +10,7 @@ export interface ProspectivePerformanceReport {
  method:"prospective-performance-by-config-v1";
  summary:{forecastRecords:number;resolvedRecords:number;pendingRecords:number;groups:number;groupsWithEvidence:number;duplicateForecastIds:number;duplicateOrMismatchedResolutions:number};
  groups:PerformanceGroup[];
- characterization:{method:"tris-ict-positional-density-v1";idealPercent:100;summary:{completeProposals:number;pendingProposals:number;resolvedPositionForecasts:number;pendingPositionForecasts:number;exactReconstructions:number;exactReconstructionRate:number|null;positions:{position:number;hits:number;opportunities:number;rate:number|null}[]};byContest:{targetDrawId:number;hitsByProposal:number[];exactReconstructions:number}[]};
+ characterization:{method:"tris-ict-positional-density-v1";idealPercent:100;summary:{completeProposals:number;pendingProposals:number;resolvedPositionForecasts:number;pendingPositionForecasts:number;exactReconstructions:number;exactReconstructionRate:number|null;expectedRandomExactReconstructions:number;exactReconstructionLift:number|null;expectedRandomICTPercent:number|null;meanCandidateSpaceSize:number|null;minimumCandidateSpaceSize:number|null;maximumCandidateSpaceSize:number|null;positions:{position:number;hits:number;opportunities:number;candidateSlots:number;rate:number|null;expectedRandomRate:number|null}[]};byContest:{targetDrawId:number;hitsByProposal:number[];exactReconstructions:number;expectedRandomExactReconstructions:number;candidateSpaceSizes:number[]}[]};
  limitations:string[];
 }
 function wilson(hits:number,n:number):{lower:number;upper:number}|null {
@@ -50,8 +50,10 @@ export function buildProspectivePerformanceReport(forecasts:FrozenForecast[],res
  }
  const byContest=new Map<number,number[]>();
  const exactByContest=new Map<number,number>();
- const positionHits=Array(5).fill(0);
- let completeProposals=0,pendingProposals=0,resolvedPositionForecasts=0,pendingPositionForecasts=0,exactReconstructions=0;
+ const expectedExactByContest=new Map<number,number>();
+ const candidateSpacesByContest=new Map<number,number[]>();
+ const positionHits=Array(5).fill(0),positionSlots=Array(5).fill(0);
+ let completeProposals=0,pendingProposals=0,resolvedPositionForecasts=0,pendingPositionForecasts=0,exactReconstructions=0,expectedRandomExactReconstructions=0,expectedRandomPositionHits=0;\n const candidateSpaceSizes:number[]=[];
  for(const entries of cohorts.values()){
   const positions=Array.from({length:5},(_,p)=>entries.filter(x=>x.position===p));
   const complete=positions.every(items=>items.length===1);
@@ -64,15 +66,22 @@ export function buildProspectivePerformanceReport(forecasts:FrozenForecast[],res
   const unresolved=ordered.filter(x=>!x.resolution);
   if(unresolved.length){pendingProposals++;pendingPositionForecasts+=unresolved.length;resolvedPositionForecasts+=5-unresolved.length;continue;}
   const positionResults=ordered.map(x=>x.resolution!.candidateHit);
+  const candidateSizes=ordered.map(x=>new Set(x.forecast.prediction).size);
+  const randomPositionRates=candidateSizes.map(size=>size/10);
+  const randomExactProbability=randomPositionRates.reduce((product,rate)=>product*rate,1);
+  const candidateSpace=candidateSizes.reduce((product,size)=>product*size,1);
   const hits=positionResults.reduce((sum,hit)=>sum+(hit?1:0),0);
-  positionResults.forEach((hit,position)=>{if(hit)positionHits[position]++;});
+  positionResults.forEach((hit,position)=>{if(hit)positionHits[position]++;positionSlots[position]+=candidateSizes[position];});
+  expectedRandomPositionHits+=randomPositionRates.reduce((sum,rate)=>sum+rate,0);
+  expectedRandomExactReconstructions+=randomExactProbability;
+  candidateSpaceSizes.push(candidateSpace);
   const drawId=ordered[0].forecast.targetDrawId;
   const list=byContest.get(drawId)??[];
   list.push(hits);byContest.set(drawId,list);
-  if(hits===5){exactReconstructions++;exactByContest.set(drawId,(exactByContest.get(drawId)??0)+1);}
+  if(hits===5){exactReconstructions++;exactByContest.set(drawId,(exactByContest.get(drawId)??0)+1);}\n  expectedExactByContest.set(drawId,(expectedExactByContest.get(drawId)??0)+randomExactProbability);\n  const spaces=candidateSpacesByContest.get(drawId)??[];spaces.push(candidateSpace);candidateSpacesByContest.set(drawId,spaces);
   completeProposals++;resolvedPositionForecasts+=5;
  }
- const characterization={method:"tris-ict-positional-density-v1" as const,idealPercent:100 as const,summary:{completeProposals,pendingProposals,resolvedPositionForecasts,pendingPositionForecasts,exactReconstructions,exactReconstructionRate:completeProposals?exactReconstructions/completeProposals:null,positions:positionHits.map((hits,i)=>({position:i+1,hits,opportunities:completeProposals,rate:completeProposals?hits/completeProposals:null}))},byContest:[...byContest.entries()].sort((a,b)=>a[0]-b[0]).map(([targetDrawId,hitsByProposal])=>({targetDrawId,hitsByProposal,exactReconstructions:exactByContest.get(targetDrawId)??0}))};
+ const characterization={method:"tris-ict-positional-density-v1" as const,idealPercent:100 as const,summary:{completeProposals,pendingProposals,resolvedPositionForecasts,pendingPositionForecasts,exactReconstructions,exactReconstructionRate:completeProposals?exactReconstructions/completeProposals:null,expectedRandomExactReconstructions,exactReconstructionLift:expectedRandomExactReconstructions>0?exactReconstructions/expectedRandomExactReconstructions:null,expectedRandomICTPercent:completeProposals?expectedRandomPositionHits/(5*completeProposals)*100:null,meanCandidateSpaceSize:candidateSpaceSizes.length?candidateSpaceSizes.reduce((a,b)=>a+b,0)/candidateSpaceSizes.length:null,minimumCandidateSpaceSize:candidateSpaceSizes.length?Math.min(...candidateSpaceSizes):null,maximumCandidateSpaceSize:candidateSpaceSizes.length?Math.max(...candidateSpaceSizes):null,positions:positionHits.map((hits,i)=>({position:i+1,hits,opportunities:completeProposals,candidateSlots:positionSlots[i],rate:completeProposals?hits/completeProposals:null,expectedRandomRate:completeProposals?positionSlots[i]/(10*completeProposals):null}))},byContest:[...byContest.entries()].sort((a,b)=>a[0]-b[0]).map(([targetDrawId,hitsByProposal])=>({targetDrawId,hitsByProposal,exactReconstructions:exactByContest.get(targetDrawId)??0,expectedRandomExactReconstructions:expectedExactByContest.get(targetDrawId)??0,candidateSpaceSizes:candidateSpacesByContest.get(targetDrawId)??[]}))};
  const resolvedRecords=groups.reduce((s,g)=>s+g.resolved,0),forecastRecords=uniqueForecasts.length;
  return {method:"prospective-performance-by-config-v1",summary:{forecastRecords,resolvedRecords,pendingRecords:Math.max(0,forecastRecords-resolvedRecords),groups:groups.length,groupsWithEvidence:groups.filter(g=>g.resolved>0).length,duplicateForecastIds:duplicateIds.size,duplicateOrMismatchedResolutions:invalidResolutions},groups,characterization,limitations:["Cada grupo conserva la familia y la configuración congelada exactas; no se mezclan posiciones, modalidades, tamaños de pool ni ventanas diferentes.","Las tasas e intervalos de Wilson son descriptivos y no corrigen selección múltiple ni dependencia temporal entre sorteos.","La diferencia pareada compara los mismos pronósticos resueltos; no demuestra predictibilidad ni ventaja futura.","Los pronósticos pendientes se conservan en el denominador de cobertura, pero no en tasas de acierto.","Los registros duplicados de pronóstico se señalan; para el cálculo se conserva una sola resolución por ID y se evita duplicar la fila dentro del grupo. La auditoría de integridad debe revisarse por separado."]};
 }
