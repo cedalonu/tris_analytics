@@ -21,7 +21,10 @@ const rows:Row[] = raw.map((line,i)=>{
 for(let i=1;i<rows.length;i++) if(rows[i].drawId===rows[i-1].drawId) throw new Error("CONCURSO duplicado "+rows[i].drawId);
 
 const size=Number(process.env.TRIS_CONTOUR_POOL_SIZE??6);
-const minTrain=Number(process.env.TRIS_CONTOUR_MIN_TRAIN??150);
+const minTrain=Math.max(150,Number(process.env.TRIS_CONTOUR_MIN_TRAIN??150));
+const sampleLimit=Math.max(30,Number(process.env.TRIS_CONTOUR_SAMPLE_LIMIT??150));
+const eligible=Array.from({length:Math.max(0,rows.length-minTrain)},(_,o)=>minTrain+o);
+const indices=eligible.length<=sampleLimit?eligible:Array.from({length:sampleLimit},(_,i)=>eligible[Math.floor(i*(eligible.length-1)/(sampleLimit-1))]);
 const methods:ResearchPoolMethod[]=["frequency","long-absence","short-absence","balanced","recent-frequency","balanced-80-20","balanced-70-30"];
 const legacyKeys=["final","p2","p3","p4","p5","p6","p7"] as const;
 const colors=[{name:"red",min:.85},{name:"orange",min:.70},{name:"yellow",min:.50},{name:"green",min:.30},{name:"cyan",min:.15},{name:"blue",min:0}];
@@ -29,7 +32,7 @@ type Acc={n:number;hits:number;zSum:number;byZ:Record<string,{n:number;hits:numb
 const acc=new Map<string,Acc>();
 const get=(key:string)=>{let a=acc.get(key);if(!a){a={n:0,hits:0,zSum:0,byZ:{}};acc.set(key,a);}return a;};
 let evaluatedDraws=0;
-for(let i=minTrain;i<rows.length;i++){
+for(const i of indices){
  const prior=rows.slice(0,i), target=rows[i]; evaluatedDraws++;
  for(let pos=0;pos<5;pos++){
   const hist=prior.map(r=>r.digits[pos]);
@@ -53,9 +56,9 @@ for(let i=minTrain;i<rows.length;i++){
 }
 const wilson=(h:number,n:number)=>{if(!n)return [null,null];const z=1.959963984540054,p=h/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;return [c-m,c+m];};
 const records=[...acc.entries()].map(([key,a])=>{const [pool,position,color]=key.split("|");const [lo,hi]=wilson(a.hits,a.n);return {pool,position,color,n:a.n,hits:a.hits,hitRate:a.hits/a.n,ci95:[lo,hi],meanPrior20Count:a.zSum/a.n,byRawCount:Object.entries(a.byZ).map(([z,v])=>({prior20Count:Number(z),...v,hitRate:v.hits/v.n}))};}).sort((a,b)=>a.pool.localeCompare(b.pool)||a.position.localeCompare(b.position)||colors.findIndex(c=>c.name===a.color)-colors.findIndex(c=>c.name===b.color));
-const summary={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,ignoredFields:["ID"],poolSize:size,minTrain,evaluatedDraws,contourDefinition:"For each target draw and position, count each digit in the prior 20 draws; within each pool×position compute maxZ=max(1,max(count among pool digits)); ratio=count/maxZ; apply UI thresholds unchanged.",thresholds:colors.map(c=>({color:c.name,minRatio:c.min})),records,limitations:["Walk-forward reconstruction from canonical history; not a previously frozen prospective forecast ledger.","Each draw contributes multiple pool/digit observations; observations are dependent. Treat pooled intervals as descriptive, not independent-sample inference.","Color is a deterministic transformation of prior-20 frequency; the comparison must test whether pool-relative normalization adds information beyond that raw count."]};
+const summary={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,ignoredFields:["ID"],poolSize:size,minTrain,sampleLimit,sampledTargets:indices.length,firstTarget:rows[indices[0]]?.drawId,lastTarget:rows[indices.at(-1)??0]?.drawId,evaluatedDraws,contourDefinition:"For each target draw and position, count each digit in the prior 20 draws; within each pool×position compute maxZ=max(1,max(count among pool digits)); ratio=count/maxZ; apply UI thresholds unchanged.",thresholds:colors.map(c=>({color:c.name,minRatio:c.min})),records,limitations:["Walk-forward reconstruction on evenly spaced chronological targets from canonical history; not a previously frozen prospective forecast ledger.","Each draw contributes multiple pool/digit observations; observations are dependent. Treat pooled intervals as descriptive, not independent-sample inference.","Color is a deterministic transformation of prior-20 frequency; the comparison must test whether pool-relative normalization adds information beyond that raw count."]};
 await mkdir(outDir,{recursive:true});
 await writeFile(resolve(outDir,"latest.json"),JSON.stringify(summary,null,2)+"\n");
-const md=["# Contorno Z — validación walk-forward","",`- Histórico: ${rows.length} sorteos (#${rows[0]?.drawId}–#${rows.at(-1)?.drawId})`,`- Pool size: ${size}; entrenamiento mínimo: ${minTrain}; sorteos evaluados: ${evaluatedDraws}`,"- ID ignorado; solo CONCURSO y R1–R5.","- maxZ recalculado por pool y posición, sin cambios en umbrales.","","| Pool | Posición | Color | Observaciones | Aciertos | Tasa | IC95% descriptivo | Conteo medio previo (20) |","|---|---:|---|---:|---:|---:|---:|---:|",...records.map(r=>`| ${r.pool} | ${r.position} | ${r.color} | ${r.n} | ${r.hits} | ${(100*r.hitRate).toFixed(2)}% | ${r.ci95.map(v=>v===null?"n/d":(100*v).toFixed(2)+"%").join("–")} | ${r.meanPrior20Count.toFixed(3)} |`),"","## Limitaciones",...summary.limitations.map(x=>"- "+x)].join("\n")+"\n";
+const md=["# Contorno Z — validación walk-forward","",`- Histórico: ${rows.length} sorteos (#${rows[0]?.drawId}–#${rows.at(-1)?.drawId})`,`- Pool size: ${size}; entrenamiento mínimo: ${minTrain}; objetivos muestreados: ${evaluatedDraws}/${eligible.length} (máximo ${sampleLimit})`,`- Primer/último objetivo: #${summary.firstTarget}–#${summary.lastTarget}`,"- ID ignorado; solo CONCURSO y R1–R5.","- maxZ recalculado por pool y posición, sin cambios en umbrales.","","| Pool | Posición | Color | Observaciones | Aciertos | Tasa | IC95% descriptivo | Conteo medio previo (20) |","|---|---:|---|---:|---:|---:|---:|---:|",...records.map(r=>`| ${r.pool} | ${r.position} | ${r.color} | ${r.n} | ${r.hits} | ${(100*r.hitRate).toFixed(2)}% | ${r.ci95.map(v=>v===null?"n/d":(100*v).toFixed(2)+"%").join("–")} | ${r.meanPrior20Count.toFixed(3)} |`),"","## Limitaciones",...summary.limitations.map(x=>"- "+x)].join("\n")+"\n";
 await writeFile(resolve(outDir,"latest.md"),md);
 console.log(md);
