@@ -8580,6 +8580,183 @@
           "pairedDifference": 0
         }
       ],
+      "characterization": {
+        "method": "tris-ict-positional-density-v1",
+        "idealPercent": 100,
+        "summary": {
+          "completeProposals": 100,
+          "pendingProposals": 333,
+          "resolvedPositionForecasts": 1007,
+          "pendingPositionForecasts": 1158
+        },
+        "byContest": [
+          {
+            "targetDrawId": 37003,
+            "hitsByProposal": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "targetDrawId": 37004,
+            "hitsByProposal": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37005,
+            "hitsByProposal": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37006,
+            "hitsByProposal": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37007,
+            "hitsByProposal": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "targetDrawId": 37008,
+            "hitsByProposal": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37009,
+            "hitsByProposal": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              3,
+              3
+            ]
+          },
+          {
+            "targetDrawId": 37010,
+            "hitsByProposal": [
+              1,
+              0,
+              2,
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37011,
+            "hitsByProposal": [
+              1,
+              0,
+              1,
+              1,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "targetDrawId": 37012,
+            "hitsByProposal": [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37013,
+            "hitsByProposal": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37014,
+            "hitsByProposal": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "targetDrawId": 37015,
+            "hitsByProposal": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              2
+            ]
+          }
+        ]
+      },
       "limitations": [
         "Cada grupo conserva la familia y la configuración congelada exactas; no se mezclan posiciones, modalidades, tamaños de pool ni ventanas diferentes.",
         "Las tasas e intervalos de Wilson son descriptivos y no corrigen selección múltiple ni dependencia temporal entre sorteos.",
