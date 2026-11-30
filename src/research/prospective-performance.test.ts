@@ -21,7 +21,7 @@ test("ICT groups five resolved position forecasts into proposals and preserves z
  assert.ok(Math.abs(out.characterization.summary.expectedRandomExactReconstructions-0.00032)<1e-12);
  assert.equal(out.characterization.summary.meanCandidateSpaceSize,32);
  assert.deepEqual(out.characterization.summary.positions.map(x=>x.hits),[1,0,0,0,0]);
- assert.deepEqual(out.characterization.byContest,[{targetDrawId:501,hitsByProposal:[1],exactReconstructions:0}]);
+ assert.equal(out.characterization.byContest.length,1);assert.equal(out.characterization.byContest[0].targetDrawId,501);assert.deepEqual(out.characterization.byContest[0].hitsByProposal,[1]);assert.equal(out.characterization.byContest[0].exactReconstructions,0);assert.equal(out.characterization.byContest[0].expectedRandomExactReconstructions,0.00032000000000000013);assert.deepEqual(out.characterization.byContest[0].candidateSpaceSizes,[32]);
 });
 test("ICT excludes incomplete or unresolved position cohorts rather than inventing density",()=>{
  const forecasts:FrozenForecast[]=[];
@@ -49,8 +49,8 @@ test("ICT reconstruction counts a complete five-position match separately from p
  assert.equal(out.characterization.summary.exactReconstructions,1);
  assert.equal(out.characterization.summary.exactReconstructionRate,1);
  assert.equal(out.characterization.summary.expectedRandomICTPercent,20);
- assert.equal(out.characterization.summary.expectedRandomExactReconstructions,0.00032);
+ assert.ok(Math.abs(out.characterization.summary.expectedRandomExactReconstructions-0.00032)<1e-12);
  assert.ok(Math.abs((out.characterization.summary.exactReconstructionLift??0)-3125)<1e-8);
  assert.ok(out.characterization.summary.positions.every(x=>x.rate===1&&x.expectedRandomRate===0.2));
- assert.deepEqual(out.characterization.byContest,[{targetDrawId:503,hitsByProposal:[5],exactReconstructions:1}]);
+ assert.equal(out.characterization.byContest.length,1);assert.equal(out.characterization.byContest[0].targetDrawId,503);assert.deepEqual(out.characterization.byContest[0].hitsByProposal,[5]);assert.equal(out.characterization.byContest[0].exactReconstructions,1);assert.ok(Math.abs(out.characterization.byContest[0].expectedRandomExactReconstructions-0.00032)<1e-12);assert.deepEqual(out.characterization.byContest[0].candidateSpaceSizes,[32]);
 });
