@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from "react";
 import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
-import type {AdaptiveProposalOutcome,ProposalKind} from "./research/adaptive-proposal-meta-selector";
+import type {AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
+import type {ProposalKind} from "./research/adaptive-selection-engine";
 import type {Digit,Pos} from "./research-core";
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
@@ -18,7 +19,7 @@ const POSITIONS:Pos[]=[0,1,2,3,4];
  * appended after all five positions have been evaluated.
  */
 function buildRecentEvidence(draws:PoolDraw[],poolSize:number,budget:number){
- const start=Math.max(1,draws.length-20);
+ const start=Math.max(0,draws.length-20);
  const outcomes:AdaptiveProposalOutcome[]=[];
  const byPosition:EvidenceRow[][]=POSITIONS.map(()=>[]);
  const targetDraws=draws.slice(start);
