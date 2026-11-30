@@ -2,6 +2,7 @@ import React,{useMemo,useState} from "react";
 import {buildResearchPool,type ResearchPoolMethod} from "./research-core";
 import {calculateLegacyPools} from "./research/legacy-pool-engine";
 import {buildIntegratedPosition} from "./research/contour-equilibrium-integration";
+import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
 type MethodKey=ResearchPoolMethod;
@@ -42,6 +43,9 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
  const integratedPositions=useMemo(()=>Array.from({length:5},(_,position)=>
   buildIntegratedPosition(sorted.map(draw=>draw.digits[position]) as (0|1|2|3|4|5|6|7|8|9)[],position as 0|1|2|3|4,poolSize)
  ),[sorted,poolSize]);
+ const adaptivePositions=useMemo(()=>Array.from({length:5},(_,position)=>
+  buildAdaptiveSelection(sorted.map(draw=>draw.digits[position]) as (0|1|2|3|4|5|6|7|8|9)[],position as 0|1|2|3|4,poolSize,[2,3,5,8,10])
+ ),[sorted,poolSize]);
  return <section className="space-y-4 rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-4 md:p-5">
   <header className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">Dashboard principal · módulo 01</div><h2 className="mt-1 text-2xl font-bold text-white">Próximo sorteo</h2><p className="mt-1 text-sm text-slate-400">14 salidas posicionales: 7 métodos deterministas + 7 pools históricos</p></div>
    <div className="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"><div className="text-[10px] uppercase tracking-wider text-slate-500">Concurso objetivo</div><div className="text-xl font-black text-cyan-200">{latest?"#"+(latest.drawId+1):"—"}</div><div className="text-[10px] text-slate-500">Corte histórico {latest?"#"+latest.drawId:"no disponible"}</div></div>
@@ -75,6 +79,18 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-500"><span>Votos: pools coincidentes / 14</span><span>Estab.: cercanía a referencia multiventana</span><span>Conv.: cambio de desviación respecto al histórico</span></div>
    </article>)}</div>
    <p className="text-[9px] text-amber-200/70">Experimental: este ranking todavía requiere validación walk-forward y contraste prospectivo. Las flechas Z describen dirección, no indican por sí solas que un dígito deba seleccionarse o descartarse.</p>
+  </section>
+
+  <section className="space-y-3 rounded-xl border border-amber-900/50 bg-slate-950/70 p-3 md:p-4">
+   <div><div className="text-[10px] font-black uppercase tracking-wider text-amber-300">Motor adaptativo · experimental v1</div><h3 className="mt-1 text-sm font-bold text-amber-100">Propuestas por comportamiento de cada posición</h3><p className="mt-1 text-[10px] text-slate-400">El contexto modula la mezcla de señales; ningún contorno ni pool decide por sí solo. Las cinco propuestas son perspectivas comparables, no predicciones calibradas.</p></div>
+   <div className="grid gap-3 xl:grid-cols-2">{adaptivePositions.map((result,position)=><article key={position} className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+    <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-xs font-bold text-amber-200">Posición R{position+1}</h4><span className="text-[9px] text-slate-500">Contexto: {result.context.regime} · confianza descriptiva: {result.context.confidence}</span></div>
+    <div className="mt-2 grid gap-2">{result.proposals.map(proposal=><div key={proposal.kind} className="rounded-md border border-slate-800 bg-slate-950/70 p-2">
+     <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-semibold text-slate-200">{proposal.label}</span><span className="text-[9px] text-slate-500">Top {poolSize}: {proposal.ranking.slice(0,poolSize).map(row=>row.digit).join(" · ")}</span></div>
+     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-500">{proposal.budgets.map(b=><span key={b.size}>N={b.size}: {b.digits.join("")}</span>)}</div>
+    </div>)}</div>
+   </article>)}</div>
+   <p className="text-[9px] text-amber-200/70">La clasificación de régimen es descriptiva y provisional. Se evaluará si la mezcla adaptativa mejora la cobertura en walk-forward frente al consenso de pools y a cada variante por separado.</p>
   </section>
   <footer className="space-y-1 border-t border-slate-800 pt-3 text-[10px] text-slate-500"><p>Los métodos usan la ventana seleccionada. Los pools históricos conservan su regla original (frecuencia en 50 sorteos y co-ocurrencia en los 20 más recientes); sus parámetros no se sustituyen por la ventana de métodos.</p><p>{sorted.length} sorteos disponibles · {latest?.date??"Fecha no informada"} · {snapshotSha256?"SHA-256 "+snapshotSha256.slice(0,16):"Huella no disponible"}</p><p>Las 14 salidas son filtros descriptivos de dígitos, no probabilidades ni garantías de acierto. El próximo concurso usa exclusivamente el histórico anterior al corte mostrado.</p></footer>
  </section>;
