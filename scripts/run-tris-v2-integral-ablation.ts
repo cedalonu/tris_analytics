@@ -101,4 +101,5 @@ const md=[
  "","## Advertencias",...payload.warnings.map(x=>"- "+x)
 ].join("\n")+"\n";
 await writeFile(resolve(outDir,"latest.md"),md);
-const top=results.filter(r=>r.strategy!=="pool-vote-partial").sort((a,b)=>b.liftPp-a.liftPp).slice(0,20).map(r=>({poolSize:r.poolSize,budget:r.budget,strategy:r.strategy,hits:r.hits,tested:r.tested,ida:r.ida,liftPp:r.liftPp,p:r.paired.signPermutationP,holmP:(r as typeof r & {holmP?:number}).holmP}));\nconsole.log(JSON.stringify({draws:rows.length,sampledTargets:indices.length,strategies:new Set(results.map(r=>r.strategy)).size,rows:results.length,outDir,sourceSha256:payload.sourceSha256,top},null,2));
+const top=results.filter(r=>r.strategy!=="pool-vote-partial").sort((a,b)=>b.liftPp-a.liftPp).slice(0,20).map(r=>({poolSize:r.poolSize,budget:r.budget,strategy:r.strategy,hits:r.hits,tested:r.tested,ida:r.ida,liftPp:r.liftPp,p:r.paired.signPermutationP,holmP:(r as typeof r & {holmP?:number}).holmP}));
+console.log(JSON.stringify({draws:rows.length,sampledTargets:indices.length,strategies:new Set(results.map(r=>r.strategy)).size,rows:results.length,outDir,sourceSha256:payload.sourceSha256,top},null,2));
