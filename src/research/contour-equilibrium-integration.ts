@@ -26,6 +26,8 @@ export type SignalBreakdown = {
   poolSupport: number;
   contourLevel: number | null;
   contourMovement: number | null;
+  contourDirection: number | null;
+  equilibriumBias: number;
   equilibriumStability: number;
   equilibriumConvergence: number;
   compositeScore: number;
@@ -103,28 +105,47 @@ export function buildIntegratedPosition(
     });
     return movements.length ? mean(movements) : null;
   });
+  const contourDirection: (number|null)[] = DIGITS.map(digit => {
+    const movements = INTEGRATED_POOL_IDS.flatMap(id => {
+      const pool = pools[id];
+      if (!pool.includes(digit) || !pool.length || previous.length < 2) return [];
+      const maxCurrent = Math.max(1,...pool.map(n=>currentCounts[n]));
+      const maxPrevious = Math.max(1,...pool.map(n=>previousCounts[n]));
+      return [currentCounts[digit]/maxCurrent-previousCounts[digit]/maxPrevious];
+    });
+    return movements.length ? mean(movements) : null;
+  });
 
   const fullRate = history.length ? history.length/10/history.length : 0.1;
   const empiricalRates = DIGITS.map(d => history.length ? history.filter(x=>x===d).length/history.length : fullRate);
-  const deviationsByWindow = DIGITS.map(digit => windows.map(window => {
-    const sample = history.slice(-window);
+  const deviationFor = (sample: Digit[], digit: Digit, p: number) => {
     if (sample.length < 2) return null;
-    const p = empiricalRates[digit];
     const observed = sample.filter(x=>x===digit).length;
     const expected = sample.length*p;
     const variance = sample.length*p*(1-p);
     return variance > 0 ? (observed-expected)/Math.sqrt(variance) : 0;
-  }));
+  };
+  const currentDeviations = DIGITS.map(digit => windows.map(window =>
+    deviationFor(history.slice(-window),digit,empiricalRates[digit]),
+  ));
+  const priorDeviations = DIGITS.map(digit => windows.map(window =>
+    deviationFor(history.slice(-2*window,-window),digit,empiricalRates[digit]),
+  ));
+  const equilibriumBias = DIGITS.map((_,digit) => {
+    const deviations = currentDeviations[digit].filter((v):v is number=>v!==null);
+    return mean(deviations);
+  });
   const equilibriumStability = DIGITS.map((_,digit) => {
-    const deviations = deviationsByWindow[digit].filter((v):v is number=>v!==null);
+    const deviations = currentDeviations[digit].filter((v):v is number=>v!==null);
     return 1/(1+mean(deviations.map(Math.abs)));
   });
   const equilibriumConvergence = DIGITS.map((_,digit) => {
-    const values = deviationsByWindow[digit].filter((v):v is number=>v!==null);
-    if (values.length < 2) return 0.5;
-    const older = Math.abs(values[values.length-2]);
-    const newer = Math.abs(values[values.length-1]);
-    return clamp01(0.5 + (older-newer)/4);
+    const changes = currentDeviations[digit].flatMap((current,index) => {
+      const previousValue = priorDeviations[digit][index];
+      if (current===null || previousValue===null) return [];
+      return [Math.abs(previousValue)-Math.abs(current)];
+    });
+    return changes.length ? clamp01(0.5+mean(changes)/4) : 0.5;
   });
 
   const rawComponents = [
@@ -143,6 +164,8 @@ export function buildIntegratedPosition(
     poolSupport: poolVotes[index]/INTEGRATED_POOL_IDS.length,
     contourLevel: contourLevel[index],
     contourMovement: contourMovement[index],
+    contourDirection: contourDirection[index],
+    equilibriumBias: equilibriumBias[index],
     equilibriumStability: equilibriumStability[index],
     equilibriumConvergence: equilibriumConvergence[index],
     compositeScore: rankedComponents.reduce((sum,component,i)=>sum+component[index]*weightValues[i],0),
