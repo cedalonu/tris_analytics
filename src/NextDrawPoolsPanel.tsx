@@ -89,8 +89,12 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
      <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-semibold text-slate-200">{proposal.label}</span><span className="text-[9px] text-slate-500">Top {poolSize}: {proposal.ranking.slice(0,poolSize).map(row=>row.digit).join(" · ")}</span></div>
      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-500">{proposal.budgets.map(b=><span key={b.size}>N={b.size}: {b.digits.join("")}</span>)}</div>
     </div>)}</div>
+    <div className="mt-2 rounded-md border border-amber-900/50 bg-amber-950/20 p-2">
+     <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-[10px] font-semibold text-amber-200">Mezcla de las cinco estrategias</span><span className="text-[9px] text-slate-500">Ensamble uniforme inicial · sin memoria prospectiva</span></div>
+     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-slate-400">{result.metaBudgets.map(b=><span key={b.size}>N={b.size}: {b.digits.join("")}</span>)}</div>
+    </div>
    </article>)}</div>
-   <p className="text-[9px] text-amber-200/70">La clasificación de régimen es descriptiva y provisional. Se evaluará si la mezcla adaptativa mejora la cobertura en walk-forward frente al consenso de pools y a cada variante por separado.</p>
+   <p className="text-[9px] text-amber-200/70">La clasificación de régimen es descriptiva y provisional. La mezcla mostrada es uniforme mientras no se conecte evidencia prospectiva resuelta; el evaluador walk-forward estudia si el aprendizaje de pesos aporta cobertura adicional.</p>
   </section>
   <footer className="space-y-1 border-t border-slate-800 pt-3 text-[10px] text-slate-500"><p>Los métodos usan la ventana seleccionada. Los pools históricos conservan su regla original (frecuencia en 50 sorteos y co-ocurrencia en los 20 más recientes); sus parámetros no se sustituyen por la ventana de métodos.</p><p>{sorted.length} sorteos disponibles · {latest?.date??"Fecha no informada"} · {snapshotSha256?"SHA-256 "+snapshotSha256.slice(0,16):"Huella no disponible"}</p><p>Las 14 salidas son filtros descriptivos de dígitos, no probabilidades ni garantías de acierto. El próximo concurso usa exclusivamente el histórico anterior al corte mostrado.</p></footer>
  </section>;
