@@ -36,6 +36,8 @@ export interface MetaSelectorOptions {
   minimumContextObservations?:number;
   explorationFloor?:number;
   maximumWeight?:number;
+  /** Skip validation only for internally generated, already-validated chronological outcomes. */
+  skipValidation?:boolean;
 }
 export const PROPOSAL_KINDS:ProposalKind[]=["adaptive","continuity","transition","equilibrium","pool-consensus"];
 const uniform=()=>Object.fromEntries(PROPOSAL_KINDS.map(k=>[k,1/PROPOSAL_KINDS.length])) as Record<ProposalKind,number>;
@@ -75,10 +77,12 @@ export function selectAdaptiveProposalWeights(
  if(!Number.isFinite(priorStrength)||priorStrength<=0||!Number.isFinite(halfLife)||halfLife<=0||
    !Number.isInteger(minimum)||!Number.isFinite(exploration)||exploration<0||exploration>1||
    !Number.isFinite(maximum)||maximum<1/5||maximum>1)throw new Error("invalid proposal meta-selector options");
- const seen=new Set<string>();
- for(const row of outcomes){validateOutcome(row);if(row.targetDrawId>=query.beforeDrawId)throw new Error("future or target outcome cannot influence proposal weights");
-  const key=[row.targetDrawId,row.position,row.poolSize,row.budget,row.kind].join("|");
-  if(seen.has(key))throw new Error("duplicate proposal outcome "+key);seen.add(key);
+ if(!options.skipValidation){
+  const seen=new Set<string>();
+  for(const row of outcomes){validateOutcome(row);if(row.targetDrawId>=query.beforeDrawId)throw new Error("future or target outcome cannot influence proposal weights");
+   const key=[row.targetDrawId,row.position,row.poolSize,row.budget,row.kind].join("|");
+   if(seen.has(key))throw new Error("duplicate proposal outcome "+key);seen.add(key);
+  }
  }
  const base=outcomes.filter(r=>r.position===query.position&&r.poolSize===query.poolSize&&r.budget===query.budget);
  const exact=base.filter(r=>r.regime===query.regime);
