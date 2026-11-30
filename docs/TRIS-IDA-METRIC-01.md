@@ -81,9 +81,9 @@ Como mínimo operativo inicial, exigir una ventana de confirmación prospectiva 
 
 ## 7. Línea base V1
 
-La versión actual se etiqueta **V1 experimental**. Su IDA queda **pendiente** hasta completar el benchmark cronológico de la propuesta integrada/meta-mezcla y calcularlo frente al consenso de pools con el mismo presupuesto. No se debe usar el resultado del portafolio congelado de 20 familias como si fuera el desempeño de V1: son sistemas y oportunidades diferentes.
+La versión actual se etiqueta **V1 experimental**. Su primera medición histórica está publicada en la sección 9: IDA-HIST-V1 = **97.08** frente al consenso de los 14 pools. Este valor es provisional y reconstruido; no es el IDA prospectivo oficial ni una probabilidad futura. No se debe usar el resultado del portafolio congelado de 20 familias como si fuera el desempeño de V1: son sistemas y oportunidades diferentes.
 
-El primer IDA publicado debe incluir una fila por tamaño interno de pool y presupuesto. Se podrá elegir una configuración operativa después de revisar la matriz completa, pero no seleccionar retrospectivamente la combinación más favorable y presentarla como rendimiento general.
+La matriz por tamaño interno de pool y presupuesto debe conservarse completa. No seleccionar retrospectivamente la combinación más favorable y presentarla como rendimiento general.
 \n## 8. Principio de interpretación\n\nTRIS es un sorteo. La frecuencia histórica no demuestra que un dígito tenga mayor probabilidad futura. El IDA mide desempeño observado de selección bajo un protocolo definido; no demuestra causalidad, ventaja estable ni rentabilidad.\n
 
 ## 9. Primera medición histórica de V1 (30-11-2026)
