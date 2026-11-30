@@ -1,15 +1,15 @@
 name: Research core checks
 on:
   push:
-    branches: [research-core-v1, research-integrated-portfolio-evidence]
+    branches: [research-core-v1, research-integrated-portfolio-evidence, research-complementarity-budget-curves-v1]
     paths:
       - 'src/research/**'
-      - 'scripts/run-tris-complementarity-selector-*.ts'
+      - 'scripts/run-tris-complementarity-selector-*.ts'\n      - 'scripts/run-tris-complementarity-budget-curves.ts'
       - 'package.json'
       - 'tsconfig.json'
       - '.github/workflows/research-checks.yml'
   pull_request:
-    branches: [research-core-v1]
+    branches: [research-core-v1, research-complementarity-selector-v2]
     paths:
       - 'src/research/**'
       - 'scripts/run-tris-complementarity-selector-*.ts'
