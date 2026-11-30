@@ -60,8 +60,9 @@ export function buildIntegratedPosition(
   history: Digit[],
   position: Pos,
   poolSize: number,
-  options: { contourWindow?: number; equilibriumWindows?: number[]; weights?: Partial<SignalWeights> } = {},
+  options: { contourWindow?: number; equilibriumWindows?: number[]; weights?: Partial<SignalWeights>; globalCounts?: number[]; historyCount?: number } = {},
 ): IntegratedPosition {
+  const historyCount = options.historyCount ?? history.length;
   const k = Math.max(1, Math.min(10, Math.floor(poolSize)));
   const contourWindow = Math.max(2, Math.floor(options.contourWindow ?? 20));
   const windows = [...new Set((options.equilibriumWindows ?? [20,50,100,200]).map(w=>Math.max(2,Math.floor(w))))].sort((a,b)=>a-b);
@@ -69,7 +70,7 @@ export function buildIntegratedPosition(
   const methods = RESEARCH_POOL_METHODS as ResearchPoolMethod[];
   const researchPools = Object.fromEntries(methods.map(method => [
     method,
-    buildResearchPool(history, method, k, Math.max(50, windows[windows.length-1] ?? 200)),
+    buildResearchPool(history, method, k, Math.max(50, windows[windows.length-1] ?? 200), options.globalCounts),
   ])) as Record<ResearchPoolMethod, Digit[]>;
   const legacy = calculateLegacyPools(history.map(digit => ({win:[digit]})), k);
   const pools = {
@@ -116,8 +117,8 @@ export function buildIntegratedPosition(
     return movements.length ? mean(movements) : null;
   });
 
-  const fullRate = history.length ? history.length/10/history.length : 0.1;
-  const empiricalRates = DIGITS.map(d => history.length ? history.filter(x=>x===d).length/history.length : fullRate);
+  const fullRate = historyCount ? 0.1 : 0.1;
+  const empiricalRates = DIGITS.map(d => historyCount ? (options.globalCounts?.[d] ?? history.filter(x=>x===d).length)/historyCount : fullRate);
   const deviationFor = (sample: Digit[], digit: Digit, p: number) => {
     if (sample.length < 2) return null;
     const observed = sample.filter(x=>x===digit).length;
@@ -172,7 +173,7 @@ export function buildIntegratedPosition(
   })).sort((a,b)=>b.compositeScore-a.compositeScore||a.digit-b.digit);
 
   return {
-    position, poolSize:k, historyCount:history.length, pools, ranking, windows, contourWindow,
+    position, poolSize:k, historyCount, pools, ranking, windows, contourWindow,
     warnings: [
       "Exploratory ranking overlay; it does not establish calibrated probabilities or guarantee a draw outcome.",
       "Contour Z is normalized independently within each pool and position; color ratios must not be compared as absolute counts across pools.",
