@@ -25,7 +25,7 @@ const evalN=Math.min(1000,draws.length),start=draws.length-evalN,prelude=Math.mi
 if(evalN<500)console.warn("DIAGNOSTIC ONLY: fewer than 500 eligible evaluation draws.");
 const pool=3,budget=1,historyWindow=400,metaWindow=180;
 const outcomesByPosition:AdaptiveProposalOutcome[][]=Array.from({length:5},()=>[]);
-const records:{drawId:number;position:number;actual:Digit;hits:Record<Method,boolean>;rank:Record<Method,Digit>;priorMode:Digit;uniformHit:boolean}[]=[];
+const records:{drawId:number;position:number;actual:Digit;hits:Record<Method,boolean>;rank:Record<Method,Digit>;priorMode:Digit;priorModeHit:boolean}[]=[];
 const globalCounts:Array<number[]>=Array.from({length:5},()=>Array(10).fill(0));
 for(let i=buildStart;i<draws.length;i++){
  const target=draws[i],pending:AdaptiveProposalOutcome[][]=Array.from({length:5},()=>[]);
@@ -36,7 +36,7 @@ for(let i=buildStart;i<draws.length;i++){
   const hits=Object.fromEntries(methods.map(m=>[m,rank[m]===target.digits[p]])) as Record<Method,boolean>;
   if(i>=start){
    const counts=globalCounts[p],max=Math.max(...counts),priorMode=counts.indexOf(max);
-   records.push({drawId:target.drawId,position:p,actual:target.digits[p],hits,rank,priorMode,uniformHit:true});
+   records.push({drawId:target.drawId,position:p,actual:target.digits[p],hits,rank,priorMode,priorModeHit:target.digits[p]===priorMode});
   }
   for(const kind of ["adaptive","continuity","transition","equilibrium","pool-consensus"] as ProposalKind)pending[p].push({targetDrawId:target.drawId,position:p,poolSize:pool,budget,regime:result.context.regime,kind,hit:rank[kind]===target.digits[p],baselineHit:rank["pool-consensus"]===target.digits[p]});
  }
@@ -47,7 +47,7 @@ function binomTail(k:number,n:number,p:number){let sum=0;for(let j=k;j<=n;j++){l
 function wilson(k:number,n:number){const z=1.959963984540054,ph=k/n,den=1+z*z/n,center=(ph+z*z/(2*n))/den,half=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/den;return {low:center-half,high:center+half};}
 function exactDiscordantWins(w:number,l:number){const d=w+l;if(!d)return 1;let p=0;for(let k=w;k<=d;k++){let c=1;for(let a=1;a<=k;a++)c=c*(d-a+1)/a;p+=c*Math.pow(.5,d);}return Math.min(1,p);}
 function holm(ps:number[]){const ord=ps.map((p,i)=>({p,i})).sort((a,b)=>a.p-b.p),adj=Array(ps.length).fill(1);let running=0;for(let r=0;r<ord.length;r++){running=Math.max(running,Math.min(1,(ord.length-r)*ord[r].p));adj[ord[r].i]=running;}return adj;}
-const summaries=methods.map(m=>{const hits=records.filter(r=>r.hits[m]).length,base=records.filter(r=>r.rank[m]===r.priorMode).length;const wins=records.filter(r=>r.hits[m]&&!r.hits["pool-consensus"]).length,losses=records.filter(r=>!r.hits[m]&&r.hits["pool-consensus"]).length;const blocks=Array.from({length:10},(_,b)=>{const lo=Math.floor(b*n/10),hi=Math.floor((b+1)*n/10),slice=records.slice(lo,hi);const h=slice.filter(r=>r.hits[m]).length;return {block:b+1,fromDraw:slice[0]?.drawId,toDraw:slice.at(-1)?.drawId,n:slice.length,hits:h,rate:h/slice.length};});return {method:m,label:labels[m],hits,n,rate:hits/n,uniformRate:.1,diffUniformPp:100*(hits/n-.1),uniformPExact:binomTail(hits,n,.1),priorModeHits:records.filter(r=>r.rank[m]===r.priorMode).length,priorModeRate:base/n,pairedMcNemarWins:wins,pairedMcNemarLosses:losses,pairedPExact:exactDiscordantWins(wins,losses),ci95:wilson(hits,n),blocks,positiveBlocks:blocks.filter(b=>b.rate>.1).length});});
+const summaries=methods.map(m=>{const hits=records.filter(r=>r.hits[m]).length,base=records.filter(r=>r.rank[m]===r.priorMode).length;const wins=records.filter(r=>r.hits[m]&&!r.hits["pool-consensus"]).length,losses=records.filter(r=>!r.hits[m]&&r.hits["pool-consensus"]).length;const blocks=Array.from({length:10},(_,b)=>{const lo=Math.floor(b*n/10),hi=Math.floor((b+1)*n/10),slice=records.slice(lo,hi);const h=slice.filter(r=>r.hits[m]).length;return {block:b+1,fromDraw:slice[0]?.drawId,toDraw:slice.at(-1)?.drawId,n:slice.length,hits:h,rate:h/slice.length};});return {method:m,label:labels[m],hits,n,rate:hits/n,uniformRate:.1,diffUniformPp:100*(hits/n-.1),uniformPExact:binomTail(hits,n,.1),priorModeHits:records.filter(r=>r.priorModeHit).length,priorModeRate:base/n,pairedMcNemarWins:wins,pairedMcNemarLosses:losses,pairedPExact:exactDiscordantWins(wins,losses),ci95:wilson(hits,n),blocks,positiveBlocks:blocks.filter(b=>b.rate>.1).length});});
 const adj=holm(summaries.map(s=>s.uniformPExact));summaries.forEach((s,i)=>s.holmP=adj[i]);
 const byDraw=Array.from(new Set(records.map(r=>r.drawId))).map(drawId=>{const rr=records.filter(r=>r.drawId===drawId);return {drawId,hitCount:Object.fromEntries(methods.map(m=>[m,rr.filter(r=>r.hits[m]).length]))};});
 const drawDistribution=Object.fromEntries(methods.map(m=>[m,Object.fromEntries(Array.from({length:6},(_,k)=>[k,byDraw.filter(d=>d.hitCount[m]===k).length]))]));
