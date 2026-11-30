@@ -49,75 +49,57 @@ function buildRecentEvidence(draws:PoolDraw[],poolSize:number,budget:number){
  return {byPosition,drawCount:targetDraws.length,trainingCount:Math.max(0,draws.length-targetDraws.length)};
 }
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
- const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5);
+ const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false);
+ const [ictReport,setIctReport]=useState<any>(null),[ictError,setIctError]=useState("");
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
  const adaptive=useMemo(()=>POSITIONS.map(position=>buildAdaptiveSelection(
-  sorted.map(draw=>draw.digits[position] as Digit),position,poolSize,[budget]
-  // The live dashboard has no frozen prospective ledger yet. Until one exists,
-  // meta-weights remain uniform rather than learning from reconstructed outcomes.
-  ,undefined
+  sorted.map(draw=>draw.digits[position] as Digit),position,poolSize,[budget],undefined
  )),[sorted,poolSize,budget]);
  const evidence=useMemo(()=>buildRecentEvidence(sorted,poolSize,budget),[sorted,poolSize,budget]);
- const versions=[{id:"V1",name:"Motor adaptativo multifactorial",status:"experimental"}];
- return <section className="space-y-4 rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-4 md:p-5">
-  <header className="flex flex-wrap items-start justify-between gap-3">
-   <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">TRIS · propuestas del algoritmo</div>
-    <h2 className="mt-1 text-2xl font-bold text-white">Próximo sorteo</h2>
-    <p className="mt-1 text-sm text-slate-400">Una salida integrada por posición; los 14 pools, Contorno Z y equilibrio funcionan como evidencia interna del motor.</p>
-   </div>
-   <div className="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"><div className="text-[10px] uppercase tracking-wider text-slate-500">Concurso objetivo</div>
-    <div className="text-xl font-black text-cyan-200">{latest?"#"+(latest.drawId+1):"—"}</div>
-    <div className="text-[10px] text-slate-500">Corte #{latest?.drawId??"—"}</div>
+ useEffect(()=>{let live=true;fetch("./research-data/prospective-evaluation.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Informe ICT no publicado");return r.json();}).then(payload=>{if(live){const report=payload.result??payload;const p=report.performance??report.result?.performance;if(p?.characterization?.method!=="tris-ict-positional-density-v1")throw new Error("El informe no contiene detalle granular compatible con ICT");setIctReport(p.characterization);setIctError("");}}).catch(e=>{if(live)setIctError(e instanceof Error?e.message:"No se pudo cargar ICT");});return()=>{live=false};},[]);
+ const ictRows=Array.isArray(ictReport?.byContest)?ictReport.byContest:[];
+ const validRows=ictRows.filter((r:any)=>Array.isArray(r.hitsByProposal)&&r.hitsByProposal.every((h:any)=>Number.isInteger(h)&&h>=0&&h<=5));
+ const proposalCount=validRows.reduce((n:number,r:any)=>n+r.hitsByProposal.length,0);
+ const hitCount=validRows.reduce((n:number,r:any)=>n+r.hitsByProposal.reduce((a:number,b:number)=>a+b,0),0);
+ const ict=proposalCount?100*hitCount/(5*proposalCount):null;
+ const contained=validRows.reduce((n:number,r:any)=>n+r.hitsByProposal.filter((h:number)=>h===5).length,0);
+ const pending=Number(ictReport?.summary?.pendingProposals??0);
+ const expected=ictReport?.summary?.expectedRandomICTPercent;
+ const proposed=adaptive.map(result=>result.metaBudgets.find(b=>b.size===budget)?.digits??[]);
+ const guide=proposed.map(pool=>pool[0]??"—").join("");
+ return <section className="flex h-full min-h-0 flex-col gap-2 overflow-hidden rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-2.5 md:p-3">
+  <header className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+   <div className="min-w-0"><div className="text-[9px] font-black uppercase tracking-[.2em] text-cyan-300">TRIS · centro de propuestas</div><h2 className="text-lg font-black leading-tight text-white">Próximo sorteo <span className="text-cyan-200">#{latest?latest.drawId+1:"—"}</span></h2><p className="text-[10px] text-slate-500">Motor multifactorial V1 · corte histórico #{latest?.drawId??"—"} · {sorted.length.toLocaleString("es-MX")} sorteos</p></div>
+   <div className="flex flex-wrap items-center justify-end gap-2">
+    <label className="text-[10px] text-slate-300">Pool <select value={poolSize} onChange={e=>setPoolSize(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+    <label className="text-[10px] text-slate-300">Candidatos <select value={budget} onChange={e=>setBudget(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+    <button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
    </div>
   </header>
-  <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-   <label className="text-xs text-slate-300">Tamaño interno de pool <select value={poolSize} onChange={e=>setPoolSize(Number(e.target.value))} className="ml-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-   <label className="text-xs text-slate-300">Dígitos propuestos <select value={budget} onChange={e=>setBudget(Number(e.target.value))} className="ml-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-   <span className={sourceVerified?"ml-auto text-[10px] text-emerald-300":"ml-auto text-[10px] text-amber-300"}>{sourceVerified?"Fuente canónica verificada":"Fuente no verificada · salida provisional"}</span>
+  <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-5">
+   <div className="rounded-lg border border-violet-700/60 bg-violet-950/30 px-2 py-1.5"><div className="text-[9px] uppercase tracking-wider text-violet-300">ICT observado</div><div className="text-xl font-black leading-tight text-violet-100">{ict===null?"—":ict.toFixed(2)+"%"}</div><div className="text-[9px] text-slate-400">{ict===null?(ictError||"Cargando informe…"):"Densidad posicional"}</div></div>
+   <div className="rounded-lg border border-emerald-800/60 bg-emerald-950/20 px-2 py-1.5"><div className="text-[9px] uppercase tracking-wider text-emerald-300">Ideal teórico</div><div className="text-xl font-black leading-tight text-emerald-100">100%</div><div className="text-[9px] text-slate-400">5/5 en cada propuesta</div></div>
+   <div className="rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5"><div className="text-[9px] uppercase tracking-wider text-slate-400">Propuestas resueltas</div><div className="text-xl font-black leading-tight text-white">{proposalCount.toLocaleString("es-MX")}</div><div className="text-[9px] text-slate-500">Desglose disponible</div></div>
+   <div className="rounded-lg border border-fuchsia-800/60 bg-fuchsia-950/20 px-2 py-1.5"><div className="text-[9px] uppercase tracking-wider text-fuchsia-300">Cobertura 5/5</div><div className="text-xl font-black leading-tight text-fuchsia-100">{contained.toLocaleString("es-MX")}</div><div className="text-[9px] text-slate-400">{typeof expected==="number"?"Azar comparable ICT "+expected.toFixed(2)+"%":"Sin referencia cargada"}</div></div>
+   <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 px-2 py-1.5"><div className="text-[9px] uppercase tracking-wider text-amber-300">Pendientes</div><div className="text-xl font-black leading-tight text-amber-100">{pending.toLocaleString("es-MX")}</div><div className="text-[9px] text-slate-400">No se cuentan como fallos</div></div>
   </div>
-  <section className="space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold text-cyan-100">Propuesta integrada vigente · {versions[0].id}</h3><p className="text-[10px] text-slate-500">{versions[0].name} · {budget} candidatos por posición · histórico hasta #{latest?.drawId??"—"}</p></div>
-    <span className="rounded-full border border-amber-700/50 px-2 py-1 text-[10px] text-amber-200">En revisión · experimental</span>
+  <section className="flex min-h-0 flex-1 flex-col justify-center rounded-xl border border-cyan-800/40 bg-[#06101c] p-2.5 md:p-3">
+   <div className="mb-2 flex shrink-0 items-center justify-between gap-2"><div><div className="text-[9px] font-black uppercase tracking-[.18em] text-cyan-300">Propuesta central · mezcla meta-adaptativa</div><div className="text-[10px] text-slate-500">{budget} candidatos por posición · los 14 pools y contornos son señales internas, no reglas aisladas</div></div><span className="rounded-full border border-amber-700/50 px-2 py-1 text-[9px] text-amber-200">Experimental · V1</span></div>
+   <div className="flex shrink-0 items-center justify-center gap-2 py-1 md:gap-4">
+    {proposed.map((pool,p)=><div key={p} className="flex min-w-0 flex-1 flex-col items-center rounded-lg border border-violet-700/40 bg-violet-950/20 px-1 py-2"><div className="text-[10px] font-black text-violet-200">R{p+1}</div><div className="mt-1 flex flex-wrap justify-center gap-1">{pool.map(d=><span key={d} className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-violet-400/40 bg-violet-500/15 font-mono text-sm font-black text-violet-100">{d}</span>)}</div><div className="mt-1 text-[9px] text-slate-500">Candidatos</div></div>)}
    </div>
-   <div className="grid gap-3 xl:grid-cols-2">{adaptive.map((result,position)=>{
-    const proposal=result.proposals.find(p=>p.kind==="adaptive");
-    const mixture=result.metaBudgets.find(b=>b.size===budget);
-    return <article key={position} className="rounded-xl border border-cyan-900/50 bg-slate-950/70 p-3 md:p-4">
-     <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-cyan-200">R{position+1}</h4><span className="text-[9px] text-slate-500">{result.context.regime} · contexto {result.context.confidence}</span></div>
-     <div className="mt-2 flex flex-wrap gap-2">{(mixture?.digits??[]).map(d=><span key={d} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-violet-400/40 bg-violet-500/15 font-mono text-base font-black text-violet-100">{d}</span>)}</div>
-     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2"><span className="text-[10px] font-semibold text-cyan-200">Referencia · variante adaptativa</span><span className="text-[9px] text-slate-500">Comparador del motor V1</span></div>
-     <div className="mt-1 flex flex-wrap gap-2">{(proposal?.budgets.find(b=>b.size===budget)?.digits??[]).map(d=><span key={d} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-500/10 font-mono text-xs font-bold text-cyan-100">{d}</span>)}</div>
-    </article>;
-   })}</div>
-   <p className="text-[10px] text-slate-500">Las variantes de continuidad, transición, equilibrio y consenso se conservan para revisión y comparación en la evidencia inferior; no se presentan como cinco pronósticos independientes.</p>
-  </section>
-  <section className="space-y-3 rounded-xl border border-emerald-900/50 bg-slate-950/70 p-3 md:p-4">
-   <div><div className="text-[10px] font-black uppercase tracking-wider text-emerald-300">Revisión de propuestas · ventana móvil</div><h3 className="mt-1 text-sm font-bold text-emerald-100">Evidencia de los últimos {evidence.drawCount} sorteos</h3>
-    <p className="mt-1 text-[10px] text-slate-400">Cada posición se evalúa por separado. Un acierto significa que el dígito ganador de esa posición estaba dentro de los {budget} candidatos propuestos antes del sorteo.</p>
+   <div className="mt-2 flex shrink-0 flex-wrap items-center justify-center gap-3 border-t border-cyan-900/50 pt-2">
+    <div className="text-center"><div className="text-[9px] uppercase tracking-wider text-slate-500">Línea guía · primer candidato de cada posición</div><div className="font-mono text-2xl font-black tracking-[.35em] text-cyan-200">{guide}</div></div>
+    <div className="text-[9px] text-slate-500">No es un boleto único ni una probabilidad estimada; representa la primera opción posicional de cada conjunto.</div>
    </div>
-   {evidence.drawCount===0?<p className="text-xs text-amber-200">No hay sorteos suficientes para construir la ventana de revisión.</p>:<div className="space-y-4">{evidence.byPosition.map((rows,position)=>{
-    const names=[...KINDS,"mixture"];
-    return <article key={position} className="rounded-lg border border-slate-800 bg-slate-900/60 p-3">
-     <h4 className="mb-2 text-xs font-bold text-emerald-200">Posición R{position+1} · {rows.length} sorteos</h4>
-     <div className="grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">{names.map(kind=>{
-      const hits=rows.filter(row=>row.hits[kind]).length;
-      const pct=rows.length?100*hits/rows.length:0;
-      return <div key={kind} className="rounded-md border border-slate-800 bg-slate-950/70 p-2">
-       <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold text-slate-200">{LABELS[kind]}</span><span className="font-mono text-xs font-bold text-emerald-200">{hits}/{rows.length}</span></div>
-       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-emerald-500" style={{width:pct+"%"}}/></div>
-       <div className="mt-1 text-right text-[9px] text-slate-500">{pct.toFixed(1)}% de cobertura</div>
-      </div>;
-     })}</div>
-     <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[560px] text-[9px]"><thead><tr className="text-slate-500"><th className="p-1 text-left">Concurso</th><th className="p-1">Ganador</th>{names.map(k=><th key={k} className="p-1">{LABELS[k]}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.drawId} className="border-t border-slate-800/70 text-center"><td className="p-1 text-left text-slate-400">#{row.drawId}</td><td className="p-1 font-mono font-bold text-white">{row.actual}</td>{names.map(k=><td key={k} className="p-1">{row.hits[k]?<span className="text-emerald-300">✓</span>:<span className="text-slate-700">·</span>}</td>)}</tr>)}</tbody></table></div>
-    </article>;
-   })}</div>}
-   <p className="text-[9px] text-amber-200/70">Revisión histórica reconstruida, no registro prospectivo congelado. La mezcla meta-adaptativa se actualiza dentro de la ventana solo con sorteos anteriores; la primera observación no tiene historial de aprendizaje. Estos porcentajes miden cobertura retrospectiva y no son probabilidades futuras.</p>
+   <div className="mt-2 grid shrink-0 grid-cols-5 gap-1 border-t border-slate-800 pt-2">{adaptive.map((result,p)=>{const reference=result.proposals.find(x=>x.kind==="adaptive")?.budgets.find(x=>x.size===budget)?.digits??[];return <div key={p} className="min-w-0 text-center"><div className="text-[9px] font-bold text-cyan-300">R{p+1} · {result.context.regime}</div><div className="mt-1 flex flex-wrap justify-center gap-0.5">{reference.map(d=><span key={d} className="rounded border border-cyan-800/60 px-1.5 py-0.5 font-mono text-[10px] text-cyan-100">{d}</span>)}</div><div className="mt-0.5 text-[8px] text-slate-600">Variante adaptativa</div></div>})}</div>
   </section>
-  <footer className="space-y-1 border-t border-slate-800 pt-3 text-[10px] text-slate-500">
-   <p>Versionado de revisión: V1 · motor multifactorial adaptativo. Los cambios futuros se publicarán como V2, V3… y se compararán con la misma ventana, los mismos presupuestos y el mismo corte histórico.</p>
-   <p>{sorted.length} sorteos disponibles · {latest?.date??"Fecha no informada"} · {snapshotSha256?"SHA-256 "+snapshotSha256.slice(0,16):"Huella no disponible"}</p>
-   <p>Los 14 pools y los contornos permanecen como componentes del algoritmo; no son reglas determinantes. Ninguna versión se declara mejor sin validación cronológica y seguimiento prospectivo.</p>
-  </footer>
+  <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-1 text-[9px] text-slate-500"><span className={sourceVerified?"text-emerald-300":"text-amber-300"}>{sourceVerified?"Fuente canónica verificada":"Fuente no verificada · salida provisional"}</span><span>SHA-256 {snapshotSha256?snapshotSha256.slice(0,16):"no disponible"} · ICT calculado solo con propuestas resueltas</span><span>Ventana histórica: {evidence.drawCount} sorteos</span></footer>
+  {showEvidence&&<div className="fixed inset-0 z-[220] flex items-center justify-center bg-[#030712]/95 p-3 md:p-6"><div className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-emerald-800/60 bg-slate-950 shadow-2xl"><header className="flex shrink-0 items-center justify-between border-b border-slate-800 p-3"><div><div className="text-[9px] uppercase tracking-widest text-emerald-300">Auditoría de propuestas</div><h3 className="text-base font-black text-white">Últimos {evidence.drawCount} sorteos · reconstrucción cronológica</h3></div><button onClick={()=>setShowEvidence(false)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs">Cerrar ×</button></header><div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+   <p className="text-[10px] text-slate-400">Cada ganador se contrasta contra los candidatos calculados usando exclusivamente sorteos anteriores. Es evidencia retrospectiva reconstruida, no un registro prospectivo congelado.</p>
+   {evidence.byPosition.map((rows,p)=><article key={p} className="rounded-lg border border-slate-800 bg-slate-900/50 p-2"><h4 className="mb-2 text-xs font-bold text-emerald-200">R{p+1} · {rows.length} sorteos</h4><div className="grid gap-1 sm:grid-cols-3 lg:grid-cols-6">{[...KINDS,"mixture"].map(kind=>{const hits=rows.filter(row=>row.hits[kind]).length;const rate=rows.length?100*hits/rows.length:0;return <div key={kind} className="rounded bg-slate-950 p-2"><div className="text-[9px] text-slate-300">{LABELS[kind]}</div><div className="text-sm font-black text-emerald-200">{hits}/{rows.length}</div><div className="text-[9px] text-slate-500">{rate.toFixed(1)}%</div></div>})}</div><div className="mt-2 overflow-x-auto"><table className="w-full min-w-[520px] text-[9px]"><thead><tr className="text-slate-500"><th className="p-1 text-left">Concurso</th><th className="p-1">Ganador</th>{[...KINDS,"mixture"].map(k=><th key={k} className="p-1">{LABELS[k]}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.drawId} className="border-t border-slate-800/70 text-center"><td className="p-1 text-left text-slate-400">#{row.drawId}</td><td className="p-1 font-mono font-bold text-white">{row.actual}</td>{[...KINDS,"mixture"].map(k=><td key={k} className="p-1">{row.hits[k]?<span className="text-emerald-300">✓</span>:<span className="text-slate-700">·</span>}</td>)}</tr>)}</tbody></table></div></article>)}
+   <p className="text-[9px] text-amber-200/70">La mezcla meta-adaptativa solo aprende de resultados anteriores; el primer concurso no dispone de historial previo de aprendizaje. No interpretar estas tasas como probabilidades futuras.</p>
+  </div></div></div>}
  </section>;
 }
