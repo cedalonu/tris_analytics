@@ -56,4 +56,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: complementarity-selector-null-robustness
-          path: reports/complementarity-selector-null-robustness/
+          path: reports/complementarity-selector-null-robustness/\n      - name: Complementarity candidate-budget curve audit\n        run: npm run research:complementarity-budget-curves\n      - name: Upload candidate-budget curve report\n        uses: actions/upload-artifact@v4\n        with:\n          name: complementarity-budget-curves\n          path: reports/complementarity-budget-curves/
