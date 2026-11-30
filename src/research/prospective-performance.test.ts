@@ -5,3 +5,29 @@ test("phase 43 groups by exact family and frozen configuration",()=>{const a=f("
 test("phase 43 reports paired wins, losses, ties and Wilson intervals",()=>{const a=f("a",101),b=f("b",102),c=f("c",103);const g=buildProspectivePerformanceReport([a,b,c],[r(a,true,false),r(b,false,true),r(c,true,true)]).groups[0];assert.equal(g.candidateOnlyWins,1);assert.equal(g.baselineOnlyWins,1);assert.equal(g.ties,1);assert.equal(g.pairedDifference,0);assert.ok(g.candidateWilson&&g.candidateWilson.lower<=2/3&&g.candidateWilson.upper>=2/3);});
 test("phase 43 ignores duplicate and mismatched resolutions without inflating evidence",()=>{const a=f("a",101),wrong={...r(a,true,false),targetDrawId:102};const out=buildProspectivePerformanceReport([a,a],[r(a,true,false),r(a,true,false),wrong]);assert.equal(out.summary.duplicateForecastIds,1);assert.equal(out.summary.duplicateOrMismatchedResolutions,2);assert.equal(out.summary.resolvedRecords,1);assert.equal(out.groups[0].resolved,1);});
 test("phase 43 keeps an empty evidence group descriptive rather than inventing a rate",()=>{const a=f("a",101);const g=buildProspectivePerformanceReport([a],[]).groups[0];assert.equal(g.resolved,0);assert.equal(g.candidateRate,null);assert.equal(g.candidateWilson,null);assert.equal(g.pending,1);});
+
+test("ICT groups five resolved position forecasts into proposals and preserves zero-hit proposals",()=>{
+ const forecasts:FrozenForecast[]=[];
+ const resolutions:ResolvedForecast[]=[];
+ for(let position=0;position<5;position++){
+  const x=f("ict-"+position,501,JSON.stringify({family:"pool-ranking",position,method:"recent-frequency",poolSize:3,window:20}));
+  forecasts.push(x);resolutions.push(r(x,position===0,false));
+ }
+ const out=buildProspectivePerformanceReport(forecasts,resolutions);
+ assert.equal(out.characterization.summary.completeProposals,1);
+ assert.deepEqual(out.characterization.byContest,[{targetDrawId:501,hitsByProposal:[1]}]);
+});
+test("ICT excludes incomplete or unresolved position cohorts rather than inventing density",()=>{
+ const forecasts:FrozenForecast[]=[];
+ const resolutions:ResolvedForecast[]=[];
+ for(let position=0;position<4;position++){
+  const x=f("partial-"+position,502,JSON.stringify({family:"pool-ranking",position,method:"recent-frequency",poolSize:3,window:20}));
+  forecasts.push(x);resolutions.push(r(x,true,false));
+ }
+ const fifth=f("pending-4",502,JSON.stringify({family:"pool-ranking",position:4,method:"recent-frequency",poolSize:3,window:20}));
+ forecasts.push(fifth);
+ const out=buildProspectivePerformanceReport(forecasts,resolutions);
+ assert.equal(out.characterization.summary.completeProposals,0);
+ assert.equal(out.characterization.summary.pendingProposals,1);
+ assert.deepEqual(out.characterization.byContest,[]);
+});
