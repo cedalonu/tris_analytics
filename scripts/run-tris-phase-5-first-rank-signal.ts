@@ -1,0 +1,59 @@
+#!/usr/bin/env tsx
+/**
+ * Phase 5 first-rank signal audit. Research-only; strictly chronological reconstruction.
+ */
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { buildAdaptiveSelection, type ProposalKind } from "../src/research/adaptive-selection-engine";
+import type { AdaptiveProposalOutcome } from "../src/research/adaptive-proposal-meta-selector";
+import type { Digit, Pos } from "../src/research-core";
+
+type Draw={drawId:number;digits:Digit[]};
+type Method="adaptive"|"continuity"|"transition"|"equilibrium"|"pool-consensus"|"mixture";
+const methods:Method[]=["adaptive","continuity","transition","equilibrium","pool-consensus","mixture"];
+const labels:Record<Method,string>={adaptive:"Adaptativa",continuity:"Continuidad",transition:"Transición",equilibrium:"Equilibrio","pool-consensus":"Consenso 14 pools",mixture:"Mezcla meta-adaptativa"};
+const input=resolve(process.argv[2]??"data/canonical/Tris.csv"), out=resolve("reports/phase-5-first-rank-signal");
+const csv=await readFile(input,"utf8"),sha=createHash("sha256").update(csv).digest("hex");
+const manifest=JSON.parse(await readFile(resolve("data/canonical/source-manifest.json"),"utf8"));
+if(sha!==manifest.sha256)throw new Error("SHA-256 canonical CSV does not match manifest; stop audit.");
+const raw=csv.replace(/^\uFEFF/,"").trim().split(/\r?\n/),header=raw.shift()!.split(",").map(s=>s.trim().toUpperCase()),col=(x:string)=>header.indexOf(x);
+if(col("CONCURSO")<0||[1,2,3,4,5].some(n=>col("R"+n)<0))throw new Error("Canonical CSV requires CONCURSO and R1-R5.");
+const draws:Draw[]=raw.map((line,i)=>{const c=line.split(","),id=Number(c[col("CONCURSO")]),digits=[1,2,3,4,5].map(n=>Number(c[col("R"+n)])) as Digit[];if(!Number.isInteger(id)||digits.some(d=>!Number.isInteger(d)||d<0||d>9))throw new Error("Invalid row "+(i+2));return {drawId:id,digits};}).sort((a,b)=>a.drawId-b.drawId);
+for(let i=1;i<draws.length;i++)if(draws[i].drawId===draws[i-1].drawId)throw new Error("Duplicate draw "+draws[i].drawId);
+const evalN=Math.min(1000,draws.length),start=draws.length-evalN,prelude=Math.min(180,start),buildStart=Math.max(150,start-prelude);
+if(evalN<500)console.warn("DIAGNOSTIC ONLY: fewer than 500 eligible evaluation draws.");
+const pool=3,budget=1,historyWindow=400,metaWindow=180;
+const outcomesByPosition:AdaptiveProposalOutcome[][]=Array.from({length:5},()=>[]);
+const records:{drawId:number;position:number;actual:Digit;hits:Record<Method,boolean>;rank:Record<Method,Digit>;priorMode:Digit;uniformHit:boolean}[]=[];
+const globalCounts:Array<number[]>=Array.from({length:5},()=>Array(10).fill(0));
+for(let i=buildStart;i<draws.length;i++){
+ const target=draws[i],pending:AdaptiveProposalOutcome[][]=Array.from({length:5},()=>[]);
+ for(let p=0;p<5;p++){
+  const prior=draws.slice(Math.max(0,i-historyWindow),i).map(d=>d.digits[p]);
+  const result=buildAdaptiveSelection(prior,p as Pos,pool,[budget],{beforeDrawId:target.drawId,outcomes:outcomesByPosition[p].slice(-metaWindow*5),globalCounts:globalCounts[p],historyCount:i,selectorOptions:{skipValidation:true}});
+  const rank:Record<Method,Digit>={adaptive:result.proposals.find(x=>x.kind==="adaptive")!.ranking[0].digit,continuity:result.proposals.find(x=>x.kind==="continuity")!.ranking[0].digit,transition:result.proposals.find(x=>x.kind==="transition")!.ranking[0].digit,equilibrium:result.proposals.find(x=>x.kind==="equilibrium")!.ranking[0].digit,"pool-consensus":result.proposals.find(x=>x.kind==="pool-consensus")!.ranking[0].digit,mixture:result.metaBudgets.find(x=>x.size===budget)!.digits[0]};
+  const hits=Object.fromEntries(methods.map(m=>[m,rank[m]===target.digits[p]])) as Record<Method,boolean>;
+  if(i>=start){
+   const counts=globalCounts[p],max=Math.max(...counts),priorMode=counts.indexOf(max);
+   records.push({drawId:target.drawId,position:p,actual:target.digits[p],hits,rank,priorMode,uniformHit:true});
+  }
+  for(const kind of ["adaptive","continuity","transition","equilibrium","pool-consensus"] as ProposalKind)pending[p].push({targetDrawId:target.drawId,position:p,poolSize:pool,budget,regime:result.context.regime,kind,hit:rank[kind]===target.digits[p],baselineHit:rank["pool-consensus"]===target.digits[p]});
+ }
+ for(let p=0;p<5;p++){outcomesByPosition[p].push(...pending[p]);while(outcomesByPosition[p].length>metaWindow*5)outcomesByPosition[p].splice(0,5);globalCounts[p][target.digits[p]]++;}
+}
+const n=records.length;
+function binomTail(k:number,n:number,p:number){let sum=0;for(let j=k;j<=n;j++){let c=1;for(let a=1;a<=j;a++)c=c*(n-a+1)/a;sum+=c*Math.pow(p,j)*Math.pow(1-p,n-j);}return Math.min(1,sum);}
+function wilson(k:number,n:number){const z=1.959963984540054,ph=k/n,den=1+z*z/n,center=(ph+z*z/(2*n))/den,half=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/den;return {low:center-half,high:center+half};}
+function exactDiscordantWins(w:number,l:number){const d=w+l;if(!d)return 1;let p=0;for(let k=w;k<=d;k++){let c=1;for(let a=1;a<=k;a++)c=c*(d-a+1)/a;p+=c*Math.pow(.5,d);}return Math.min(1,p);}
+function holm(ps:number[]){const ord=ps.map((p,i)=>({p,i})).sort((a,b)=>a.p-b.p),adj=Array(ps.length).fill(1);let running=0;for(let r=0;r<ord.length;r++){running=Math.max(running,Math.min(1,(ord.length-r)*ord[r].p));adj[ord[r].i]=running;}return adj;}
+const summaries=methods.map(m=>{const hits=records.filter(r=>r.hits[m]).length,base=records.filter(r=>r.rank[m]===r.priorMode).length;const wins=records.filter(r=>r.hits[m]&&!r.hits["pool-consensus"]).length,losses=records.filter(r=>!r.hits[m]&&r.hits["pool-consensus"]).length;const blocks=Array.from({length:10},(_,b)=>{const lo=Math.floor(b*n/10),hi=Math.floor((b+1)*n/10),slice=records.slice(lo,hi);const h=slice.filter(r=>r.hits[m]).length;return {block:b+1,fromDraw:slice[0]?.drawId,toDraw:slice.at(-1)?.drawId,n:slice.length,hits:h,rate:h/slice.length};});return {method:m,label:labels[m],hits,n,rate:hits/n,uniformRate:.1,diffUniformPp:100*(hits/n-.1),uniformPExact:binomTail(hits,n,.1),priorModeHits:records.filter(r=>r.rank[m]===r.priorMode).length,priorModeRate:base/n,pairedMcNemarWins:wins,pairedMcNemarLosses:losses,pairedPExact:exactDiscordantWins(wins,losses),ci95:wilson(hits,n),blocks,positiveBlocks:blocks.filter(b=>b.rate>.1).length});});
+const adj=holm(summaries.map(s=>s.uniformPExact));summaries.forEach((s,i)=>s.holmP=adj[i]);
+const byDraw=Array.from(new Set(records.map(r=>r.drawId))).map(drawId=>{const rr=records.filter(r=>r.drawId===drawId);return {drawId,hitCount:Object.fromEntries(methods.map(m=>[m,rr.filter(r=>r.hits[m]).length]))};});
+const drawDistribution=Object.fromEntries(methods.map(m=>[m,Object.fromEntries(Array.from({length:6},(_,k)=>[k,byDraw.filter(d=>d.hitCount[m]===k).length]))]));
+const payload={protocol:"phase-5-first-rank-signal-v1",generatedAt:new Date().toISOString(),source:input,sourceSha256:sha,manifest,drawCount:draws.length,evaluationDraws:evalN,firstDraw:draws[start]?.drawId,lastDraw:draws.at(-1)?.drawId,positions:5,observations:n,methodPoolSize:pool,primaryBudget:budget,metaHistoryWindowDraws:metaWindow,historyWindowDraws:historyWindow,confirmatoryEligible:evalN>=500,methods:summaries,drawDistribution,warnings:["Strict rolling-origin reconstruction; no target or future result enters its forecast.","Primary endpoint is first-ranked digit hit per position, not a draw-level probability.","Uniform p-values are exact one-sided binomial tests at p=0.10; Holm correction covers six methods.","Paired method vs prior-mode rates are reported descriptively; prior-mode baseline is trained only on prior history.","The meta-adaptive method uses only outcomes from earlier draws and the frozen engine default parameters.","Historical discovery does not establish predictive advantage; prospective replication remains required."]};
+await mkdir(out,{recursive:true});
+await writeFile(resolve(out,"latest.json"),JSON.stringify(payload,null,2));
+const md=["# Phase 5 — First-rank signal audit","",`- Eligible evaluation draws: ${evalN} (${payload.firstDraw}–${payload.lastDraw})`,`- Position observations: ${n}`,`- Canonical SHA-256: ${sha}`,`- Status: ${evalN>=500?"diagnostic; no confirmatory claim without prospective replication":"underpowered diagnostic"}`,"","| Method | Hits | Rate | vs uniform (pp) | Exact p | Holm p | Prior-mode hits | Prior-mode rate | Positive blocks | 95% Wilson CI |","|---|---:|---:|---:|---:|---:|---:|---:|---:|",...summaries.map(s=>`| ${s.label} | ${s.hits}/${s.n} | ${(100*s.rate).toFixed(2)}% | ${s.diffUniformPp.toFixed(2)} | ${s.uniformPExact.toFixed(5)} | ${s.holmP.toFixed(5)} | ${s.priorModeHits}/${s.n} | ${(100*s.priorModeRate).toFixed(2)}% | ${s.positiveBlocks}/10 | ${(100*s.ci95.low).toFixed(2)}–${(100*s.ci95.high).toFixed(2)}% |`),"","## Chronological block rates","",...summaries.flatMap(s=>[`### ${s.label}`,"", "| Block | Draw range | Hits/n | Rate |","|---:|---|---:|---:|",...s.blocks.map(b=>`| ${b.block} | ${b.fromDraw}–${b.toDraw} | ${b.hits}/${b.n} | ${(100*b.rate).toFixed(2)}% |`),""]),"## Draw-level 0–5 position hit distributions","",...methods.map(m=>`- **${labels[m]}:** ${Object.entries(drawDistribution[m]).map(([k,v])=>`${k}/5=${v}`).join("; ")}.`),"","## Paired controls","",...summaries.map(s=>`- ${s.label}: paired win/loss vs pool-consensus = ${s.pairedMcNemarWins}/${s.pairedMcNemarLosses}; exact one-sided p=${s.pairedPExact.toFixed(5)}.`),"","## Interpretation guardrails","",...payload.warnings.map(w=>`- ${w}`),""]);
+await writeFile(resolve(out,"latest.md"),md.join("\n"));
+console.log(JSON.stringify({output:out,sha,evalDraws:evalN,observations:n,methods:summaries.map(s=>({method:s.method,hits:s.hits,rate:s.rate,p:s.uniformPExact,holm:s.holmP}))},null,2));
