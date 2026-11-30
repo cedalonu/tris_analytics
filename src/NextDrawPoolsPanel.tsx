@@ -77,7 +77,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <span className={sourceVerified?"ml-auto text-[10px] text-emerald-300":"ml-auto text-[10px] text-amber-300"}>{sourceVerified?"Fuente canónica verificada":"Fuente no verificada · salida provisional"}</span>
   </div>
   <section className="space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold text-cyan-100">Propuestas vigentes · {versions[0].id}</h3><p className="text-[10px] text-slate-500">{versions[0].name} · {budget} candidatos por posición · histórico hasta #{latest?.drawId??"—"}</p></div>
+   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-bold text-cyan-100">Propuesta integrada vigente · {versions[0].id}</h3><p className="text-[10px] text-slate-500">{versions[0].name} · {budget} candidatos por posición · histórico hasta #{latest?.drawId??"—"}</p></div>
     <span className="rounded-full border border-amber-700/50 px-2 py-1 text-[10px] text-amber-200">En revisión · experimental</span>
    </div>
    <div className="grid gap-3 xl:grid-cols-2">{adaptive.map((result,position)=>{
@@ -85,9 +85,9 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
     const mixture=result.metaBudgets.find(b=>b.size===budget);
     return <article key={position} className="rounded-xl border border-cyan-900/50 bg-slate-950/70 p-3 md:p-4">
      <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-bold text-cyan-200">R{position+1}</h4><span className="text-[9px] text-slate-500">{result.context.regime} · contexto {result.context.confidence}</span></div>
-     <div className="mt-2 flex flex-wrap gap-2">{(proposal?.budgets.find(b=>b.size===budget)?.digits??[]).map(d=><span key={d} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-cyan-400/40 bg-cyan-500/15 font-mono text-base font-black text-cyan-100">{d}</span>)}</div>
-     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2"><span className="text-[10px] font-semibold text-violet-200">Mezcla meta-adaptativa</span><span className="text-[9px] text-slate-500">Pesos uniformes en vivo · sin ledger prospectivo</span></div>
-     <div className="mt-1 flex flex-wrap gap-2">{(mixture?.digits??[]).map(d=><span key={d} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-violet-400/30 bg-violet-500/10 font-mono text-xs font-bold text-violet-100">{d}</span>)}</div>
+     <div className="mt-2 flex flex-wrap gap-2">{(mixture?.digits??[]).map(d=><span key={d} className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-violet-400/40 bg-violet-500/15 font-mono text-base font-black text-violet-100">{d}</span>)}</div>
+     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2"><span className="text-[10px] font-semibold text-cyan-200">Referencia · variante adaptativa</span><span className="text-[9px] text-slate-500">Comparador del motor V1</span></div>
+     <div className="mt-1 flex flex-wrap gap-2">{(proposal?.budgets.find(b=>b.size===budget)?.digits??[]).map(d=><span key={d} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-500/10 font-mono text-xs font-bold text-cyan-100">{d}</span>)}</div>
     </article>;
    })}</div>
    <p className="text-[10px] text-slate-500">Las variantes de continuidad, transición, equilibrio y consenso se conservan para revisión y comparación en la evidencia inferior; no se presentan como cinco pronósticos independientes.</p>
