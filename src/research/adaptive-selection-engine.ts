@@ -142,7 +142,7 @@ export function buildAdaptiveSelection(
     return {size,digits:mixture.slice(0,size).map(row=>row.digit),meta:metaSelection};
   });
   return {
-    position,poolSize,historyCount:history.length,base,
+    position,poolSize,historyCount:actualHistoryCount,base,
     context:{regime,entropy20,entropy50,concentration20,volatility20,persistence20,confidence},
     proposals,
     metaBudgets,
