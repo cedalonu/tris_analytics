@@ -42,7 +42,7 @@ For each draw-position:
 1. Uniform random digit control, one digit (primary K=1); K=2/3 unique-digit subsets for secondary endpoints.
 2. Prior-frequency baseline, calculated strictly from the training history.
 3. Rank/label permutation control for the strategy ranking (only if implemented without leakage).
-- Use deterministic seeded Monte Carlo (at least 9,999 reps for the primary control; 4,999 for secondary, or exact enumeration when feasible).
+- For the primary K=1 uniform test, use the exact Binomial( n, 0.10 ) tail; no Monte Carlo seed or error applies. Secondary K=2/3 null tests, when implemented, use deterministic seeded Monte Carlo (at least 4,999 reps) or exact enumeration when feasible.
 - Preserve draw-position structure and the evaluation sample when comparing controls.
 - Report Monte Carlo precision/uncertainty and seed.
 
@@ -52,7 +52,7 @@ For each draw-position:
 - Do not promote an exploratory result as confirmatory.
 
 ## Reporting
-Per method: raw hits/denominator, rate, difference from uniform and prior-frequency baseline, uncertainty interval, raw p, adjusted p, and block-by-block rates.
+Per method: raw hits/denominator, rate, difference from uniform and prior-frequency baseline, uncertainty interval, raw p, adjusted p, and block-by-block rates. The primary runner currently reports these for K=1; K=2/3 and composites are pending implementation.
 Report R1–R5 separately, draw-level 0–5 hit distribution, stability/heterogeneity across blocks, and data quality.
 Include code/version, source SHA or dataset fingerprint, seed, and exact forecast reconstruction procedure.
 A positive result requires: (a) primary Holm-adjusted p < 0.05, (b) positive effect vs both null baselines, (c) directionally positive in at least 8/10 blocks, and (d) replication on a later untouched prospective period. Otherwise classify as no evidence / exploratory.
