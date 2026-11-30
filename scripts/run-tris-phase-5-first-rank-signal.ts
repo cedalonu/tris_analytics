@@ -35,10 +35,10 @@ for(let i=buildStart;i<draws.length;i++){
   const rank:Record<Method,Digit>={adaptive:result.proposals.find(x=>x.kind==="adaptive")!.ranking[0].digit,continuity:result.proposals.find(x=>x.kind==="continuity")!.ranking[0].digit,transition:result.proposals.find(x=>x.kind==="transition")!.ranking[0].digit,equilibrium:result.proposals.find(x=>x.kind==="equilibrium")!.ranking[0].digit,"pool-consensus":result.proposals.find(x=>x.kind==="pool-consensus")!.ranking[0].digit,mixture:result.metaBudgets.find(x=>x.size===budget)!.digits[0]};
   const hits=Object.fromEntries(methods.map(m=>[m,rank[m]===target.digits[p]])) as Record<Method,boolean>;
   if(i>=start){
-   const counts=globalCounts[p],max=Math.max(...counts),priorMode=counts.indexOf(max);
+   const counts=globalCounts[p],max=Math.max(...counts),priorMode=counts.indexOf(max) as Digit;
    records.push({drawId:target.drawId,position:p,actual:target.digits[p],hits,rank,priorMode,priorModeHit:target.digits[p]===priorMode});
   }
-  for(const kind of ["adaptive","continuity","transition","equilibrium","pool-consensus"] as ProposalKind)pending[p].push({targetDrawId:target.drawId,position:p,poolSize:pool,budget,regime:result.context.regime,kind,hit:rank[kind]===target.digits[p],baselineHit:rank["pool-consensus"]===target.digits[p]});
+  for(const kind of ["adaptive","continuity","transition","equilibrium","pool-consensus"] as ProposalKind[])pending[p].push({targetDrawId:target.drawId,position:p,poolSize:pool,budget,regime:result.context.regime,kind,hit:rank[kind]===target.digits[p],baselineHit:rank["pool-consensus"]===target.digits[p]});
  }
  for(let p=0;p<5;p++){outcomesByPosition[p].push(...pending[p]);while(outcomesByPosition[p].length>metaWindow*5)outcomesByPosition[p].splice(0,5);globalCounts[p][target.digits[p]]++;}
 }
