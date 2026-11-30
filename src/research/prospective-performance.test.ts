@@ -15,7 +15,10 @@ test("ICT groups five resolved position forecasts into proposals and preserves z
  }
  const out=buildProspectivePerformanceReport(forecasts,resolutions);
  assert.equal(out.characterization.summary.completeProposals,1);
- assert.deepEqual(out.characterization.byContest,[{targetDrawId:501,hitsByProposal:[1]}]);
+ assert.equal(out.characterization.summary.exactReconstructions,0);
+ assert.equal(out.characterization.summary.exactReconstructionRate,0);
+ assert.deepEqual(out.characterization.summary.positions.map(x=>x.hits),[1,0,0,0,0]);
+ assert.deepEqual(out.characterization.byContest,[{targetDrawId:501,hitsByProposal:[1],exactReconstructions:0}]);
 });
 test("ICT excludes incomplete or unresolved position cohorts rather than inventing density",()=>{
  const forecasts:FrozenForecast[]=[];
@@ -30,4 +33,18 @@ test("ICT excludes incomplete or unresolved position cohorts rather than inventi
  assert.equal(out.characterization.summary.completeProposals,0);
  assert.equal(out.characterization.summary.pendingProposals,1);
  assert.deepEqual(out.characterization.byContest,[]);
+});
+
+test("ICT reconstruction counts a complete five-position match separately from positional density",()=>{
+ const forecasts:FrozenForecast[]=[];const resolutions:ResolvedForecast[]=[];
+ for(let position=0;position<5;position++){
+  const x=f("exact-"+position,503,JSON.stringify({family:"pool-ranking",position,method:"recent-frequency",poolSize:3,window:20}));
+  forecasts.push(x);resolutions.push(r(x,true,false));
+ }
+ const out=buildProspectivePerformanceReport(forecasts,resolutions);
+ assert.equal(out.characterization.summary.completeProposals,1);
+ assert.equal(out.characterization.summary.exactReconstructions,1);
+ assert.equal(out.characterization.summary.exactReconstructionRate,1);
+ assert.ok(out.characterization.summary.positions.every(x=>x.rate===1));
+ assert.deepEqual(out.characterization.byContest,[{targetDrawId:503,hitsByProposal:[5],exactReconstructions:1}]);
 });
