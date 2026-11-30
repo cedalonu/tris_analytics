@@ -105,7 +105,8 @@
     "research:context-pool-selector": "tsx scripts/run-tris-context-pool-selector.ts",
     "research:window-set-stability": "tsx scripts/run-tris-window-set-stability.ts",
     "research:selection-winner-null": "tsx scripts/run-tris-selection-winner-null.ts",
-    "research:contour-z": "tsx scripts/run-tris-contour-z-validation.ts"
+    "research:contour-z": "tsx scripts/run-tris-contour-z-validation.ts",
+    "research:contour-equilibrium": "tsx scripts/run-tris-contour-equilibrium-integration.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
