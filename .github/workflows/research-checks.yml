@@ -4,7 +4,8 @@ on:
     branches: [research-core-v1, research-integrated-portfolio-evidence, research-complementarity-budget-curves-v1]
     paths:
       - 'src/research/**'
-      - 'scripts/run-tris-complementarity-selector-*.ts'\n      - 'scripts/run-tris-complementarity-budget-curves.ts'
+      - 'scripts/run-tris-complementarity-selector-*.ts'
+      - 'scripts/run-tris-complementarity-budget-curves.ts'
       - 'package.json'
       - 'tsconfig.json'
       - '.github/workflows/research-checks.yml'
