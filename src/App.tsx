@@ -1471,11 +1471,13 @@ export default function App() {
     const [pools, setPools] = useState<any[]>([]);
     // Vista compacta de pools de la página principal: posición seleccionada.
     const [mainPoolView, setMainPoolView] = useState<'compact' | 'detail'>('compact');
-    // Incidencia (Z) de cada dígito 0–9 en los últimos 20 sorteos: alimenta la
-    // barra de colores de Contorno Z integrada en la vista compacta de pools.
-    const contourZ: number[] = useMemo(() => {
+    // Incidencia posicional (Z) de cada dígito 0–9 en los últimos 20 sorteos.
+    // Cada barra compara el dígito solo contra ganadores de la misma posición.
+    const contourZByPos: number[][] = useMemo(() => {
         const last20 = allDraws.slice(-20);
-        return Array.from({ length: 10 }, (_, n) => last20.filter(d => d.win.includes(n)).length);
+        return Array.from({ length: 5 }, (_, pos) =>
+            Array.from({ length: 10 }, (_, n) => last20.filter(d => d.digits[pos] === n).length)
+        );
     }, [allDraws]);
     const [mainPoolPos, setMainPoolPos] = useState<number>(0);
     const [nextNum, setNextNum] = useState(0);
@@ -2029,14 +2031,14 @@ export default function App() {
                                                 return (
                                                     <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={`${short} · Pos ${pos + 1}: ${p.desc}`}>
                                                         {(() => {
-                                                            const maxZ = Math.max(...p.nums.map((m: number) => contourZ[m] ?? 0), 1);
+                                                            const maxZ = Math.max(...p.nums.map((m: number) => contourZByPos[pos]?.[m] ?? 0), 1);
                                                             return p.nums.map((n: number, idx: number) => {
-                                                                const z = contourZ[n] ?? 0;
+                                                                const z = contourZByPos[pos]?.[n] ?? 0;
                                                                 return (
                                                                     <div
                                                                         key={idx}
                                                                         className="flex flex-col items-center gap-[2px]"
-                                                                        title={isAnti ? undefined : `Dígito ${n}: ${z} ac. en los últimos 20 sorteos (${short} · Pos ${pos + 1})`}
+                                                                        title={isAnti ? undefined : `Dígito ${n}: ${z} aciertos en R${pos + 1}, últimos 20 sorteos (${short})`}
                                                                     >
                                                                         <span
                                                                             className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black border ${isAnti ? 'bg-[#3a1212] border-[#5a1a1a]' : 'bg-[#1e1e1e]'}`}
@@ -2057,7 +2059,7 @@ export default function App() {
                                 })}
                             </div>
                             <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
-                                <span className="font-bold">🏔️ Contorno Z · incidencia del dígito en los últimos 20 sorteos (barra bajo cada dígito):</span>
+                                <span className="font-bold">🏔️ Contorno Z · incidencia del dígito en su posición, últimos 20 sorteos (barra bajo cada dígito):</span>
                                 <span>baja</span>
                                 {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
                                     <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
@@ -2099,7 +2101,7 @@ export default function App() {
                                         <div className="font-mono text-[8px] text-[#666] mt-1 leading-[1.3]">{p.desc}</div>
                                         <div className="mt-2 pt-1.5 border-t border-[#333]/50 flex justify-end">
                                             <button 
-                                                onClick={() => setModalConfig({ type: 'contour', poolId: p.id, poolLabel: p.label, poolNums: p.nums, poolBorder: p.border, poolAccent: p.accent })}
+                                                onClick={() => setModalConfig({ type: 'contour', poolId: p.id, poolPos: p.pos, poolLabel: p.label, poolNums: p.nums, poolBorder: p.border, poolAccent: p.accent })}
                                                 className="wheel-btn rounded-lg px-2.5 py-1 text-[9px] font-extrabold cursor-pointer border transition hover:opacity-85 flex items-center gap-1 shadow-sm"
                                                 style={{ borderColor: `${p.border}88`, background: `${p.border}22`, color: p.accent }}
                                                 title="Gráfica de Contorno Z (Incidencia en últimos 20 sorteos)"
@@ -3063,7 +3065,7 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
     }
 
     if (config.type === 'contour') {
-        return <ContourModal poolId={config.poolId} poolLabel={config.poolLabel} poolNums={config.poolNums} poolBorder={config.poolBorder} poolAccent={config.poolAccent} allDraws={allDraws} onClose={onClose} />;
+        return <ContourModal poolId={config.poolId} poolPos={config.poolPos ?? 0} poolLabel={config.poolLabel} poolNums={config.poolNums} poolBorder={config.poolBorder} poolAccent={config.poolAccent} allDraws={allDraws} onClose={onClose} />;
     }
 
     return null;
@@ -4239,7 +4241,7 @@ function evaluateRecipeOnDraw(draw: Draw, allDraws: Draw[], recipeId: number) {
     return { resultingCount, hits, resultingNums, perPos };
 }
 
-function ContourModal({ poolId, poolLabel, poolNums, poolBorder, poolAccent, allDraws, onClose }: { poolId: string; poolLabel: string; poolNums: number[]; poolBorder: string; poolAccent: string; allDraws: Draw[]; onClose: () => void }) {
+function ContourModal({ poolId, poolPos, poolLabel, poolNums, poolBorder, poolAccent, allDraws, onClose }: { poolId: string; poolPos: number; poolLabel: string; poolNums: number[]; poolBorder: string; poolAccent: string; allDraws: Draw[]; onClose: () => void }) {
     const last20 = useMemo(() => allDraws.slice(-20), [allDraws]);
     const cols = 7;
     const rows = Math.ceil(poolNums.length / cols);
@@ -4248,7 +4250,7 @@ function ContourModal({ poolId, poolLabel, poolNums, poolBorder, poolAccent, all
         return poolNums.map((n, idx) => {
             const x = idx % cols;
             const y = Math.floor(idx / cols);
-            const z = last20.filter(d => d.win.includes(n)).length;
+            const z = last20.filter(d => d.digits[poolPos] === n).length;
             return { n, x, y, z };
         });
     }, [poolNums, last20, cols, rows]);
@@ -4384,8 +4386,8 @@ function ContourModal({ poolId, poolLabel, poolNums, poolBorder, poolAccent, all
             <div className="bg-[#121212] border border-[#333] rounded-xl w-full max-w-[620px] flex flex-col overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
                 <div className="p-3 bg-[#1a1a1a] border-b border-[#2a2a2a] flex justify-between items-center">
                     <div>
-                        <div className="text-[13px] font-black" style={{ color: poolAccent }}>🏔️ Gráfica de Contorno Z — {poolLabel}</div>
-                        <div className="text-[9px] text-[#888]">Ejes X, Y: Coordenadas de casilla · Eje Z: Incidencia de aciertos (ganador en últimos 20 sorteos)</div>
+                        <div className="text-[13px] font-black" style={{ color: poolAccent }}>🏔️ Gráfica de Contorno Z — Pos {poolPos + 1} · {poolLabel}</div>
+                        <div className="text-[9px] text-[#888]">Ejes X, Y: Coordenadas de casilla · Eje Z: aciertos del dígito en R{poolPos + 1} durante los últimos 20 sorteos</div>
                     </div>
                     <button onClick={onClose} className="bg-[#2a2a2a] border border-[#555] text-white rounded-full w-7 h-7 flex items-center justify-center cursor-pointer hover:bg-[#333]">×</button>
                 </div>
@@ -4589,7 +4591,7 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                                                 {(() => {
                                                     const maxZ = Math.max(...nums.map((m: number) => contourZ[m] ?? 0), 1);
                                                     return nums.map((n: number, idx: number) => {
-                                                        const z = contourZ[n] ?? 0;
+                                                        const z = contourZByPos[pos]?.[n] ?? 0;
                                                         return (
                                                             <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Dígito ${n}: ${z} ac. en los 20 sorteos previos`}>
                                                                 <span
