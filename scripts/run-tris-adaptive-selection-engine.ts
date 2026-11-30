@@ -1,0 +1,84 @@
+#!/usr/bin/env tsx
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { buildAdaptiveSelection, type ProposalKind } from "../src/research/adaptive-selection-engine";
+import type { Digit, Pos } from "../src/research-core";
+
+type Row={drawId:number;digits:Digit[]};
+const csvPath=resolve(process.argv[2]??"data/canonical/Tris.csv");
+const outDir=resolve("reports/adaptive-selection-engine");
+const lines=(await readFile(csvPath,"utf8")).replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+const header=lines.shift()!.split(",").map(x=>x.trim().toUpperCase());
+const ix=(name:string)=>header.indexOf(name);
+if(ix("CONCURSO")<0||[1,2,3,4,5].some(n=>ix("R"+n)<0))throw new Error("CSV requiere CONCURSO y R1-R5; ID se ignora.");
+const rows:Row[]=lines.map((line,i)=>{
+ const cells=line.split(","),drawId=Number(cells[ix("CONCURSO")]);
+ const digits=[1,2,3,4,5].map(n=>Number(cells[ix("R"+n)])) as Digit[];
+ if(!Number.isInteger(drawId)||digits.some(d=>!Number.isInteger(d)||d<0||d>9))throw new Error("Fila inválida "+(i+2));
+ return {drawId,digits};
+}).sort((a,b)=>a.drawId-b.drawId);
+for(let i=1;i<rows.length;i++)if(rows[i].drawId===rows[i-1].drawId)throw new Error("CONCURSO duplicado "+rows[i].drawId);
+const minTrain=Math.max(150,Number(process.env.TRIS_ADAPTIVE_MIN_TRAIN??150));
+const sampleLimit=Math.max(30,Number(process.env.TRIS_ADAPTIVE_SAMPLE_LIMIT??150));
+const poolSizes=[3,5,8],budgets=[2,3,5,8,10];
+const eligible=Array.from({length:Math.max(0,rows.length-minTrain)},(_,offset)=>minTrain+offset);
+const indices=eligible.length<=sampleLimit?eligible:Array.from({length:sampleLimit},(_,i)=>eligible[Math.floor(i*(eligible.length-1)/(sampleLimit-1))]);
+type Metric={tested:number;hits:number};
+const metrics=new Map<string,Metric>(),regimes=new Map<string,number>();
+const kinds:ProposalKind[]=["adaptive","continuity","transition","equilibrium","pool-consensus"];
+for(const i of indices){
+ const prior=rows.slice(0,i),target=rows[i];
+ for(let p=0;p<5;p++){
+  for(const poolSize of poolSizes){
+   const result=buildAdaptiveSelection(prior.map(r=>r.digits[p]),p as Pos,poolSize,budgets);
+   const regimeKey=poolSize+"|"+result.context.regime;
+   regimes.set(regimeKey,(regimes.get(regimeKey)??0)+1);
+   for(const proposal of result.proposals){
+    for(const budget of budgets){
+     const selected=proposal.ranking.slice(0,budget).map(x=>x.digit);
+     const key=[poolSize,proposal.kind,budget].join("|");
+     const metric=metrics.get(key)??{tested:0,hits:0};
+     metric.tested++;if(selected.includes(target.digits[p]))metric.hits++;
+     metrics.set(key,metric);
+    }
+   }
+  }
+ }
+}
+const wilson=(hits:number,n:number)=>{
+ if(!n)return {low:null,high:null};
+ const z=1.959963984540054,ph=hits/n,den=1+z*z/n;
+ const center=(ph+z*z/(2*n))/den,half=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/den;
+ return {low:center-half,high:center+half};
+};
+const results=[...metrics.entries()].map(([key,m])=>{
+ const [poolSize,proposal,budget]=key.split("|"),ci=wilson(m.hits,m.tested);
+ return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate:m.tested?m.hits/m.tested:null,uniformReference:Number(budget)/10,ci95:ci};
+}).sort((a,b)=>a.poolSize-b.poolSize||a.budget-b.budget||a.proposal.localeCompare(b.proposal));
+const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),results,warnings:[
+ "Walk-forward estricto: cada pronóstico utiliza únicamente sorteos anteriores al objetivo.",
+ "La muestra usa objetivos cronológicos distribuidos uniformemente; no es una evaluación prospectiva congelada.",
+ "Las propuestas y pesos son experimentales; los intervalos Wilson no corrigen por comparaciones múltiples.",
+ "El azar uniforme de referencia es budget/10; debe interpretarse junto con las dependencias y la variabilidad temporal."
+]};
+const md=[
+ "# Motor adaptativo TRIS · evaluación walk-forward",
+ "",
+ `- Sorteos: ${rows.length} (${rows[0]?.drawId}–${rows.at(-1)?.drawId})`,
+ `- Objetivos evaluados: ${indices.length}; posiciones: 5; tamaños internos de pool: ${poolSizes.join(", ")}`,
+ `- Presupuestos candidatos: ${budgets.join(", ")}`,
+ "",
+ "| Pool size | Presupuesto | Propuesta | Aciertos | Evaluados | Cobertura | IC95% Wilson | Referencia uniforme |",
+ "|---:|---:|---|---:|---:|---:|---:|---:|",
+ ...results.map(r=>`| ${r.poolSize} | ${r.budget} | ${r.proposal} | ${r.hits} | ${r.tested} | ${(100*(r.hitRate??0)).toFixed(2)}% | ${r.ci95.low===null?"—":(100*r.ci95.low).toFixed(2)+"–"+(100*r.ci95.high!).toFixed(2)+"%"} | ${(100*r.uniformReference).toFixed(1)}% |`),
+ "",
+ "## Regímenes observados",
+ ...Object.entries(payload.regimeCounts).map(([k,v])=>`- ${k}: ${v}`),
+ "",
+ "## Advertencias",
+ ...payload.warnings.map(x=>"- "+x)
+].join("\n");
+await mkdir(outDir,{recursive:true});
+await writeFile(resolve(outDir,"latest.json"),JSON.stringify(payload,null,2)+"\n");
+await writeFile(resolve(outDir,"latest.md"),md+"\n");
+console.log(JSON.stringify({draws:rows.length,sampledTargets:indices.length,rows:results.length,outDir}));
