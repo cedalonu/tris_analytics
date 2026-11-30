@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from "react";
+import React,{useEffect,useMemo,useState} from "react";
 import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
 import type {AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
 import type {ProposalKind} from "./research/adaptive-selection-engine";
