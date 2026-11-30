@@ -1,15 +1,16 @@
 name: Research core checks
 on:
   push:
-    branches: [research-core-v1, research-integrated-portfolio-evidence]
+    branches: [research-core-v1, research-integrated-portfolio-evidence, research-complementarity-budget-curves-v1]
     paths:
       - 'src/research/**'
       - 'scripts/run-tris-complementarity-selector-*.ts'
+      - 'scripts/run-tris-complementarity-budget-curves.ts'
       - 'package.json'
       - 'tsconfig.json'
       - '.github/workflows/research-checks.yml'
   pull_request:
-    branches: [research-core-v1]
+    branches: [research-core-v1, research-complementarity-selector-v2]
     paths:
       - 'src/research/**'
       - 'scripts/run-tris-complementarity-selector-*.ts'
@@ -56,3 +57,10 @@ jobs:
         with:
           name: complementarity-selector-null-robustness
           path: reports/complementarity-selector-null-robustness/
+      - name: Complementarity candidate-budget curve audit
+        run: npm run research:complementarity-budget-curves
+      - name: Upload candidate-budget curve report
+        uses: actions/upload-artifact@v4
+        with:
+          name: complementarity-budget-curves
+          path: reports/complementarity-budget-curves/
