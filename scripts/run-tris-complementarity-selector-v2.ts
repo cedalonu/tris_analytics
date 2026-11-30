@@ -44,7 +44,7 @@ for(let i=0;i<draws.length;i++){
   const candidates={} as CandidateSets;
   for(const proposal of result.proposals)candidates[proposal.kind]=proposal.budgets.find(b=>b.size===budget)?.digits??[];
   candidates.mixture=result.metaBudgets.find(b=>b.size===budget)?.digits??[];
-  for(const kind of strategies)pending.push({targetDrawId:target.drawId,position:p,poolSize,budget,regime:result.context.regime,kind,hit:candidates[kind].includes(actual),baselineHit:candidates["pool-consensus"].includes(actual)});
+  for(const kind of strategies.filter(k=>k!=="mixture"))pending.push({targetDrawId:target.drawId,position:p,poolSize,budget,regime:result.context.regime,kind:kind as ProposalKind,hit:candidates[kind].includes(actual),baselineHit:candidates["pool-consensus"].includes(actual)});
   const training=pastRows[p].slice(-trainWindow);
   // Warm-up uses available prior evidence; no current target is in this training set.
   const comboMetrics=combos.map(combo=>{
