@@ -1,7 +1,7 @@
 name: Research core checks
 on:
   push:
-    branches: [research-core-v1, research-integrated-portfolio-evidence, research-complementarity-selector-v2]
+    branches: [research-core-v1, research-integrated-portfolio-evidence]
     paths:
       - 'src/research/**'
       - 'scripts/run-tris-complementarity-selector-*.ts'
