@@ -3,6 +3,7 @@ import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { buildAdaptiveSelection, type ProposalKind } from "../src/research/adaptive-selection-engine";
 import type { AdaptiveProposalOutcome } from "../src/research/adaptive-proposal-meta-selector";
+import {pairedDrawInference} from "../src/research/context-pool-selector-inference";
 import type { Digit, Pos } from "../src/research-core";
 
 type Row={drawId:number;digits:Digit[]};
@@ -27,11 +28,13 @@ const indices=eligible.length<=sampleLimit?eligible:Array.from({length:sampleLim
 type Metric={tested:number;hits:number};
 const metrics=new Map<string,Metric>(),regimes=new Map<string,number>();
 const metaOutcomes:AdaptiveProposalOutcome[]=[];
+const pairedDifferences=new Map<string,{drawId:number;difference:number}[]>();
 const metaWeightSums=new Map<string,{sum:number;count:number;scopes:Record<string,number>}>();
 const kinds:ProposalKind[]=["adaptive","continuity","transition","equilibrium","pool-consensus"];
 for(const i of indices){
  const prior=rows.slice(0,i),target=rows[i];
  const pendingOutcomes:AdaptiveProposalOutcome[]=[];
+ const drawHitCounts=new Map<string,{variant:number;baseline:number}>();
  for(let p=0;p<5;p++){
   for(const poolSize of poolSizes){
    const result=buildAdaptiveSelection(prior.map(r=>r.digits[p]),p as Pos,poolSize,budgets,{beforeDrawId:target.drawId,outcomes:metaOutcomes});
@@ -46,6 +49,9 @@ for(const i of indices){
      const metric=metrics.get(key)??{tested:0,hits:0};
      metric.tested++;if(hit)metric.hits++;
      metrics.set(key,metric);
+     const paired=drawHitCounts.get(key)??{variant:0,baseline:0};
+     if(hit)paired.variant++;if(baselineHit)paired.baseline++;
+     drawHitCounts.set(key,paired);
      pendingOutcomes.push({targetDrawId:target.drawId,position:p,poolSize,budget,regime:result.context.regime,kind:proposal.kind,hit,baselineHit});
     }
     const mixture=result.metaBudgets.find(item=>item.size===budget)!;
@@ -61,11 +67,21 @@ for(const i of indices){
     const mixtureMetric=metrics.get(mixtureKey)??{tested:0,hits:0};
     mixtureMetric.tested++;if(mixtureHit)mixtureMetric.hits++;
     metrics.set(mixtureKey,mixtureMetric);
+    const mixturePaired=drawHitCounts.get(mixtureKey)??{variant:0,baseline:0};
+    if(mixtureHit)mixturePaired.variant++;if(baselineHit)mixturePaired.baseline++;
+    drawHitCounts.set(mixtureKey,mixturePaired);
    }
   }
  }
+ for(const [key,value] of drawHitCounts){
+  const rowsForKey=pairedDifferences.get(key)??[];
+  rowsForKey.push({drawId:target.drawId,difference:(value.variant-value.baseline)/5});
+  pairedDifferences.set(key,rowsForKey);
+ }
  metaOutcomes.push(...pendingOutcomes);
 }
+const pairedInferenceSummary=[...pairedDifferences.entries()].map(([key,values])=>({key,...pairedDrawInference(values,1000,20261129)}));
+const pairedByKey=new Map(pairedInferenceSummary.map(row=>[row.key,row]));
 const wilson=(hits:number,n:number)=>{
  if(!n)return {low:null,high:null};
  const z=1.959963984540054,ph=hits/n,den=1+z*z/n;
@@ -74,12 +90,13 @@ const wilson=(hits:number,n:number)=>{
 };
 const results=[...metrics.entries()].map(([key,m])=>{
  const [poolSize,proposal,budget]=key.split("|"),ci=wilson(m.hits,m.tested);
- return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate:m.tested?m.hits/m.tested:null,uniformReference:Number(budget)/10,ci95:ci};
+ return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate:m.tested?m.hits/m.tested:null,uniformReference:Number(budget)/10,ci95:ci,pairedVsPoolConsensus:pairedByKey.get(key)??null};
 }).sort((a,b)=>a.poolSize-b.poolSize||a.budget-b.budget||a.proposal.localeCompare(b.proposal));
 const metaWeightSummary=[...metaWeightSums.entries()].map(([key,value])=>({key,meanWeight:value.sum/value.count,observations:value.count,evidenceScopes:value.scopes}));
-const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),metaOutcomeRows:metaOutcomes.length,metaWeightSummary,results,warnings:[
+const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),metaOutcomeRows:metaOutcomes.length,metaWeightSummary,pairedInferenceSummary,results,warnings:[
  "Walk-forward estricto: cada pronóstico utiliza únicamente sorteos anteriores al objetivo.",
  "La muestra usa objetivos cronológicos distribuidos uniformemente; no es una evaluación prospectiva congelada.",
+ "La inferencia pareada agrega los cinco dígitos por concurso y compara cada variante con el consenso de pools; el p-valor es un control exploratorio y no corrige por múltiples comparaciones.",
  "La meta-mezcla ajusta pesos con resultados anteriores y mantiene exploración; sus decisiones también se evalúan cronológicamente.",
  "Las propuestas y pesos son experimentales; los intervalos Wilson no corrigen por comparaciones múltiples.",
  "El azar uniforme de referencia es budget/10; debe interpretarse junto con las dependencias y la variabilidad temporal."
@@ -91,9 +108,9 @@ const md=[
  `- Objetivos evaluados: ${indices.length}; posiciones: 5; tamaños internos de pool: ${poolSizes.join(", ")}`,
  `- Presupuestos candidatos: ${budgets.join(", ")}`,
  "",
- "| Pool size | Presupuesto | Propuesta | Aciertos | Evaluados | Cobertura | IC95% Wilson | Referencia uniforme |",
- "|---:|---:|---|---:|---:|---:|---:|---:|",
- ...results.map(r=>`| ${r.poolSize} | ${r.budget} | ${r.proposal} | ${r.hits} | ${r.tested} | ${(100*(r.hitRate??0)).toFixed(2)}% | ${r.ci95.low===null?"—":(100*r.ci95.low).toFixed(2)+"–"+(100*r.ci95.high!).toFixed(2)+"%"} | ${(100*r.uniformReference).toFixed(1)}% |`),
+ "| Pool size | Presupuesto | Propuesta | Aciertos | Evaluados | Cobertura | IC95% Wilson | Diferencia pareada media | p permutación | Referencia uniforme |",
+ "|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+ ...results.map(r=>`| ${r.poolSize} | ${r.budget} | ${r.proposal} | ${r.hits} | ${r.tested} | ${(100*(r.hitRate??0)).toFixed(2)}% | ${r.ci95.low===null?"—":(100*r.ci95.low).toFixed(2)+"–"+(100*r.ci95.high!).toFixed(2)+"%"} | ${(100*(r.pairedVsPoolConsensus?.meanDifference??0)).toFixed(2)}% | ${r.pairedVsPoolConsensus?.signPermutationP.toFixed(4)??"—"} | ${(100*r.uniformReference).toFixed(1)}% |`),
  "",
  "## Regímenes observados",
  ...Object.entries(payload.regimeCounts).map(([k,v])=>`- ${k}: ${v}`),
