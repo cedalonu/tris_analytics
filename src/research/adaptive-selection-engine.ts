@@ -1,5 +1,6 @@
 import { buildIntegratedPosition, type IntegratedPosition, type SignalBreakdown } from "./contour-equilibrium-integration";
 import type { Digit, Pos } from "../research-core";
+import {selectAdaptiveProposalWeights,type AdaptiveProposalOutcome,type AdaptiveProposalMetaSelection,PROPOSAL_KINDS} from "./adaptive-proposal-meta-selector";
 
 export type BehaviorRegime = "concentration" | "dispersion" | "transition" | "mixed";
 export type ProposalKind = "adaptive" | "continuity" | "transition" | "equilibrium" | "pool-consensus";
@@ -25,6 +26,7 @@ export type AdaptiveSelection = {
   };
   base: IntegratedPosition;
   proposals: AdaptiveProposal[];
+  metaBudgets: {size:number;digits:Digit[];meta:AdaptiveProposalMetaSelection}[];
   warnings: string[];
 };
 
@@ -57,6 +59,7 @@ export function buildAdaptiveSelection(
   position: Pos,
   poolSize: number,
   budgets: number[] = [2,3,4,5,6,8,10],
+  meta?: {beforeDrawId:number;outcomes:AdaptiveProposalOutcome[]},
 ): AdaptiveSelection {
   const base=buildIntegratedPosition(history,position,poolSize);
   const current=history.slice(-20), prior=history.slice(-40,-20), medium=history.slice(-50);
@@ -125,15 +128,29 @@ export function buildAdaptiveSelection(
       budgets:cleanBudgets.map(size=>({size,digits:ranking.slice(0,size).map(row=>row.digit)})),
     };
   });
+  const metaBudgets=cleanBudgets.map(size=>{
+    const metaSelection=selectAdaptiveProposalWeights(meta?.outcomes??[],{
+      beforeDrawId:meta?.beforeDrawId??Math.max(1,history.length+1),
+      position,poolSize,budget:size,regime,
+    });
+    const rankByKind=new Map(proposals.map(proposal=>[proposal.kind,new Map(proposal.ranking.map((row,index)=>[row.digit,index]))]));
+    const mixture=rows.map(row=>{
+      const score=PROPOSAL_KINDS.reduce((sum,kind)=>sum+metaSelection.weights[kind]*(10-(rankByKind.get(kind)?.get(row.digit)??9))/10,0);
+      return {...row,compositeScore:score};
+    }).sort((a,b)=>b.compositeScore-a.compositeScore||a.digit-b.digit);
+    return {size,digits:mixture.slice(0,size).map(row=>row.digit),meta:metaSelection};
+  });
   return {
     position,poolSize,historyCount:history.length,base,
     context:{regime,entropy20,entropy50,concentration20,volatility20,persistence20,confidence},
     proposals,
+    metaBudgets,
     warnings:[
       "Motor experimental de propuestas; no calcula probabilidades calibradas ni garantiza resultados.",
       "Pools, tamaño de pool, Contorno Z y frecuencia posicional son fuentes de evidencia, no reglas determinantes.",
       "Las variantes representan hipótesis distintas; ninguna se declara superior sin validación walk-forward común.",
       "La clasificación de contexto describe el pasado reciente y no implica que el siguiente sorteo deba repetir ese régimen.",
+      "La mezcla meta-adaptativa usa únicamente outcomes anteriores; sin soporte suficiente conserva pesos uniformes y reporta el nivel de retroceso."
     ],
   };
 }
