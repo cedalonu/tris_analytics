@@ -7,14 +7,19 @@ Research-only protocol. No algorithm or production behavior is changed.
 Do frozen TRIS candidate-generation methods identify the actual digit at rank 1 more often than a fair random digit, and does any observed advantage persist across independent chronological blocks?
 
 ## Frozen methods
-- Adaptativa
-- Continuidad
-- Transición
-- Equilibrio
-- Consenso 14 pools
-- Mezcla meta-adaptativa
+Primary family (six individual method ranks, K=1):
+1. `adaptive` — Adaptativa según contexto
+2. `continuity` — Continuidad y persistencia
+3. `transition` — Transición y cambio
+4. `equilibrium` — Equilibrio multiventana
+5. `pool-consensus` — Consenso de los 14 pools
+6. `mixture` — Mezcla meta-adaptativa, a partir de los cinco rankings anteriores y weights from `selectAdaptiveProposalWeights`; weights reconstructed only from earlier eligible outcomes, with the engine's frozen defaults.
+
+Secondary composites:
 - V2-selected trio (secondary composite)
 - Fixed trio (secondary composite)
+
+The primary-family count is six because `mixture` is a separate sixth proposal; it is not a sixth individual `ProposalKind`.
 
 No weights, thresholds, or strategy labels may be tuned on the evaluation period.
 
