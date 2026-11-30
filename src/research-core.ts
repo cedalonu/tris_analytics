@@ -60,12 +60,14 @@ export function buildPool(history:Digit[],method:PoolMethod,size:number,window=5
  * Build several deterministic method pools together so shared window statistics
  * are computed once. IDs remain stable for frozen-snapshot compatibility.
  */
-export function buildResearchPools(history:Digit[],methods:ResearchPoolMethod[],size:number,window=50):Partial<Record<ResearchPoolMethod,Digit[]>>{
+export function buildResearchPools(history:Digit[],methods:ResearchPoolMethod[],size:number,window=50,globalCounts?:number[]):Partial<Record<ResearchPoolMethod,Digit[]>>{
  const k=Math.max(1,Math.min(10,Math.floor(size))),w=Math.max(2,Math.floor(window));
  const output:Partial<Record<ResearchPoolMethod,Digit[]>>={};
  const special=methods.filter(method=>method==="balanced"||method==="recent-frequency"||method==="balanced-80-20"||method==="balanced-70-30");
  for(const method of methods){
-  if(method==="frequency"||method==="long-absence"||method==="short-absence")output[method]=buildPool(history,method,k,w);
+  if(method==="frequency"&&globalCounts?.length===10){
+   output[method]=DIGITS.slice().sort((a,b)=>(globalCounts[b]??0)-(globalCounts[a]??0)||a-b).slice(0,k);
+  }else if(method==="frequency"||method==="long-absence"||method==="short-absence")output[method]=buildPool(history,method,k,w);
  }
  if(!special.length)return output;
  const recent=history.slice(-w),previous=history.slice(-2*w,-w);
@@ -108,8 +110,8 @@ export function buildResearchPools(history:Digit[],methods:ResearchPoolMethod[],
  return output;
 }
 /** Canonical single-method interface used by the prediction UI and frozen ledger. */
-export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50):Digit[]{
- return buildResearchPools(history,[method],size,window)[method]??[];
+export function buildResearchPool(history:Digit[],method:ResearchPoolMethod,size:number,window=50,globalCounts?:number[]):Digit[]{
+ return buildResearchPools(history,[method],size,window,globalCounts)[method]??[];
 }
 
 /** Walk-forward: for each evaluated draw, pool construction sees only earlier draws. */
