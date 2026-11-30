@@ -108,3 +108,23 @@ Este agregado es una síntesis descriptiva de una matriz: las oportunidades se r
 El benchmark incluyó 150 objetivos reconstruidos cronológicamente, no predicciones congeladas antes de cada sorteo. Por ello **97.08 es IDA-HIST-V1 provisional, no el IDA prospectivo oficial ni una estimación de probabilidad futura**. El baseline queda fijado en 100. La V1 permanece experimental; no se promueve ni se retira solo con esta evaluación.
 
 La matriz por configuración muestra variación: la meta-mezcla alcanzó IDA 101.87 en pool 5/presupuesto 8, pero la diferencia pareada no fue significativa (p=0.4026); en pool 8/presupuesto 8 obtuvo IDA 94.88 (p=0.0060), resultado exploratorio sujeto a comparaciones múltiples. No se seleccionará una configuración aislada como prueba de superioridad.
+
+
+## 10. Diseño experimental V2 — consenso parcial y ablation de señales
+
+La V1 ya usa un consenso parcial por conteo de votos de los 14 pools: cada dígito recibe de 0 a 14 votos y se ordena por soporte; no se exige unanimidad. La investigación V2 hace explícitos los niveles de quorum 2, 4, 7 y 10, sin confundir quorum con unanimidad.
+
+Se agregó un benchmark cronológico que compara, en los mismos concursos, posiciones, tamaños de pool (3/5/8) y presupuestos (2/3/5/8):
+- consenso parcial por votos;
+- quorum 2/4/7/10;
+- sensibilidad leave-one-pool-out para cada uno de los 14 pools;
+- Contorno Z por separado: nivel, movimiento absoluto y dirección firmada;
+- combinaciones Z nivel + movimiento, pool + Z, equilibrio solo y ranking completo V1.
+
+Cada estrategia se compara pareadamente con el consenso parcial de los 14 pools. El informe incluye IDA, diferencia en puntos porcentuales, intervalo bootstrap agrupado por concurso, prueba de permutación de signos y ajuste Holm dentro de cada combinación de tamaño de pool y presupuesto.
+
+**Control de degeneración:** no usar tamaño de pool 10 para medir votos de consenso. Si cada uno de los 14 pools contiene los diez dígitos, todos reciben 14 votos y el consenso pierde capacidad de discriminación. Por eso la matriz V2 usa tamaños 3, 5 y 8. El tamaño 10 puede conservarse para otros análisis de ranking, pero no como prueba del valor del consenso entre pools.
+
+Contorno F (frecuencias por dígito/posición en ventanas 10/20/50/100 y persistencia) queda separado como hipótesis futura. No se mezclará con Z hasta medir F-only, Z-only y Z+F con el mismo protocolo.
+
+El benchmark y los módulos son experimentales hasta que CI publique los informes y sus resultados sean revisados. Ninguna variante se promueve por el mejor renglón aislado; la selección de V2 debe ser robusta entre posiciones, presupuestos, tamaños de pool y bloques temporales, y después confirmarse en el ledger prospectivo congelado.
