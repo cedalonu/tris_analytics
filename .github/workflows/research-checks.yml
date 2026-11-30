@@ -1,7 +1,7 @@
 name: Research core checks
 on:
   push:
-    branches: [research-core-v1]
+    branches: [research-core-v1, research-integrated-portfolio-evidence]
     paths:
       - 'src/research/**'
       - 'package.json'
@@ -37,3 +37,10 @@ jobs:
         with:
           name: integrated-portfolio-audit
           path: reports/integrated-portfolio/
+      - name: Complementarity selector V2 walk-forward audit
+        run: npm run research:complementarity-selector-v2
+      - name: Upload V2 complementarity report
+        uses: actions/upload-artifact@v4
+        with:
+          name: complementarity-selector-v2-audit
+          path: reports/complementarity-selector-v2/
