@@ -33,7 +33,9 @@ export function buildFrequencyContour(history:Digit[], requestedWindows=[10,20,5
     const block=history.slice(-2*w,-w);
     return block.filter(x=>x===d).length/Math.max(1,block.length);
   }));
-  const baselineHistory=history.slice(0,-Math.max(...windows));\n  const reference=baselineHistory.length>=10?baselineHistory:history;\n  const global=DIGITS.map(d=>reference.length?reference.filter(x=>x===d).length/reference.length:0.1);
+  const baselineHistory=history.slice(0,-Math.max(...windows));
+  const reference=baselineHistory.length>=10?baselineHistory:history;
+  const global=DIGITS.map(d=>reference.length?reference.filter(x=>x===d).length/reference.length:0.1);
   const rows= DIGITS.map((digit,i)=>{
     const levels=windows.map((w,j)=>history.length>=w?ratesByWindow[j][i]-global[i]:0);
     const deltas=windows.map((w,j)=>history.length>=2*w?ratesByWindow[j][i]-priorRatesByWindow[j][i]:0);
