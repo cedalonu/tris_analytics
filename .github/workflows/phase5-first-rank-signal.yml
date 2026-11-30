@@ -1,0 +1,41 @@
+name: TRIS Phase 5 first-rank signal audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-first-rank-signal-phase5-v1]
+    paths:
+      - 'scripts/run-tris-phase-5-first-rank-signal.ts'
+      - 'src/research/adaptive-selection-engine.ts'
+      - 'src/research/adaptive-proposal-meta-selector.ts'
+      - 'data/canonical/**'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/phase5-first-rank-signal.yml'
+concurrency:
+  group: tris-phase5-first-rank-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  phase5-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Type check
+        run: npm run lint
+      - name: Research tests
+        run: npm run test:research
+      - name: Reconstruct and audit rank-1 signals
+        run: npm run research:phase-5-first-rank-signal -- data/canonical/Tris.csv
+      - name: Upload Phase 5 reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-5-first-rank-signal
+          path: reports/phase-5-first-rank-signal/
+          if-no-files-found: error
+          retention-days: 30
