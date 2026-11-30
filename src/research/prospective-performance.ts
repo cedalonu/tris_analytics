@@ -53,7 +53,11 @@ export function buildProspectivePerformanceReport(forecasts:FrozenForecast[],res
  for(const entries of cohorts.values()){
   const positions=Array.from({length:5},(_,p)=>entries.filter(x=>x.position===p));
   const complete=positions.every(items=>items.length===1);
-  if(!complete){pendingProposals++;pendingPositionForecasts+=entries.filter(x=>!x.resolution).length;continue;}
+  if(!complete){
+   pendingProposals++;
+   for(const items of positions){if(items.length!==1||!items[0].resolution)pendingPositionForecasts++;else resolvedPositionForecasts++;}
+   continue;
+  }
   const ordered=positions.map(items=>items[0]);
   const unresolved=ordered.filter(x=>!x.resolution);
   if(unresolved.length){pendingProposals++;pendingPositionForecasts+=unresolved.length;resolvedPositionForecasts+=5-unresolved.length;continue;}
