@@ -67,6 +67,8 @@ jobs:
         run: npm run research:family-concordance-null
       - name: Run exact Contour Z color walk-forward validation
         run: npm run research:contour-z -- data/canonical/Tris.csv
+      - name: Run integrated 14-pool Contour Z and equilibrium walk-forward
+        run: npm run research:contour-equilibrium -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -76,6 +78,8 @@ jobs:
           path: |
             reports/contour-z-validation/latest.json
             reports/contour-z-validation/latest.md
+            reports/contour-equilibrium-integration/latest.json
+            reports/contour-equilibrium-integration/latest.md
             reports/position-null/latest.json
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
