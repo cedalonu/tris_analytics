@@ -1,0 +1,55 @@
+# TRIS ICT dashboard data contract
+
+## Purpose
+
+The dashboard separates the absolute characterization reference from relative algorithm performance:
+
+- **ICT (Índice de Caracterización TRIS):** observed positional hits divided by the maximum possible positional hits.
+- **IDA:** relative performance against the declared baseline. IDA=100 is baseline parity; it is not the ICT ideal.
+
+The ideal reference is 100%, corresponding to five positional hits for every resolved proposal. This is a theoretical ceiling, not an expected or forecastable result.
+
+## Formula
+
+For each resolved proposal, count the exact positional matches from 0 to 5.
+
+`ICT = 100 * sum(hitsByProposal) / (5 * numberOfResolvedProposals)`
+
+The denominator includes every resolved proposal, including those with zero hits. Pending or unresolved proposals are excluded and reported separately. Do not infer missing contests or silently drop zero-hit rows.
+
+## JSON contract consumed by ResearchDashboard
+
+Attach the following object to the prospective performance report:
+
+```json
+{
+  "characterization": {
+    "method": "tris-ict-positional-density-v1",
+    "idealPercent": 100,
+    "byContest": [
+      {
+        "targetDrawId": "37018",
+        "hitsByProposal": [0, 1, 2, 0, 3]
+      }
+    ]
+  }
+}
+```
+
+- `targetDrawId` identifies the draw being evaluated.
+- `hitsByProposal` contains one integer from 0 through 5 for each resolved proposal in that draw.
+- Zero-hit proposals must be retained as `0`.
+- Do not include unresolved proposals in `hitsByProposal`; report them separately in the source report.
+- Every proposal must use the same five-position scoring rule and frozen candidate budget within its comparison cohort.
+- The dashboard validates each row before calculating the aggregate ICT and per-draw density table.
+
+## Interpretation
+
+The dashboard presents:
+1. The fixed 100% ideal reference.
+2. ICT observed, only when valid per-proposal/per-draw data are supplied.
+3. The count of proposals with 0, 1, 2, 3, 4, and 5 positional hits.
+4. Per-draw proposal counts grouped as 0, 1–2, 3–4, and 5 hits, plus per-draw density.
+5. IDA separately, against the baseline.
+
+An aggregated hit rate or an IDA value is not sufficient to reconstruct the distribution of hits per proposal. If the detailed contract is absent, the dashboard must display “Pendiente” rather than fabricate density or estimate it from aggregate rates.
