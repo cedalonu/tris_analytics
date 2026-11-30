@@ -1,0 +1,3437 @@
+{
+  "generatedAt": "2026-11-30T08:48:26.333Z",
+  "source": "Tris.csv",
+  "sourceSha256": "43887a6a2d168489bc14b34fa2478c7668d405a26f9ceea7ede068280304f2c1",
+  "method": "tris-positional-change-point-detection-v1",
+  "parameters": {
+    "firstTargetDrawId": 36998,
+    "lastTargetDrawId": 37017,
+    "referenceWindow": 20,
+    "recentWindow": 20,
+    "minimumSupport": 20,
+    "changeThreshold": 0.2,
+    "returnThreshold": 0.1
+  },
+  "baseline": {
+    "startDrawId": 36958,
+    "endDrawId": 36977,
+    "distributions": [
+      [
+        0.15,
+        0.1,
+        0.05,
+        0.15,
+        0.05,
+        0,
+        0.25,
+        0.05,
+        0.15,
+        0.05
+      ],
+      [
+        0.1,
+        0.05,
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.05,
+        0.15
+      ],
+      [
+        0.1,
+        0.1,
+        0.05,
+        0.1,
+        0.15,
+        0.1,
+        0.05,
+        0.1,
+        0.2,
+        0.05
+      ],
+      [
+        0.05,
+        0.15,
+        0.1,
+        0.15,
+        0.25,
+        0.05,
+        0.05,
+        0.05,
+        0.1,
+        0.05
+      ],
+      [
+        0,
+        0.05,
+        0.1,
+        0.3,
+        0.15,
+        0.15,
+        0,
+        0.1,
+        0.1,
+        0.05
+      ]
+    ]
+  },
+  "summary": {
+    "targetDraws": 20,
+    "positionsWithShifts": 5,
+    "totalEpisodes": 5,
+    "returnedEpisodes": 0,
+    "simultaneousShiftDraws": 20,
+    "ongoingEpisodes": 5
+  },
+  "perPosition": [
+    {
+      "position": 1,
+      "state": "shifted",
+      "episodes": [
+        {
+          "position": 1,
+          "startDrawId": 36998,
+          "endDrawId": 37017,
+          "length": 20,
+          "peakLocalDistance": 0.6078799028411447,
+          "peakBaselineDistance": 0.6039472341559099,
+          "returnDrawId": null,
+          "status": "ongoing"
+        }
+      ],
+      "events": [
+        {
+          "drawId": 36998,
+          "type": "shift-start",
+          "localDistance": 0.5803161850883359,
+          "baselineDistance": 0.5803161850883359
+        }
+      ],
+      "episodeCount": 1,
+      "returnedEpisodes": 0,
+      "shiftedDraws": 20
+    },
+    {
+      "position": 2,
+      "state": "shifted",
+      "episodes": [
+        {
+          "position": 2,
+          "startDrawId": 36998,
+          "endDrawId": 37017,
+          "length": 20,
+          "peakLocalDistance": 0.5606709827247044,
+          "peakBaselineDistance": 0.40361047262911703,
+          "returnDrawId": null,
+          "status": "ongoing"
+        }
+      ],
+      "events": [
+        {
+          "drawId": 36998,
+          "type": "shift-start",
+          "localDistance": 0.3835401575743607,
+          "baselineDistance": 0.3835401575743607
+        }
+      ],
+      "episodeCount": 1,
+      "returnedEpisodes": 0,
+      "shiftedDraws": 20
+    },
+    {
+      "position": 3,
+      "state": "shifted",
+      "episodes": [
+        {
+          "position": 3,
+          "startDrawId": 36998,
+          "endDrawId": 37017,
+          "length": 20,
+          "peakLocalDistance": 0.5674633142599672,
+          "peakBaselineDistance": 0.45142907992384834,
+          "returnDrawId": null,
+          "status": "ongoing"
+        }
+      ],
+      "events": [
+        {
+          "drawId": 36998,
+          "type": "shift-start",
+          "localDistance": 0.40440969614979805,
+          "baselineDistance": 0.40440969614979805
+        }
+      ],
+      "episodeCount": 1,
+      "returnedEpisodes": 0,
+      "shiftedDraws": 20
+    },
+    {
+      "position": 4,
+      "state": "shifted",
+      "episodes": [
+        {
+          "position": 4,
+          "startDrawId": 36998,
+          "endDrawId": 37017,
+          "length": 20,
+          "peakLocalDistance": 0.5745870795738619,
+          "peakBaselineDistance": 0.4999999999999999,
+          "returnDrawId": null,
+          "status": "ongoing"
+        }
+      ],
+      "events": [
+        {
+          "drawId": 36998,
+          "type": "shift-start",
+          "localDistance": 0.34325804878389415,
+          "baselineDistance": 0.34325804878389415
+        }
+      ],
+      "episodeCount": 1,
+      "returnedEpisodes": 0,
+      "shiftedDraws": 20
+    },
+    {
+      "position": 5,
+      "state": "shifted",
+      "episodes": [
+        {
+          "position": 5,
+          "startDrawId": 36998,
+          "endDrawId": 37017,
+          "length": 20,
+          "peakLocalDistance": 0.599799123156311,
+          "peakBaselineDistance": 0.5829585757889085,
+          "returnDrawId": null,
+          "status": "ongoing"
+        }
+      ],
+      "events": [
+        {
+          "drawId": 36998,
+          "type": "shift-start",
+          "localDistance": 0.519151207528365,
+          "baselineDistance": 0.519151207528365
+        }
+      ],
+      "episodeCount": 1,
+      "returnedEpisodes": 0,
+      "shiftedDraws": 20
+    }
+  ],
+  "simultaneous": [
+    {
+      "drawId": 36998,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 36999,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37000,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37001,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37002,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37003,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37004,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37005,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37006,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37007,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37008,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37009,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37010,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37011,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37012,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37013,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37014,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37015,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37016,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "drawId": 37017,
+      "positions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "drawId": 36998,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5803161850883359,
+          "baselineDistance": 0.5803161850883359,
+          "referenceDistribution": [
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0,
+            0.25,
+            0.05,
+            0.15,
+            0.05
+          ],
+          "recentDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.25,
+            0.3,
+            0.05
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.3835401575743607,
+          "baselineDistance": 0.3835401575743607,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.2,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0.1,
+            0.1,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.40440969614979805,
+          "baselineDistance": 0.40440969614979805,
+          "referenceDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.1,
+            0.2,
+            0.05
+          ],
+          "recentDistribution": [
+            0.2,
+            0.15,
+            0.1,
+            0.05,
+            0.1,
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.34325804878389415,
+          "baselineDistance": 0.34325804878389415,
+          "referenceDistribution": [
+            0.05,
+            0.15,
+            0.1,
+            0.15,
+            0.25,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.1,
+            0.1,
+            0.25,
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.519151207528365,
+          "baselineDistance": 0.519151207528365,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.1,
+            0.3,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.1
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 36999,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5239382117994956,
+          "baselineDistance": 0.5696588889709816,
+          "referenceDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0.05,
+            0.25,
+            0.05,
+            0.15,
+            0.05
+          ],
+          "recentDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0,
+            0.25,
+            0.3,
+            0.05
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.3705996010967708,
+          "baselineDistance": 0.3306942354562474,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.15,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.2,
+            0.05,
+            0.05,
+            0.15,
+            0.15,
+            0.1,
+            0.1,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.5422446182875517,
+          "baselineDistance": 0.45142907992384834,
+          "referenceDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.2,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0,
+            0.1,
+            0,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.3827869679267562,
+          "baselineDistance": 0.37727620894853603,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.15,
+            0.2,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.05,
+            0.1,
+            0.3,
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.599799123156311,
+          "baselineDistance": 0.5302148738444757,
+          "referenceDistribution": [
+            0,
+            0,
+            0.1,
+            0.3,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.25,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37000,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5080705649634835,
+          "baselineDistance": 0.5559794954987162,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.05,
+            0.15,
+            0.05,
+            0.05,
+            0.25,
+            0.05,
+            0.2,
+            0.05
+          ],
+          "recentDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0,
+            0.25,
+            0.25,
+            0.05
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.3649988197564102,
+          "baselineDistance": 0.3381596529296269,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.2,
+            0.1,
+            0.1,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.5393392258912687,
+          "baselineDistance": 0.4347826497875908,
+          "referenceDistribution": [
+            0.15,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.15,
+            0.15,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.43864101142625295,
+          "baselineDistance": 0.37308834391033957,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.2,
+            0.2,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0
+          ],
+          "recentDistribution": [
+            0.05,
+            0.05,
+            0.1,
+            0.25,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5229389546443187,
+          "baselineDistance": 0.5302148738444757,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.1,
+            0.25,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.25,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37001,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5824633133753805,
+          "baselineDistance": 0.5748756593576045,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.05,
+            0.2,
+            0.05,
+            0.05,
+            0.25,
+            0.05,
+            0.2,
+            0.05
+          ],
+          "recentDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.15,
+            0.05,
+            0,
+            0.25,
+            0.25,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.361562583339075,
+          "baselineDistance": 0.33970288542879074,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.2,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.15,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.1,
+            0.2,
+            0.1,
+            0.1,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.5652592115818719,
+          "baselineDistance": 0.450713240849234,
+          "referenceDistribution": [
+            0.15,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0,
+            0.05,
+            0.25
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.47014584183869224,
+          "baselineDistance": 0.4169717748955922,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.2,
+            0.2,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.05,
+            0.1,
+            0.25,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5496329011055098,
+          "baselineDistance": 0.5565599591590107,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.25,
+            0.15,
+            0.15,
+            0,
+            0.15,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.25,
+            0,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37002,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.6078799028411447,
+          "baselineDistance": 0.6039472341559099,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.1,
+            0.2,
+            0.05,
+            0.05,
+            0.2,
+            0.05,
+            0.2,
+            0.05
+          ],
+          "recentDistribution": [
+            0,
+            0.1,
+            0,
+            0.05,
+            0.15,
+            0.05,
+            0,
+            0.25,
+            0.3,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.3586518865044019,
+          "baselineDistance": 0.34571372011848095,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.15,
+            0.15,
+            0.15,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.1,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.519151207528365,
+          "baselineDistance": 0.4066915912194966,
+          "referenceDistribution": [
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.25
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5745870795738619,
+          "baselineDistance": 0.4999999999999999,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0.05,
+            0.2,
+            0.25,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.25,
+            0,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5850960073685167,
+          "baselineDistance": 0.5829585757889085,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.3,
+            0.1,
+            0.15,
+            0,
+            0.15,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.25,
+            0,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37003,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5921535178685277,
+          "baselineDistance": 0.5759979176785156,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.1,
+            0.2,
+            0.05,
+            0.05,
+            0.2,
+            0.1,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.1,
+            0,
+            0.1,
+            0.15,
+            0.05,
+            0,
+            0.2,
+            0.3,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.4226478151998025,
+          "baselineDistance": 0.3762081728366167,
+          "referenceDistribution": [
+            0.05,
+            0.05,
+            0.15,
+            0.15,
+            0.05,
+            0.15,
+            0.15,
+            0.05,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.15,
+            0.2,
+            0.15,
+            0.05,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.5031326122175143,
+          "baselineDistance": 0.4066915912194966,
+          "referenceDistribution": [
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.25
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5080705649634834,
+          "baselineDistance": 0.4999999999999999,
+          "referenceDistribution": [
+            0.05,
+            0.15,
+            0.05,
+            0.2,
+            0.25,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.25,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5720006690720898,
+          "baselineDistance": 0.5698141176437903,
+          "referenceDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0.15,
+            0,
+            0.15,
+            0.05,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.05,
+            0.1,
+            0.2,
+            0.1,
+            0,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37004,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5859892809068608,
+          "baselineDistance": 0.5710819021300005,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.1,
+            0.2,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.25,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.15,
+            0,
+            0.1,
+            0.15,
+            0.05,
+            0,
+            0.2,
+            0.25,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.4369059402033726,
+          "baselineDistance": 0.38813114887119365,
+          "referenceDistribution": [
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.2,
+            0.05,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.15,
+            0.2,
+            0.15,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.15,
+            0
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.5674633142599672,
+          "baselineDistance": 0.4147464442655371,
+          "referenceDistribution": [
+            0.2,
+            0.05,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0,
+            0.15,
+            0.05,
+            0.05,
+            0.25
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.49333906934048893,
+          "baselineDistance": 0.4999999999999999,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.05,
+            0.25,
+            0.25,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.05,
+            0.15,
+            0.25,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5195405797746558,
+          "baselineDistance": 0.5580200751542765,
+          "referenceDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.05,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.05,
+            0.1,
+            0.2,
+            0.05,
+            0,
+            0.25,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37005,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5308235122618308,
+          "baselineDistance": 0.5427765799289966,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.1,
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.3,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0,
+            0.2,
+            0.2,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.32115794475120735,
+          "baselineDistance": 0.28596083852511345,
+          "referenceDistribution": [
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.2,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.15,
+            0.2,
+            0.15,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.05
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.5584400720907651,
+          "baselineDistance": 0.4023124583165911,
+          "referenceDistribution": [
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.2,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.2,
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.25
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5370197052550736,
+          "baselineDistance": 0.477735140970474,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.05,
+            0.3,
+            0.25,
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.15,
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5610278617364501,
+          "baselineDistance": 0.5501577188727477,
+          "referenceDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.2,
+            0.05,
+            0,
+            0.25,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37006,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.4614124116404968,
+          "baselineDistance": 0.4575572940780116,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.05,
+            0.2,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.3,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.2,
+            0.2,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.32115794475120735,
+          "baselineDistance": 0.2648844370706443,
+          "referenceDistribution": [
+            0.05,
+            0.05,
+            0.2,
+            0.05,
+            0.05,
+            0.15,
+            0.2,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.15,
+            0.2,
+            0.1,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.4364475796815756,
+          "baselineDistance": 0.3487324221460038,
+          "referenceDistribution": [
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.15,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.2,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5483117623433522,
+          "baselineDistance": 0.422173974704835,
+          "referenceDistribution": [
+            0.1,
+            0.1,
+            0,
+            0.3,
+            0.25,
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5505837134140634,
+          "baselineDistance": 0.562116749462469,
+          "referenceDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.2,
+            0.1,
+            0,
+            0.2,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37007,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.4614124116404968,
+          "baselineDistance": 0.4575572940780116,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.05,
+            0.2,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.3,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.2,
+            0.2,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.24870728601458156,
+          "baselineDistance": 0.2648844370706443,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.2,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.1,
+            0.05,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.4023124583165911,
+          "baselineDistance": 0.3487324221460038,
+          "referenceDistribution": [
+            0.2,
+            0,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.15,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.05,
+            0.2,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5066410580763533,
+          "baselineDistance": 0.32115794475120735,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0,
+            0.35,
+            0.25,
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.1,
+            0.15,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5331699897056593,
+          "baselineDistance": 0.5360448342565067,
+          "referenceDistribution": [
+            0,
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.05,
+            0.1,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.2,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37008,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.4981457135932476,
+          "baselineDistance": 0.3947352797915138,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.3,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0,
+            0.1,
+            0.2,
+            0.2,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.31559418439653214,
+          "baselineDistance": 0.3322721427732882,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.2,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.15,
+            0,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.34419743865839414,
+          "baselineDistance": 0.3155941843965321,
+          "referenceDistribution": [
+            0.2,
+            0,
+            0.05,
+            0.1,
+            0.15,
+            0,
+            0.05,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.15
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5066410580763533,
+          "baselineDistance": 0.32115794475120735,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0,
+            0.35,
+            0.25,
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.1,
+            0.15,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.5031326122175143,
+          "baselineDistance": 0.5151013990489439,
+          "referenceDistribution": [
+            0,
+            0.15,
+            0.05,
+            0.3,
+            0.1,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.2,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37009,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.520157741245211,
+          "baselineDistance": 0.40231245831659107,
+          "referenceDistribution": [
+            0.05,
+            0,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.35,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.2,
+            0.05,
+            0.1,
+            0.1,
+            0,
+            0.1,
+            0.2,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.37727620894853603,
+          "baselineDistance": 0.2648844370706443,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.25,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.1,
+            0.05,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.3426744479529202,
+          "baselineDistance": 0.3360080558794674,
+          "referenceDistribution": [
+            0.2,
+            0,
+            0.05,
+            0.1,
+            0.2,
+            0,
+            0.05,
+            0.15,
+            0.1,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5137582243770504,
+          "baselineDistance": 0.33129894074548394,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0,
+            0.35,
+            0.2,
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.05,
+            0.1,
+            0.15,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.15,
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.45577997784811214,
+          "baselineDistance": 0.4770587764563251,
+          "referenceDistribution": [
+            0,
+            0.2,
+            0.05,
+            0.25,
+            0.1,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37010,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5106907945501271,
+          "baselineDistance": 0.3899952896865026,
+          "referenceDistribution": [
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.15,
+            0.35,
+            0
+          ],
+          "recentDistribution": [
+            0,
+            0.2,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.1,
+            0.15,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.45685105739170534,
+          "baselineDistance": 0.2815616529594169,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.3,
+            0.1,
+            0,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.05,
+            0.1,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.3426744479529202,
+          "baselineDistance": 0.3360080558794674,
+          "referenceDistribution": [
+            0.2,
+            0,
+            0.05,
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.15,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.5151679826703579,
+          "baselineDistance": 0.3162277660168379,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0,
+            0.3,
+            0.2,
+            0.1,
+            0,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.05,
+            0.15,
+            0.15,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.15,
+            0.05,
+            0.05
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.38790854182512235,
+          "baselineDistance": 0.4572889670820924,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0.05,
+            0.25,
+            0.1,
+            0.05,
+            0.05,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.25,
+            0.1,
+            0,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37011,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5041711266782142,
+          "baselineDistance": 0.2884859414660832,
+          "referenceDistribution": [
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.35,
+            0
+          ],
+          "recentDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.5360448342565067,
+          "baselineDistance": 0.35606225251280466,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.3,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0.05,
+            0.1,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.05,
+            0.15,
+            0.05,
+            0,
+            0.15,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.2778214632077916,
+          "baselineDistance": 0.32115794475120735,
+          "referenceDistribution": [
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.15,
+            0,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.1,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.4840147083743766,
+          "baselineDistance": 0.30558703725410186,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0,
+            0.3,
+            0.2,
+            0.1,
+            0,
+            0.1,
+            0.05,
+            0.1
+          ],
+          "recentDistribution": [
+            0.05,
+            0.15,
+            0.15,
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.32351439194705495,
+          "baselineDistance": 0.4770587764563251,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0.05,
+            0.2,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.1,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.2,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37012,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5439485950809018,
+          "baselineDistance": 0.24951077109380773,
+          "referenceDistribution": [
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.25,
+            0.3,
+            0
+          ],
+          "recentDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.15,
+            0.05,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.5606709827247044,
+          "baselineDistance": 0.36300633764438045,
+          "referenceDistribution": [
+            0.1,
+            0,
+            0.3,
+            0.1,
+            0,
+            0.15,
+            0.2,
+            0.05,
+            0.05,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.2,
+            0.05,
+            0.2,
+            0.05,
+            0,
+            0.1,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.1648780319476137,
+          "baselineDistance": 0.35955105954125505,
+          "referenceDistribution": [
+            0.2,
+            0.05,
+            0.05,
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.38729833462074165,
+          "baselineDistance": 0.30964507761384924,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.05,
+            0.25,
+            0.2,
+            0.1,
+            0,
+            0.1,
+            0.05,
+            0.1
+          ],
+          "recentDistribution": [
+            0.05,
+            0.15,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.38603432433827206,
+          "baselineDistance": 0.49392370564222343,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0,
+            0.2,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.15,
+            0.1
+          ],
+          "recentDistribution": [
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.15,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37013,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.47906630364610997,
+          "baselineDistance": 0.2423074258868664,
+          "referenceDistribution": [
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.25,
+            0.25,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.15,
+            0.05,
+            0.2,
+            0.05
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.5383685550678388,
+          "baselineDistance": 0.35865188650440183,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0,
+            0.15,
+            0.2,
+            0.05,
+            0.05,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.2,
+            0.05,
+            0,
+            0.1,
+            0.1,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.254811970925802,
+          "baselineDistance": 0.3973765721710397,
+          "referenceDistribution": [
+            0.2,
+            0.05,
+            0.1,
+            0.1,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.15,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.3621157445429752,
+          "baselineDistance": 0.3250216334793215,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.05,
+            0.25,
+            0.2,
+            0.1,
+            0,
+            0.1,
+            0.05,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.3781310970584833,
+          "baselineDistance": 0.4700728810852057,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0,
+            0.2,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.15,
+            0.1
+          ],
+          "recentDistribution": [
+            0.15,
+            0.1,
+            0.1,
+            0.15,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.1,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37014,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5550997198542919,
+          "baselineDistance": 0.24951077109380773,
+          "referenceDistribution": [
+            0.05,
+            0,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.25,
+            0.3,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.2,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.15,
+            0.05,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.5350681870882675,
+          "baselineDistance": 0.3720082846285094,
+          "referenceDistribution": [
+            0.05,
+            0.05,
+            0.3,
+            0.1,
+            0,
+            0.15,
+            0.2,
+            0.1,
+            0.05,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.05,
+            0.2,
+            0.05,
+            0,
+            0.15,
+            0.05,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.27402269877011853,
+          "baselineDistance": 0.3973765721710397,
+          "referenceDistribution": [
+            0.25,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.15
+          ],
+          "recentDistribution": [
+            0.15,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.3483802869090522,
+          "baselineDistance": 0.3250216334793215,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.1,
+            0.25,
+            0.15,
+            0.1,
+            0,
+            0.1,
+            0.05,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.40231245831659107,
+          "baselineDistance": 0.4897353377956635,
+          "referenceDistribution": [
+            0.05,
+            0.2,
+            0,
+            0.15,
+            0.1,
+            0.1,
+            0.05,
+            0.05,
+            0.2,
+            0.1
+          ],
+          "recentDistribution": [
+            0.15,
+            0.15,
+            0.1,
+            0.15,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.05,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37015,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.4562189156340553,
+          "baselineDistance": 0.28041250987280575,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.25,
+            0.3,
+            0.05
+          ],
+          "recentDistribution": [
+            0.05,
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.4999999999999999,
+          "baselineDistance": 0.35955105954125494,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0.1,
+            0.05,
+            0
+          ],
+          "recentDistribution": [
+            0.05,
+            0.15,
+            0.1,
+            0.2,
+            0.05,
+            0,
+            0.15,
+            0.05,
+            0.15,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.21553947143874297,
+          "baselineDistance": 0.3420838194440254,
+          "referenceDistribution": [
+            0.25,
+            0.05,
+            0.1,
+            0.05,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.2
+          ],
+          "recentDistribution": [
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.15
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.4332947900773484,
+          "baselineDistance": 0.33504570567584735,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.1,
+            0.25,
+            0.15,
+            0.1,
+            0,
+            0.15,
+            0,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.4364475796815756,
+          "baselineDistance": 0.467409752550157,
+          "referenceDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.15,
+            0.1,
+            0.05,
+            0.05,
+            0.05,
+            0.2,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.15,
+            0.15,
+            0.05,
+            0.2,
+            0.1,
+            0,
+            0.05,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37016,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.5000685943612804,
+          "baselineDistance": 0.2588847997187408,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0,
+            0.2,
+            0.35,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.4678377791009258,
+          "baselineDistance": 0.33227214277328815,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.3,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0.05,
+            0.1,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.2,
+            0.05,
+            0,
+            0.15,
+            0.05,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.22360679774997885,
+          "baselineDistance": 0.3728752506620932,
+          "referenceDistribution": [
+            0.25,
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.2
+          ],
+          "recentDistribution": [
+            0.15,
+            0.05,
+            0.05,
+            0.15,
+            0.15,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.3116136269038397,
+          "baselineDistance": 0.3250216334793215,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.1,
+            0.2,
+            0.15,
+            0.1,
+            0.05,
+            0.15,
+            0,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0.05,
+            0.1,
+            0.1,
+            0.1,
+            0.1,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.43236992675022856,
+          "baselineDistance": 0.42702551542922107,
+          "referenceDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.15,
+            0.05,
+            0.05,
+            0.1,
+            0.05,
+            0.2,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.15,
+            0.2,
+            0.05,
+            0.2,
+            0.05,
+            0,
+            0.05,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "drawId": 37017,
+      "positions": [
+        {
+          "position": 1,
+          "localDistance": 0.49749709873249814,
+          "baselineDistance": 0.29307597492714965,
+          "referenceDistribution": [
+            0,
+            0.05,
+            0.05,
+            0.1,
+            0.15,
+            0.1,
+            0,
+            0.2,
+            0.3,
+            0.05
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0.15,
+            0.05,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 2,
+          "localDistance": 0.5076088938747615,
+          "baselineDistance": 0.40361047262911703,
+          "referenceDistribution": [
+            0.1,
+            0.05,
+            0.25,
+            0.1,
+            0,
+            0.15,
+            0.15,
+            0.1,
+            0.1,
+            0
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.1,
+            0.2,
+            0.05,
+            0,
+            0.2,
+            0,
+            0.1,
+            0.1
+          ]
+        },
+        {
+          "position": 3,
+          "localDistance": 0.2022048480748989,
+          "baselineDistance": 0.38896217997145355,
+          "referenceDistribution": [
+            0.2,
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0,
+            0.1,
+            0.05,
+            0.05,
+            0.2
+          ],
+          "recentDistribution": [
+            0.2,
+            0.05,
+            0.05,
+            0.15,
+            0.1,
+            0,
+            0.1,
+            0.1,
+            0.05,
+            0.2
+          ]
+        },
+        {
+          "position": 4,
+          "localDistance": 0.31952515703408885,
+          "baselineDistance": 0.34930590179798887,
+          "referenceDistribution": [
+            0.05,
+            0.1,
+            0.1,
+            0.25,
+            0.1,
+            0.1,
+            0.05,
+            0.15,
+            0,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.1,
+            0.05,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.15,
+            0.1,
+            0.15
+          ]
+        },
+        {
+          "position": 5,
+          "localDistance": 0.3781310970584833,
+          "baselineDistance": 0.41669881471834386,
+          "referenceDistribution": [
+            0.1,
+            0.2,
+            0,
+            0.1,
+            0.05,
+            0.1,
+            0.1,
+            0.05,
+            0.2,
+            0.1
+          ],
+          "recentDistribution": [
+            0.1,
+            0.15,
+            0.15,
+            0.2,
+            0.05,
+            0.15,
+            0.05,
+            0,
+            0.1,
+            0.05
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Cada objetivo se clasifica con ventanas estrictamente anteriores; su propio resultado no participa en la detección.",
+    "La referencia se congela antes del primer objetivo; cambiar el inicio cambia la referencia.",
+    "Los episodios dependen de umbrales descriptivos Jensen-Shannon, no de pruebas de significancia.",
+    "Las ventanas móviles se solapan y no son independientes.",
+    "No demuestra causalidad, sesgo físico ni capacidad predictiva."
+  ]
+}
