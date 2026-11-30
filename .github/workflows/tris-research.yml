@@ -74,6 +74,11 @@ jobs:
           TRIS_ADAPTIVE_SAMPLE_LIMIT: "150"
           TRIS_ADAPTIVE_MIN_TRAIN: "150"
         run: npm run research:adaptive-engine -- data/canonical/Tris.csv
+      - name: Benchmark V2 partial consensus and contour ablations
+        env:
+          TRIS_V2_SAMPLE_LIMIT: "150"
+          TRIS_V2_MIN_TRAIN: "150"
+        run: npm run research:v2-integral-ablation -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -87,6 +92,8 @@ jobs:
             reports/contour-equilibrium-integration/latest.md
             reports/adaptive-selection-engine/latest.json
             reports/adaptive-selection-engine/latest.md
+            reports/v2-integral-ablation/latest.json
+            reports/v2-integral-ablation/latest.md
             reports/position-null/latest.json
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
