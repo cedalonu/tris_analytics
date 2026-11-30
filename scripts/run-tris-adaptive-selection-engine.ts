@@ -90,7 +90,10 @@ const wilson=(hits:number,n:number)=>{
 };
 const results=[...metrics.entries()].map(([key,m])=>{
  const [poolSize,proposal,budget]=key.split("|"),ci=wilson(m.hits,m.tested);
- return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate:m.tested?m.hits/m.tested:null,uniformReference:Number(budget)/10,ci95:ci,pairedVsPoolConsensus:pairedByKey.get(key)??null};
+ const baseline=metrics.get([poolSize,"pool-consensus",budget].join("|"));
+ const baselineHitRate=baseline&&baseline.tested?baseline.hits/baseline.tested:null;
+ const hitRate=m.tested?m.hits/m.tested:null;
+ return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate,baselineHits:baseline?.hits??null,baselineTested:baseline?.tested??null,baselineHitRate,ida:baselineHitRate&&hitRate!==null?100*hitRate/baselineHitRate:null,idaDifferencePp:baselineHitRate!==null&&hitRate!==null?100*(hitRate-baselineHitRate):null,uniformReference:Number(budget)/10,ci95:ci,pairedVsPoolConsensus:pairedByKey.get(key)??null};
 }).sort((a,b)=>a.poolSize-b.poolSize||a.budget-b.budget||a.proposal.localeCompare(b.proposal));
 const metaWeightSummary=[...metaWeightSums.entries()].map(([key,value])=>({key,meanWeight:value.sum/value.count,observations:value.count,evidenceScopes:value.scopes}));
 const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),metaOutcomeRows:metaOutcomes.length,metaWeightSummary,pairedInferenceSummary,results,warnings:[
@@ -108,9 +111,9 @@ const md=[
  `- Objetivos evaluados: ${indices.length}; posiciones: 5; tamaños internos de pool: ${poolSizes.join(", ")}`,
  `- Presupuestos candidatos: ${budgets.join(", ")}`,
  "",
- "| Pool size | Presupuesto | Propuesta | Aciertos | Evaluados | Cobertura | IC95% Wilson | Diferencia pareada media | p permutación | Referencia uniforme |",
+ "| Pool size | Presupuesto | Propuesta | Aciertos | Evaluados | Tasa | Baseline aciertos/tasa | IDA | Diferencia pp | IC95% Wilson | Diferencia pareada media | p permutación | Referencia uniforme |",
  "|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|",
- ...results.map(r=>`| ${r.poolSize} | ${r.budget} | ${r.proposal} | ${r.hits} | ${r.tested} | ${(100*(r.hitRate??0)).toFixed(2)}% | ${r.ci95.low===null?"—":(100*r.ci95.low).toFixed(2)+"–"+(100*r.ci95.high!).toFixed(2)+"%"} | ${(100*(r.pairedVsPoolConsensus?.meanDifference??0)).toFixed(2)}% | ${r.pairedVsPoolConsensus?.signPermutationP.toFixed(4)??"—"} | ${(100*r.uniformReference).toFixed(1)}% |`),
+ ...results.map(r=>`| ${r.poolSize} | ${r.budget} | ${r.proposal} | ${r.hits} | ${r.tested} | ${(100*(r.hitRate??0)).toFixed(2)}% | ${r.baselineHits??"—"}/${r.baselineTested??"—"} (${r.baselineHitRate===null?"—":(100*r.baselineHitRate).toFixed(2)+"%"}) | ${r.ida===null?"—":r.ida.toFixed(1)} | ${r.idaDifferencePp===null?"—":r.idaDifferencePp.toFixed(2)} | ${r.ci95.low===null?"—":(100*r.ci95.low).toFixed(2)+"–"+(100*r.ci95.high!).toFixed(2)+"%"} | ${(100*(r.pairedVsPoolConsensus?.meanDifference??0)).toFixed(2)}% | ${r.pairedVsPoolConsensus?.signPermutationP.toFixed(4)??"—"} | ${(100*r.uniformReference).toFixed(1)}% |`),
  "",
  "## Regímenes observados",
  ...Object.entries(payload.regimeCounts).map(([k,v])=>`- ${k}: ${v}`),
