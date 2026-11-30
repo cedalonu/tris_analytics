@@ -209,7 +209,8 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  const [performanceSort,setPerformanceSort]=useState("difference");
  const [showDetail,setShowDetail]=useState(false);
  const [showPhaseCatalog,setShowPhaseCatalog]=useState(false);
- const [showImport,setShowImport]=useState(false);\n const [showZoneDiagnostic,setShowZoneDiagnostic]=useState(false);
+ const [showImport,setShowImport]=useState(false);
+ const [showZoneDiagnostic,setShowZoneDiagnostic]=useState(false);
  const byKind=useMemo(()=>Object.fromEntries(reports.map(r=>[r.kind,r])) as Partial<Record<ReportRecordKind,ReportRecord>>,[reports]);
  useEffect(()=>{
   let live=true;
