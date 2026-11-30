@@ -27,6 +27,7 @@ const indices=eligible.length<=sampleLimit?eligible:Array.from({length:sampleLim
 type Metric={tested:number;hits:number};
 const metrics=new Map<string,Metric>(),regimes=new Map<string,number>();
 const metaOutcomes:AdaptiveProposalOutcome[]=[];
+const metaWeightSums=new Map<string,{sum:number;count:number;scopes:Record<string,number>}>();
 const kinds:ProposalKind[]=["adaptive","continuity","transition","equilibrium","pool-consensus"];
 for(const i of indices){
  const prior=rows.slice(0,i),target=rows[i];
@@ -48,6 +49,13 @@ for(const i of indices){
      pendingOutcomes.push({targetDrawId:target.drawId,position:p,poolSize,budget,regime:result.context.regime,kind:proposal.kind,hit,baselineHit});
     }
     const mixture=result.metaBudgets.find(item=>item.size===budget)!;
+    for(const kind of ["adaptive","continuity","transition","equilibrium","pool-consensus"] as ProposalKind[]){
+     const weightKey=[poolSize,budget,kind].join("|");
+     const aggregate=metaWeightSums.get(weightKey)??{sum:0,count:0,scopes:{}};
+     aggregate.sum+=mixture.meta.weights[kind];aggregate.count++;
+     aggregate.scopes[mixture.meta.evidenceScope]=(aggregate.scopes[mixture.meta.evidenceScope]??0)+1;
+     metaWeightSums.set(weightKey,aggregate);
+    }
     const mixtureHit=mixture.digits.includes(target.digits[p]);
     const mixtureKey=[poolSize,"meta-mixture",budget].join("|");
     const mixtureMetric=metrics.get(mixtureKey)??{tested:0,hits:0};
@@ -68,7 +76,8 @@ const results=[...metrics.entries()].map(([key,m])=>{
  const [poolSize,proposal,budget]=key.split("|"),ci=wilson(m.hits,m.tested);
  return {poolSize:Number(poolSize),proposal,budget:Number(budget),...m,hitRate:m.tested?m.hits/m.tested:null,uniformReference:Number(budget)/10,ci95:ci};
 }).sort((a,b)=>a.poolSize-b.poolSize||a.budget-b.budget||a.proposal.localeCompare(b.proposal));
-const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),metaOutcomeRows:metaOutcomes.length,results,warnings:[
+const metaWeightSummary=[...metaWeightSums.entries()].map(([key,value])=>({key,meanWeight:value.sum/value.count,observations:value.count,evidenceScopes:value.scopes}));
+const payload={generatedAt:new Date().toISOString(),source:csvPath,draws:rows.length,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,minTrain,sampledTargets:indices.length,poolSizes,budgets,positions:5,regimeCounts:Object.fromEntries(regimes),metaOutcomeRows:metaOutcomes.length,metaWeightSummary,results,warnings:[
  "Walk-forward estricto: cada pronóstico utiliza únicamente sorteos anteriores al objetivo.",
  "La muestra usa objetivos cronológicos distribuidos uniformemente; no es una evaluación prospectiva congelada.",
  "La meta-mezcla ajusta pesos con resultados anteriores y mantiene exploración; sus decisiones también se evalúan cronológicamente.",
@@ -88,6 +97,11 @@ const md=[
  "",
  "## Regímenes observados",
  ...Object.entries(payload.regimeCounts).map(([k,v])=>`- ${k}: ${v}`),
+ "",
+ "## Pesos medios de la meta-mezcla",
+ "| Pool size | Presupuesto | Variante | Peso medio | Observaciones | Alcances de evidencia |",
+ "|---:|---:|---|---:|---:|---|",
+ ...metaWeightSummary.map(row=>{const [pool,budget,kind]=row.key.split("|");return `| ${pool} | ${budget} | ${kind} | ${row.meanWeight.toFixed(3)} | ${row.observations} | ${Object.entries(row.evidenceScopes).map(([k,v])=>k+":"+v).join(", ")} |`;}),
  "",
  "## Advertencias",
  ...payload.warnings.map(x=>"- "+x)
