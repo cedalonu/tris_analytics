@@ -109,6 +109,15 @@ jobs:
         run: npm run research:positional-pool-redundancy-audit -- reports/positional-pool-persistence-audit/latest.json
       - name: Run fixed-budget ablation of Pools 2, 3 and 6
         run: npm run research:fixed-budget-ablation -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Run tie-aware fixed-budget Borda audit
+        run: npm run research:tie-aware-fixed-budget-ablation -- data/source-snapshots/Tris-2026-11-25.csv
+      - name: Publish tie-aware fixed-budget Borda audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-tie-aware-fixed-budget-ablation
+          path: reports/tie-aware-fixed-budget-ablation/**
+          if-no-files-found: error
+          retention-days: 90
       - name: Publish fixed-budget ablation report
         uses: actions/upload-artifact@v4
         with:
