@@ -104,6 +104,33 @@ function AdapterIntegrityPanel({onClose}:{onClose:()=>void}){
  {loadError&&<div className="rounded-lg border border-amber-800 bg-amber-950/30 p-3 text-sm text-amber-300">{loadError}</div>}<div className="rounded-lg border border-slate-800 p-3 text-xs text-slate-500">Alcance: controles de carga e integridad, no evaluación predictiva. Un archivo local se inspecciona sin persistirlo ni cambiar la base oficial.</div></div></div></div>;
 }
 
+function ZoneDiagnosticPanel({onClose}:{onClose:()=>void}) {
+ const [positional,setPositional]=useState<any>(null);
+ const [joint,setJoint]=useState<any>(null);
+ const [error,setError]=useState("");
+ useEffect(()=>{
+  let live=true;
+  Promise.all([
+   fetch("./research-data/zone-positional-change-points.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Diagnóstico posicional aún no publicado");return r.json();}),
+   fetch("./research-data/zone-joint-positional-interactions.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Diagnóstico conjunto aún no publicado");return r.json();})
+  ]).then(([a,b])=>{if(live){setPositional(a);setJoint(b);}}).catch(e=>{if(live)setError(e instanceof Error?e.message:"No se pudieron cargar los diagnósticos");});
+  return()=>{live=false;};
+ },[]);
+ const pctValue=(v:any)=>typeof v==="number"?(100*v).toFixed(1)+"%":"—";
+ return <div className="fixed inset-0 z-[180] overflow-y-auto bg-[#050912]/95 p-3 md:p-6"><div className="mx-auto max-w-6xl rounded-2xl border border-amber-800/60 bg-slate-950 p-4 md:p-6 shadow-2xl">
+  <header className="sticky top-0 z-10 mb-4 flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 py-3"><div><div className="text-[10px] font-black uppercase tracking-widest text-amber-300">Diagnóstico retrospectivo · 36998–37017</div><h2 className="text-lg font-black text-white">Zonas de transición y reconstrucción</h2></div><button onClick={onClose} className="rounded-lg border border-slate-700 px-4 py-2 text-sm">Cerrar ×</button></header>
+  {error&&<div className="rounded-lg border border-amber-800 bg-amber-950/30 p-3 text-sm text-amber-200">{error}</div>}
+  {!positional||!joint?<div className="rounded-lg border border-slate-800 p-5 text-sm text-slate-400">Esperando publicación de los análisis cronológicos...</div>:<>
+   <div className="grid grid-cols-2 gap-3 md:grid-cols-4"><Metric label="Sorteos analizados" value={num(positional.summary?.targetDraws)}/><Metric label="Posiciones con cambio" value={num(positional.summary?.positionsWithShifts)}/><Metric label="Episodios detectados" value={num(positional.summary?.totalEpisodes)} detail="Umbral descriptivo JS"/><Metric label="Interacciones FDR" value={num(joint.summary?.significantPatterns)} detail={num(joint.summary?.testedPatterns)+" patrones probados"}/></div>
+   <section className="mt-4 rounded-xl border border-slate-800 p-3"><h3 className="font-bold text-amber-200">Cambio por posición</h3><p className="mt-1 text-[11px] text-slate-500">Comparación de ventanas anteriores; los episodios no equivalen a cambios estadísticamente confirmados.</p><div className="mt-3 overflow-x-auto"><table className="w-full min-w-[650px] text-left text-xs"><thead className="text-slate-500"><tr><th className="p-2">Posición</th><th className="p-2">Episodios</th><th className="p-2">Retornos</th><th className="p-2">Sorteos en episodio</th><th className="p-2">Estado</th></tr></thead><tbody>{(positional.perPosition??[]).map((p:any)=><tr key={p.position} className="border-t border-slate-800"><td className="p-2 font-bold">R{p.position}</td><td className="p-2">{p.episodeCount}</td><td className="p-2">{p.returnedEpisodes}</td><td className="p-2">{p.shiftedDraws}</td><td className="p-2">{p.state==="shifted"?"Cambio en curso":"Referencia"}</td></tr>)}</tbody></table></div>
+   <div className="mt-3 grid gap-2 md:grid-cols-5">{(positional.perPosition??[]).map((p:any)=><div key={p.position} className="rounded-lg bg-slate-900 p-2"><div className="text-xs font-bold text-slate-200">R{p.position}</div>{(p.episodes??[]).map((e:any,i:number)=><div key={i} className="mt-1 text-[10px] text-slate-400">{e.startDrawId}–{e.endDrawId} · {e.length} sorteos · pico {e.peakBaselineDistance?.toFixed(3)}</div>)}</div>)}</div></section>
+   <section className="mt-4 rounded-xl border border-slate-800 p-3"><h3 className="font-bold text-violet-200">Coordinación entre posiciones</h3><p className="mt-1 text-[11px] text-slate-500">Coincidencia de cambios respecto al sorteo anterior, comparada con desplazamientos circulares independientes y ajuste FDR.</p><div className="mt-3 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="text-slate-500"><tr><th className="p-2">Posiciones</th><th className="p-2">Tasa observada</th><th className="p-2">Control 95%</th><th className="p-2">Lift</th><th className="p-2">q FDR</th><th className="p-2">Bloques</th></tr></thead><tbody>{(joint.groups??[]).slice(0,12).map((g:any,i:number)=><tr key={i} className="border-t border-slate-800"><td className="p-2">{g.positions.map((x:number)=>"R"+x).join(" + ")}</td><td className="p-2">{pctValue(g.observedRate)}</td><td className="p-2">{pctValue(g.controlLow)}–{pctValue(g.controlHigh)}</td><td className="p-2">{g.lift===null?"—":g.lift.toFixed(2)+"×"}</td><td className="p-2">{g.qValue?.toFixed(4)}</td><td className="p-2">{(g.blocks??[]).map((b:any)=>pctValue(b.rate)).join(" / ")}</td></tr>)}</tbody></table></div></section>
+   <div className="mt-4 rounded-lg border border-amber-900/50 bg-amber-950/20 p-3 text-[11px] text-amber-100/80">Lectura: estos análisis describen desplazamientos y coordinación en la zona. No ajustan pools ni pesos, no prueban sesgo físico y no demuestran ventaja predictiva. La zona B solo contiene cinco sorteos; su interpretación debe ser provisional.</div>
+   <div className="mt-2 text-[10px] text-slate-500">Fuentes: {positional.source??"CSV canónico"} · SHA posicional {String(positional.sourceSha256??"").slice(0,16)}… · SHA conjunto {String(joint.sourceSha256??"").slice(0,16)}…</div>
+  </>}
+ </div></div>;
+}
+
 function CharacterizationReferencePanel({report}:{report:any}) {
  const [showBreakdown,setShowBreakdown]=useState(false);
  const rows=Array.isArray(report?.characterization?.byContest)?report.characterization.byContest:[];
@@ -182,7 +209,7 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
  const [performanceSort,setPerformanceSort]=useState("difference");
  const [showDetail,setShowDetail]=useState(false);
  const [showPhaseCatalog,setShowPhaseCatalog]=useState(false);
- const [showImport,setShowImport]=useState(false);
+ const [showImport,setShowImport]=useState(false);\n const [showZoneDiagnostic,setShowZoneDiagnostic]=useState(false);
  const byKind=useMemo(()=>Object.fromEntries(reports.map(r=>[r.kind,r])) as Partial<Record<ReportRecordKind,ReportRecord>>,[reports]);
  useEffect(()=>{
   let live=true;
@@ -240,9 +267,10 @@ export default function ResearchDashboard({onBack,onOpenIntuition}:{onBack:()=>v
     </div>
     <div className="relative mt-5 flex flex-wrap gap-2 text-[10px] font-semibold"><span className="rounded-full border border-emerald-800 bg-emerald-950/50 px-3 py-1.5 text-emerald-300">● Solo análisis local</span><span className="rounded-full border border-slate-700 bg-slate-950/50 px-3 py-1.5 text-slate-300">Sin APIs ni descargas</span><span className="rounded-full border border-slate-700 bg-slate-950/50 px-3 py-1.5 text-slate-300">Sin afirmaciones predictivas no validadas</span></div>
    </div>
+   {showZoneDiagnostic&&<ZoneDiagnosticPanel onClose={()=>setShowZoneDiagnostic(false)}/>}
    {showPhaseCatalog&&<div className="fixed inset-0 z-[160] overflow-y-auto bg-[#050912]/95 p-3 md:p-6"><div className="mx-auto max-w-6xl rounded-2xl border border-cyan-800/60 bg-slate-950 p-4"><div className="mb-3 flex items-center justify-between"><h2 className="font-bold text-cyan-200">Catálogo de fases</h2><button onClick={()=>setShowPhaseCatalog(false)} className="rounded-lg border border-slate-700 px-3 py-2 text-xs">Cerrar ×</button></div>   <ResearchPhaseCatalog onSelectPhase={(phase)=>{setShowPhaseCatalog(false);if(phase.id===0)setShowAdapterPanel(true);if(phase.id===1)setShowInaDashboard(true);if(phase.id===2)setShowHypothesisPhase(true);if(phase.id===3)setInaMemoryPhase(3);if(phase.id===4)setInaMemoryPhase(4);if(phase.id===5)setInaMemoryPhase(5);if(phase.id===6)setInaMemoryPhase(6);if(phase.id===7)setInaMemoryPhase(7);if(phase.id===8)setInaMemoryPhase(8);if(phase.id===9)setInaMemoryPhase(9);if(phase.id===10)setInaMemoryPhase(10);}}/></div></div>}
 
-   <div className="flex shrink-0 flex-wrap items-center gap-2"><button onClick={()=>setShowPhaseCatalog(true)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200">Fases y módulos</button><button onClick={()=>setShowImport(true)} className="rounded-lg border border-cyan-800 bg-cyan-950/40 px-3 py-2 text-xs font-bold text-cyan-200">Importar informes</button><label className="text-xs text-slate-400">Análisis<select value={active} onChange={e=>{setActive(e.target.value as ReportKind);setShowDetail(true);}} className="ml-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-slate-100">{kinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label><button onClick={()=>setShowDetail(true)} className="rounded-lg bg-cyan-500 px-3 py-2 text-xs font-black text-slate-950">Abrir detalle</button></div>
+   <div className="flex shrink-0 flex-wrap items-center gap-2"><button onClick={()=>setShowZoneDiagnostic(true)} className="rounded-lg border border-amber-800 bg-amber-950/30 px-3 py-2 text-xs font-bold text-amber-200">Zonas 36998–37017 ↗</button><button onClick={()=>setShowPhaseCatalog(true)} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-200">Fases y módulos</button><button onClick={()=>setShowImport(true)} className="rounded-lg border border-cyan-800 bg-cyan-950/40 px-3 py-2 text-xs font-bold text-cyan-200">Importar informes</button><label className="text-xs text-slate-400">Análisis<select value={active} onChange={e=>{setActive(e.target.value as ReportKind);setShowDetail(true);}} className="ml-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-slate-100">{kinds.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label><button onClick={()=>setShowDetail(true)} className="rounded-lg bg-cyan-500 px-3 py-2 text-xs font-black text-slate-950">Abrir detalle</button></div>
 
    <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
     <Metric label="Pronósticos congelados" value={num(summaries.performance?.forecastRecords??summaries.ledger?.forecasts)} detail="Registros únicos según informe"/>
