@@ -52,13 +52,23 @@ export function selectR3MotorByRecentPerformance(
 
   const drawIds = [...new Set(observations.map(row => row.drawId))].sort((a, b) => a - b);
   const activeIds = new Set(drawIds.slice(-lookback));
+  const totals = new Map<string, { hits: number; samples: number }>();
+  for (const motor of MOTOR_ORDER) {
+    for (const window of WINDOW_ORDER) totals.set(motor + ":" + window, { hits: 0, samples: 0 });
+  }
+  for (const row of observations) {
+    if (!activeIds.has(row.drawId)) continue;
+    const total = totals.get(row.motor + ":" + row.window)!;
+    total.samples++;
+    if (row.hit) total.hits++;
+  }
   const candidates = MOTOR_ORDER.flatMap(motor =>
     WINDOW_ORDER.map(window => {
-      const rows = observations.filter(row =>
-        row.motor === motor && row.window === window && activeIds.has(row.drawId)
-      );
-      const hits = rows.filter(row => row.hit).length;
-      return { motor, window, hits, samples: rows.length, hitRate: rows.length ? hits / rows.length : 0 };
+      const total = totals.get(motor + ":" + window)!;
+      return {
+        motor, window, hits: total.hits, samples: total.samples,
+        hitRate: total.samples ? total.hits / total.samples : 0,
+      };
     })
   ).filter(row => row.samples >= minSamples);
 
