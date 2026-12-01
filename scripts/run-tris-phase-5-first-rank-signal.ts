@@ -21,7 +21,9 @@ const raw=csv.replace(/^\uFEFF/,"").trim().split(/\r?\n/),header=raw.shift()!.sp
 if(col("CONCURSO")<0||[1,2,3,4,5].some(n=>col("R"+n)<0))throw new Error("Canonical CSV requires CONCURSO and R1-R5.");
 const draws:Draw[]=raw.map((line,i)=>{const c=line.split(","),id=Number(c[col("CONCURSO")]),digits=[1,2,3,4,5].map(n=>Number(c[col("R"+n)])) as Digit[];if(!Number.isInteger(id)||digits.some(d=>!Number.isInteger(d)||d<0||d>9))throw new Error("Invalid row "+(i+2));return {drawId:id,digits};}).sort((a,b)=>a.drawId-b.drawId);
 for(let i=1;i<draws.length;i++)if(draws[i].drawId===draws[i-1].drawId)throw new Error("Duplicate draw "+draws[i].drawId);
-const evalN=Math.min(1000,draws.length),start=draws.length-evalN,prelude=Math.min(180,start),buildStart=Math.max(150,start-prelude);
+const requestedEvalN=Number(process.argv[3]??1000);
+if(!Number.isInteger(requestedEvalN)||requestedEvalN<500)throw new Error("Evaluation window must be an integer >= 500 draws.");
+const evalN=Math.min(requestedEvalN,draws.length),start=draws.length-evalN,prelude=Math.min(180,start),buildStart=Math.max(150,start-prelude);
 if(evalN<500)console.warn("DIAGNOSTIC ONLY: fewer than 500 eligible evaluation draws.");
 const pool=3,budget=1,historyWindow=400,metaWindow=180;
 const outcomesByPosition:AdaptiveProposalOutcome[][]=Array.from({length:5},()=>[]);
