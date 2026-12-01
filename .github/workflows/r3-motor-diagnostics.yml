@@ -10,6 +10,7 @@ on:
       - 'src/research/r3-motor-generator.test.ts'
       - 'src/research/r3-motor-selector.ts'
       - 'src/research/r3-motor-selector.test.ts'
+      - 'scripts/run-tris-r3-adaptive-selector-walk-forward.ts'
       - 'src/research/adaptive-selection-engine.ts'
       - 'data/canonical/Tris.csv'
       - '.github/workflows/r3-motor-diagnostics.yml'
@@ -40,9 +41,13 @@ jobs:
         run: npx tsx --test src/research/r3-motor-selector.test.ts
       - name: Run individual motor and redundancy diagnostics
         run: npx tsx scripts/run-tris-r3-motor-diagnostics.ts data/canonical/Tris.csv
+      - name: Run adaptive selector chronological walk-forward
+        run: npx tsx scripts/run-tris-r3-adaptive-selector-walk-forward.ts data/canonical/Tris.csv
       - name: Upload motor diagnostics report
         uses: actions/upload-artifact@v4
         with:
           name: r3-motor-diagnostics-report
-          path: reports/r3-motor-diagnostics/
+          path: |
+            reports/r3-motor-diagnostics/
+            reports/r3-adaptive-selector/
           if-no-files-found: error
