@@ -1,4 +1,4 @@
-name: TRIS Phase 5 historical robustness (5,000 draws)
+name: TRIS Phase 5 historical robustness (5,000 draws; numerically stable exact tails)
 on:
   workflow_dispatch:
   push:
