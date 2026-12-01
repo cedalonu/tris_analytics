@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Phase 5 first-rank signal audit. Research-only; strictly chronological reconstruction.
+ * Optional third CLI argument sets the historical evaluation window (minimum 500 draws).
  */
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
