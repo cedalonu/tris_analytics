@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from "react";
 import MotorsStrategyPanel from "./MotorsStrategyPanel";
 import HybridV2Panel from "./HybridV2Panel";
 import HybridV3Panel from "./HybridV3Panel";
+import R3MotorExperimentPanel from "./R3MotorExperimentPanel";
 import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
 import type {AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
 import type {ProposalKind} from "./research/adaptive-selection-engine";
@@ -54,7 +55,7 @@ function buildRecentEvidence(draws:PoolDraw[],poolSize:number,budget:number){
  return {byPosition,drawCount:targetDraws.length,trainingCount:Math.max(0,draws.length-targetDraws.length)};
 }
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
- const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false),[showV2,setShowV2]=useState(false),[showV3,setShowV3]=useState(false);
+ const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false),[showV2,setShowV2]=useState(false),[showV3,setShowV3]=useState(false),[showR3Motor,setShowR3Motor]=useState(false);
  const [ictReport,setIctReport]=useState<any>(null),[ictError,setIctError]=useState("");
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
@@ -79,7 +80,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <div className="flex flex-wrap items-center justify-end gap-2">
     <label className="text-[10px] text-slate-300">Pool <select value={poolSize} onChange={e=>setPoolSize(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
     <label className="text-[10px] text-slate-300">Candidatos <select value={budget} onChange={e=>setBudget(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-    <button onClick={()=>setShowMotors(true)} className="rounded-lg border border-amber-700/70 bg-amber-950/30 px-3 py-1.5 text-[10px] font-bold text-amber-200">Estrategia Motores ↗</button><button onClick={()=>setShowV2(true)} className="rounded-lg border border-fuchsia-700/70 bg-fuchsia-950/30 px-3 py-1.5 text-[10px] font-bold text-fuchsia-200">Algoritmo V2 ↗</button><button onClick={()=>setShowV3(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Algoritmo V3 ↗</button><button onClick={()=>setShowResults(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Tabla de resultados ↗</button><button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
+    <button onClick={()=>setShowMotors(true)} className="rounded-lg border border-amber-700/70 bg-amber-950/30 px-3 py-1.5 text-[10px] font-bold text-amber-200">Estrategia Motores ↗</button><button onClick={()=>setShowV2(true)} className="rounded-lg border border-fuchsia-700/70 bg-fuchsia-950/30 px-3 py-1.5 text-[10px] font-bold text-fuchsia-200">Algoritmo V2 ↗</button><button onClick={()=>setShowV3(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Algoritmo V3 ↗</button><button onClick={()=>setShowR3Motor(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Laboratorio R3 ↗</button><button onClick={()=>setShowResults(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Tabla de resultados ↗</button><button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
    </div>
   </header>
   <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -110,5 +111,6 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
  {showMotors&&<MotorsStrategyPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowMotors(false)}/>}
  {showV2&&<HybridV2Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV2(false)}/>}
  {showV3&&<HybridV3Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV3(false)}/>}
+ {showR3Motor&&<R3MotorExperimentPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowR3Motor(false)}/>}
  </section>;
 }
