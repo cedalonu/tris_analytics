@@ -42,7 +42,7 @@ jobs:
       - name: Freeze next R1 forecast and resolve published outcomes
         env:
           GITHUB_SHA: ${{ github.sha }}
-        run: npm run research:prospective-r1-adaptive -- "${{ inputs.source_csv }}" data/prospective-r1-adaptive
+        run: npm run research:prospective-r1-adaptive -- "${{ inputs.source_csv || 'data/canonical/Tris.csv' }}" data/prospective-r1-adaptive
       - name: Commit append-only ledger
         run: |
           set -euo pipefail
