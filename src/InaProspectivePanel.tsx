@@ -25,8 +25,8 @@ export default function InaProspectivePanel() {
   useEffect(()=>{
     let cancelled=false;
     fetch("./research-data/prospective-evaluation.json",{cache:"no-store"})
-      .then(response=>{if(!response.ok)throw new Error("El informe prospectivo aún no está publicado.");return response.json() as Promise<Payload>;})
-      .then(data=>{if(cancelled)return;setPayload(data);setStatus("Evaluación cargada desde el informe publicado.");})
+      .then(response=>{if(!response.ok)throw new Error("El ledger complementario aún no está publicado.");return response.json() as Promise<Payload>;})
+      .then(data=>{if(cancelled)return;setPayload(data);setStatus("Ledger complementario cargado.");})
       .catch(error=>{if(!cancelled)setStatus(error instanceof Error?error.message:"No se pudo cargar el informe prospectivo.");});
     return ()=>{cancelled=true;};
   },[]);
@@ -37,7 +37,7 @@ export default function InaProspectivePanel() {
   const families=[...new Set((payload?.result.performance.groups??[]).map(row=>row.family))].sort();
   return <section className="rounded-2xl border border-cyan-900/60 bg-slate-950/80 p-4 space-y-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">INA · evaluación prospectiva</div><h3 className="mt-1 text-lg font-bold text-white">Pronósticos congelados y resultados</h3><p className="mt-1 text-xs text-slate-400">Comparación por configuración exacta; cada predicción se conserva sin recalcularla después del resultado.</p></div>
+      <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">INA · ledger complementario</div><h3 className="mt-1 text-lg font-bold text-white">Seguimiento de pronósticos congelados</h3><p className="mt-1 text-xs text-slate-400">Registro adicional de predicciones congeladas. No es requisito para cerrar la evaluación histórica walk-forward.</p></div>
       {payload&&<div className="text-right text-[10px] text-slate-500">Corte #{payload.drawCutoff} · n={payload.sampleSize} · SHA {payload.snapshotSha256.slice(0,12)}</div>}
     </div>
     {!payload?<div className="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">{status}</div>:<>
@@ -73,7 +73,7 @@ export default function InaProspectivePanel() {
         </table>
       </div>
       <div className="rounded-lg border border-amber-900/40 bg-amber-950/20 p-3 text-[10px] leading-relaxed text-amber-100/70">
-        No son probabilidades calibradas ni rendimiento económico. Las tasas son descriptivas, por configuración congelada; selección múltiple, dependencia temporal y tamaños de pool deben considerarse. El holdout y la evidencia prospectiva no se mezclan.
+        Este ledger es evidencia complementaria y no bloquea decisiones basadas en walk-forward histórico. No mezclar sus tasas con resultados retrospectivos ni con holdout. Las tasas no son probabilidades calibradas ni rendimiento económico.
       </div>
     </>}
   </section>;
