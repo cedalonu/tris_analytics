@@ -98,6 +98,13 @@ jobs:
           TRIS_V23_MIN_TRAIN: "150"
           TRIS_V23_SAMPLE_LIMIT: "210"
         run: npm run research:v23-complementarity -- data/canonical/Tris.csv
+      - name: Benchmark R3 deterministic motor generator blend sensitivity
+        env:
+          TRIS_R3_MIN_TRAIN: "150"
+          TRIS_R3_SAMPLE_LIMIT: "250"
+          TRIS_R3_BOOTSTRAP_REPS: "2000"
+          TRIS_R3_BOOTSTRAP_SEED: "20261201"
+        run: npm run research:r3-motor-generator -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -125,6 +132,8 @@ jobs:
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
             reports/position-null/latest.md
+            reports/r3-motor-generator/latest.json
+            reports/r3-motor-generator/latest.md
             reports/ina-canonical-audit/latest.json
             reports/ina-canonical-audit/latest.md
             reports/regime-calibration/latest.json
