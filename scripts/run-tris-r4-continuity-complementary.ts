@@ -13,7 +13,7 @@ if(col("CONCURSO")<0||[1,2,3,4,5].some(n=>col("R"+n)<0))throw Error("CSV require
 const draws:Draw[]=lines.map((line,i)=>{const c=line.split(","),id=Number(c[col("CONCURSO")]),digits=[1,2,3,4,5].map(n=>Number(c[col("R"+n)])) as Digit[];if(!Number.isInteger(id)||digits.some(d=>!Number.isInteger(d)||d<0||d>9))throw Error("Invalid row "+(i+2));return{drawId:id,digits};}).sort((a,b)=>a.drawId-b.drawId);
 for(let i=1;i<draws.length;i++){if(draws[i].drawId===draws[i-1].drawId)throw Error("Duplicate draw ID");if(draws[i].drawId!==draws[i-1].drawId+1)throw Error("Chronological gap at "+draws[i].drawId);}
 const minTrain=150;if(draws.length-minTrain<80)throw Error("Insufficient history.");
-const eligible=draws.slice(minTrain),sampleLimit=250;
+const eligible=draws.slice(minTrain),sampleLimit=500;
 const indices=eligible.length<=sampleLimit?eligible.map((_,i)=>minTrain+i):Array.from({length:sampleLimit},(_,i)=>minTrain+Math.floor(i*(eligible.length-1)/(sampleLimit-1)));
 const targets=indices.map(index=>draws[index]),dEnd=Math.floor(targets.length*.6),vEnd=Math.floor(targets.length*.8);
 const phases:{phase:Phase;start:number;end:number}[]=[{phase:"discovery",start:0,end:dEnd},{phase:"validation",start:dEnd,end:vEnd},{phase:"holdout",start:vEnd,end:targets.length}];
