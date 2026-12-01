@@ -4,7 +4,7 @@ on:
   push:
     branches: [research-phase5-full-history-stability-v1]
     paths:
-      - 'scripts/run-tris-phase-5-full-history-stability.ts'
+      - 'scripts/run-tris-phase-5-first-rank-signal.ts'
       - 'src/research/adaptive-selection-engine.ts'
       - 'src/research/adaptive-proposal-meta-selector.ts'
       - 'data/canonical/**'
@@ -35,7 +35,7 @@ jobs:
       - name: Upload Phase 5 reports
         uses: actions/upload-artifact@v4
         with:
-          name: phase-5-first-rank-signal
-          path: reports/phase-5-first-rank-signal/
+          name: phase-5-full-history-stability
+          path: reports/phase-5-full-history-stability/
           if-no-files-found: error
           retention-days: 30
