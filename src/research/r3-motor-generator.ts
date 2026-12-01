@@ -64,6 +64,14 @@ function polynomialForecast(series:number[], degree:number):Digit {
   return (((Math.round(value)%10)+10)%10) as Digit;
 }
 
+export function buildR3MotorRankings(history:Digit[], motorWindow=0):Record<R3MotorName,Digit[]> {
+  if(!history.length) throw new Error("Historial R3 vacío.");
+  if(!Number.isInteger(motorWindow)||motorWindow<0) throw new Error("Ventana R3 inválida.");
+  const increments=history.slice(1).map((digit,index)=>((digit-history[index]+10)%10) as Digit);
+  const series=motorWindow>0?increments.slice(-motorWindow):increments;
+  return Object.fromEntries(MOTOR_NAMES.map(name=>[name,rankByMotor(series,name).ranking.map(increment=>((history.at(-1)!+increment)%10) as Digit)])) as Record<R3MotorName,Digit[]>;
+}
+
 function rankByMotor(series:number[], motor:R3MotorName):{increment:Digit;ranking:Digit[]} {
   const degree=Number(motor.slice(1));
   const increment=polynomialForecast(series,degree);
@@ -87,20 +95,13 @@ export function buildR3MotorProposal(
 ):R3MotorProposal {
   if(!history.length) throw new Error("R3 requiere al menos un dígito histórico.");
   if(history.some(d=>!Number.isInteger(d)||d<0||d>9)) throw new Error("Historial R3 inválido.");
-  const increments=history.slice(1).map((digit,index)=>
-    ((digit-history[index]+10)%10) as Digit
-  );
   const motorWindow=options.motorWindow??0;
-  if(!Number.isInteger(motorWindow)||motorWindow<0) throw new Error("Ventana R3 inválida.");
-  const motorSeries=motorWindow>0?increments.slice(-motorWindow):increments;
   const selectedMotors=options.motors??MOTOR_NAMES;
   if(!selectedMotors.length||selectedMotors.some(name=>!MOTOR_NAMES.includes(name))||new Set(selectedMotors).size!==selectedMotors.length) throw new Error("Selección de motores R3 inválida.");
-  const motorResults=Object.fromEntries(MOTOR_NAMES.map(name=>[name,rankByMotor(motorSeries,name)])) as
-    Record<R3MotorName,{increment:Digit;ranking:Digit[]}>;
-  const motorIncrements=Object.fromEntries(MOTOR_NAMES.map(name=>[name,motorResults[name].increment])) as Record<R3MotorName,Digit>;
-  const motorRankings=Object.fromEntries(MOTOR_NAMES.map(name=>[
-    name,motorResults[name].ranking.map(increment=>((history.at(-1)!+increment)%10) as Digit)
-  ])) as Record<R3MotorName,Digit[]>;
+  const motorRankings=buildR3MotorRankings(history,motorWindow);
+  const increments=history.slice(1).map((digit,index)=>((digit-history[index]+10)%10) as Digit);
+  const motorSeries=motorWindow>0?increments.slice(-motorWindow):increments;
+  const motorIncrements=Object.fromEntries(MOTOR_NAMES.map(name=>[name,rankByMotor(motorSeries,name).increment])) as Record<R3MotorName,Digit>;
 
   const requestedMotorWeight=options.motorWeight??0.7;
   const requestedStrategyWeight=options.strategyWeight??0.3;
