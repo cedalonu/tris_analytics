@@ -99,9 +99,7 @@ export function buildR3MotorProposal(
   const selectedMotors=options.motors??MOTOR_NAMES;
   if(!selectedMotors.length||selectedMotors.some(name=>!MOTOR_NAMES.includes(name))||new Set(selectedMotors).size!==selectedMotors.length) throw new Error("Selección de motores R3 inválida.");
   const motorRankings=buildR3MotorRankings(history,motorWindow);
-  const increments=history.slice(1).map((digit,index)=>((digit-history[index]+10)%10) as Digit);
-  const motorSeries=motorWindow>0?increments.slice(-motorWindow):increments;
-  const motorIncrements=Object.fromEntries(MOTOR_NAMES.map(name=>[name,rankByMotor(motorSeries,name).increment])) as Record<R3MotorName,Digit>;
+  const motorIncrements=Object.fromEntries(MOTOR_NAMES.map(name=>[name,((motorRankings[name][0]-history.at(-1)!+10)%10) as Digit])) as Record<R3MotorName,Digit>;
 
   const requestedMotorWeight=options.motorWeight??0.7;
   const requestedStrategyWeight=options.strategyWeight??0.3;
