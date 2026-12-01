@@ -1,0 +1,106 @@
+import React,{useMemo} from "react";
+import {buildMotorReport} from "./MotorsStrategyPanel";
+import {buildAdaptiveSelection,type ProposalKind} from "./research/adaptive-selection-engine";
+import {PROPOSAL_KINDS,type AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
+import type {Digit,Pos} from "./research-core";
+import {buildR3MotorRankings} from "./research/r3-motor-generator";
+
+type Draw={drawId:number;date?:string;digits:number[]};
+const POSITIONS:Pos[]=[0,1,2,3,4];
+const LABELS:Record<string,string>={motors:"Motores",consensus:"Consenso",transition:"Transición",continuity:"Continuidad",adaptive:"Adaptativa",mixture:"Mezcla",complementary:"Complementaria",equilibrium:"Equilibrio",motorM0:"Motor M0 · ventana 20"};
+const CONFIG:Record<number,string[]>={1:["motors"],2:["consensus","equilibrium"],3:["motorM0"],4:["continuity","complementary"],5:["transition","complementary"]};
+type Ranked={digit:Digit;score:number};
+const rankDigits=(scores:number[]):Ranked[]=>Array.from({length:10},(_,digit)=>({digit:digit as Digit,score:scores[digit]})).sort((a,b)=>b.score-a.score||a.digit-b.digit);
+function combineRankings(rankings:Digit[][]):Digit[]{
+ const scores=Array(10).fill(0);
+ rankings.forEach(ranking=>ranking.forEach((digit,index)=>{scores[digit]+=10-index;}));
+ return rankDigits(scores).map(x=>x.digit);
+}
+function complementaryRanking(pools:Record<string,Digit[]>,consensus:Digit[],poolSize:number):Digit[]{
+ const ids=Object.keys(pools).sort(),top=consensus.slice(0,Math.min(3,poolSize));
+ const memberships=Array.from({length:10},(_,d)=>ids.filter(id=>pools[id].includes(d as Digit)).length);
+ const diversity=Array.from({length:10},(_,d)=>{
+  const member=new Set(ids.filter(id=>pools[id].includes(d as Digit)));
+  const similarities=top.filter(other=>other!==d).map(other=>{
+   const otherSet=new Set(ids.filter(id=>pools[id].includes(other as Digit)));
+   const union=new Set([...member,...otherSet]);
+   let intersection=0;member.forEach(id=>{if(otherSet.has(id))intersection++;});
+   return union.size?intersection/union.size:0;
+  });
+  return similarities.length?1-similarities.reduce((a,b)=>a+b,0)/similarities.length:1;
+ });
+ const voteRank=rankDigits(memberships).reduce((a,x,i)=>{a[x.digit]=10-i;return a;},Array(10).fill(0));
+ const divRank=rankDigits(diversity).reduce((a,x,i)=>{a[x.digit]=10-i;return a;},Array(10).fill(0));
+ return rankDigits(Array.from({length:10},(_,d)=>.7*voteRank[d]+.3*divRank[d])).map(x=>x.digit);
+}
+function strategyRankings(history:Digit[],position:Pos,poolSize:number,budget:number,outcomes:AdaptiveProposalOutcome[],beforeDrawId:number){
+ const selection=buildAdaptiveSelection(history,position,poolSize,[budget],{beforeDrawId,outcomes});
+ const byKind=new Map(selection.proposals.map(p=>[p.kind,p.ranking.map(x=>x.digit)]));
+ const consensus=byKind.get("pool-consensus")??Array.from({length:10},(_,i)=>i as Digit);
+ const continuity=byKind.get("continuity")??consensus;
+ const transition=byKind.get("transition")??consensus;
+ const adaptive=byKind.get("adaptive")??consensus;
+ const equilibrium=byKind.get("equilibrium")??consensus;
+ const complementary=complementaryRanking(selection.base.pools,consensus,poolSize);
+ const meta=selection.metaBudgets.find(x=>x.size===budget)?.meta;
+ const mixScores=Array(10).fill(0);
+ if(meta)for(const kind of PROPOSAL_KINDS){const ranking=byKind.get(kind)??consensus;ranking.forEach((digit,index)=>{mixScores[digit]+=meta.weights[kind]*(10-index);});}
+ const mixture=meta?rankDigits(mixScores).map(x=>x.digit):combineRankings([adaptive,consensus]);
+ const motorM0=buildR3MotorRankings(history,20).M0.slice(0,10);\n return {selection,rankings:{consensus,continuity,transition,adaptive,equilibrium,complementary,mixture,motorM0}};
+}
+function candidatesForPosition(position:number,rankings:Record<string,Digit[]>):Digit[]{
+ return combineRankings(CONFIG[position].map(name=>rankings[name]??[])).slice(0,5);
+}
+type HitRow={drawId:number;result:string;actual:number[];candidates:number[][];hits:number};
+export function buildV4Report(draws:Draw[],poolSize:number,budget:number){
+ const sorted=[...draws].filter(d=>Number.isInteger(d.drawId)&&d.digits?.length===5&&d.digits.every(x=>Number.isInteger(x)&&x>=0&&x<=9)).sort((a,b)=>a.drawId-b.drawId);
+ if(sorted.length<82)return null;
+ const motors=buildMotorReport(sorted as any);if(!motors)return null;
+ const start=Math.max(0,sorted.length-20),outcomes:AdaptiveProposalOutcome[]=[];
+ const backtest:HitRow[]=[];
+ for(let index=start;index<sorted.length;index++){
+  const target=sorted[index],historyDraws=sorted.slice(0,index),actual=target.digits as number[];
+  const candidates:number[][]=[[],[],[],[],[]],pending:AdaptiveProposalOutcome[]=[];
+  for(const position of POSITIONS){
+   if(position===0){
+    const motorRow=motors.backtest.find(x=>x.drawId===target.drawId)?.positions[0];
+    const previous=historyDraws.at(-1)?.digits[0]??0;
+    candidates[0]=(motorRow?.candidates??[]).map((inc:number)=>(previous+inc)%10);
+    continue;
+   }
+   const history=historyDraws.map(d=>d.digits[position] as Digit);
+   const result=strategyRankings(history,position,poolSize,budget,outcomes,target.drawId);
+   candidates[position]=candidatesForPosition(position+1,result.rankings);
+   const baseline=result.rankings.consensus.includes(actual[position] as Digit);
+   for(const kind of PROPOSAL_KINDS){
+    const hit=(result.rankings[kind==="pool-consensus"?"consensus":kind]??[]).slice(0,budget).includes(actual[position] as Digit);
+    pending.push({targetDrawId:target.drawId,position,poolSize,budget,regime:result.selection.context.regime,kind,hit,baselineHit:baseline});
+   }
+  }
+  outcomes.push(...pending);
+  backtest.push({drawId:target.drawId,result:actual.join(""),actual,candidates,hits:candidates.filter((pool,p)=>pool.includes(actual[p])).length});
+ }
+ const history=sorted.map(d=>d.digits),last=sorted.at(-1)!;
+ const forecast:number[][]=[motors.forecast[0].digits];
+ for(const position of [1,2,3,4] as Pos[]){
+  const result=strategyRankings(history.map(row=>row[position] as Digit),position,poolSize,budget,outcomes,last.drawId+1);
+  forecast[position]=candidatesForPosition(position+1,result.rankings);
+ }
+ return {latest:last,nextDraw:last.drawId+1,forecast,backtest,totalHits:backtest.reduce((n,r)=>n+r.hits,0),byPosition:POSITIONS.map(p=>backtest.filter(r=>r.candidates[p].includes(r.actual[p])).length),datasetCount:sorted.length};
+}
+const pct=(n:number)=>n.toFixed(1)+"%";
+export default function HybridV3Panel({draws,poolSize=3,budget=5,onClose}:{draws:Draw[];poolSize?:number;budget?:number;onClose:()=>void}){
+ const report=useMemo(()=>buildV4Report(draws,poolSize,budget),[draws,poolSize,budget]);
+ return <div className="fixed inset-0 z-[250] flex items-center justify-center bg-[#030712]/95 p-2 md:p-5"><div className="flex max-h-[96vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-fuchsia-800/60 bg-slate-950 shadow-2xl">
+  <header className="flex shrink-0 items-center justify-between border-b border-slate-800 p-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-fuchsia-300">TRIS · algoritmo V4</div><h2 className="text-xl font-black text-white">Algoritmo V4 · selección por posición</h2><p className="text-[10px] text-slate-400">Combinación determinista de rankings · {budget} candidatos · pool base {poolSize}</p></div><button onClick={onClose} className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200">Cerrar ×</button></header>
+  {!report?<div className="m-4 rounded-xl border border-amber-800/50 p-4 text-sm text-amber-200">Se requieren al menos 82 sorteos válidos para la ventana de 20 sorteos y el entrenamiento previo de motores.</div>:<div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 md:p-4">
+   <div className="flex flex-wrap justify-between gap-2 text-[10px] text-slate-400"><span>Último concurso #{report.latest.drawId} · {report.latest.digits.join("")} · siguiente #{report.nextDraw}</span><span>Backtest cronológico #{report.backtest[0]?.drawId}–#{report.backtest.at(-1)?.drawId}</span></div>
+   <section className="rounded-xl border border-fuchsia-800/40 bg-fuchsia-950/10 p-3"><h3 className="text-sm font-bold text-fuchsia-200">Configuración fija V4</h3><div className="mt-2 grid gap-2 sm:grid-cols-5">{POSITIONS.map(p=><article key={p} className="rounded-lg border border-slate-800 bg-slate-950 p-2"><b className="text-xs text-white">R{p+1}</b><div className="mt-1 text-[10px] text-slate-400">{CONFIG[p+1].map(x=>LABELS[x]).join(" + ")}</div><div className="mt-2 flex flex-wrap gap-1">{(report.forecast[p]??[]).map((d,i)=><span key={i} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-fuchsia-500/40 bg-fuchsia-500/10 font-mono text-xs font-bold text-fuchsia-100">{d}</span>)}</div></article>)}</div><p className="mt-2 text-[9px] text-slate-500">La combinación usa suma Borda determinista: cada estrategia aporta 10 puntos al primer dígito, 9 al segundo, hasta 1 al décimo; se ordena por puntuación y los empates se resuelven por dígito ascendente.</p></section>
+   <section className="rounded-xl border border-emerald-800/40 bg-emerald-950/10 p-3"><div className="flex flex-wrap items-end justify-between gap-2"><div><h3 className="text-sm font-bold text-emerald-200">Desempeño walk-forward · últimos 20 sorteos</h3><p className="text-[10px] text-slate-500">Cada sorteo se predice usando únicamente concursos anteriores. 5 candidatos por posición.</p></div><div className="text-right"><div className="text-2xl font-black text-emerald-200">{report.totalHits}/100</div><div className="text-[10px] text-slate-400">{pct(report.totalHits)} de posiciones incluidas</div></div></div>
+    <div className="mt-3 grid grid-cols-5 gap-1.5">{report.byPosition.map((hits,i)=><div key={i} className="rounded-lg border border-slate-800 bg-slate-950 p-2 text-center"><div className="text-[10px] text-slate-400">R{i+1}</div><div className="text-lg font-black text-white">{hits}/20</div><div className="text-[9px] text-slate-500">{pct(hits/20*100)}</div></div>)}</div>
+    <div className="mt-3 overflow-x-auto rounded-lg border border-slate-800"><table className="w-full min-w-[900px] text-[10px]"><thead className="sticky top-0 bg-slate-900 text-slate-400"><tr><th className="p-2 text-left">Concurso</th><th className="p-2">Resultado</th>{POSITIONS.map(p=><th key={p} className="p-2">R{p+1} · candidatos</th>)}<th className="p-2">Aciertos</th></tr></thead><tbody>{report.backtest.map(row=><tr key={row.drawId} className="border-t border-slate-800/80"><td className="p-2 font-mono text-slate-300">#{row.drawId}</td><td className="p-2 text-center font-mono font-bold text-white">{row.result}</td>{row.candidates.map((pool,p)=><td key={p} className="p-2 text-center"><div className="font-mono text-slate-300">{pool.map((d,i)=><span key={i} className={d===row.actual[p]?"rounded bg-emerald-900/60 px-0.5 font-black text-emerald-200":""}>{d}{i<pool.length-1?" · ":""}</span>)}</div><div className={pool.includes(row.actual[p])?"mt-1 text-emerald-300":"mt-1 text-slate-600"}>Real: {row.actual[p]} · {pool.includes(row.actual[p])?"INCLUIDO":"FUERA"}</div></td>)}<td className="p-2 text-center font-bold text-emerald-200">{row.hits}/5</td></tr>)}</tbody></table></div>
+   </section>
+   <section className="rounded-xl border border-slate-800 bg-slate-900/30 p-3"><h3 className="text-xs font-bold text-slate-200">Reglas de determinismo y trazabilidad</h3><ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] text-slate-400"><li>No usa aleatoriedad, semillas, timestamps ni orden de llegada como criterio.</li><li>Los sorteos se ordenan por ID ascendente; cada backtest solo recibe el historial anterior al objetivo.</li><li>Los empates de todos los rankings se resuelven por dígito ascendente; el orden de motores ya está fijado en el motor original.</li><li>Consenso, continuidad, transición, adaptativa, mezcla y equilibrio reutilizan el motor de propuestas existente. R3 usa exclusivamente el ranking M0 con ventana de 20 incrementos.</li><li>Complementaria usa consenso de 14 pools y diversidad Jaccard frente a los tres primeros del consenso; ponderación 70/30, con desempate numérico.</li><li>La combinación final es Borda con puntuación entera y desempate numérico. R1 conserva el expansor por rondas de Motores.</li></ul><p className="mt-3 border-t border-slate-800 pt-2 text-[10px] text-amber-200/70">Experimental. El 20-sorteos es un diagnóstico corto, no una probabilidad calibrada ni prueba de ventaja. Debe compararse con V1 y un benchmark uniforme antes de promoverse.</p></section>
+  </div>}
+ </div></div>;
+}
