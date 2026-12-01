@@ -16,7 +16,7 @@ const minTrain=150;
 const discoveryEnd=Math.floor(draws.length*.6);
 const validationEnd=Math.floor(draws.length*.8);
 if(discoveryEnd<=minTrain||validationEnd<=discoveryEnd||validationEnd>=draws.length)throw new Error("Particiones insuficientes.");
-const motors:R3MotorName[]=["M0","M1","M2","M3"],windows=[20,50,100,200,500,0];
+const motors:R3MotorName[]=["M0","M1","M2","M3"],windows=[20,50,100,200,500];
 const configs=Array.from({length:15},(_,i)=>i+1).flatMap(mask=>windows.map(window=>({id:motors.filter((_,i)=>mask&(1<<i)).join("+")+"-w"+(window||"full"),motors:motors.filter((_,i)=>mask&(1<<i)),window})));
 type Score={hits:number;wins:number;losses:number;ties:number;targets:number;blocks:number[];blockTargets:number[];paired:number[]};
 function empty():Score{return {hits:0,wins:0,losses:0,ties:0,targets:0,blocks:[0,0,0,0,0],blockTargets:[0,0,0,0,0],paired:[]};}
@@ -71,7 +71,7 @@ const output={
  partitions:{discovery:{startIndex:minTrain,endIndexExclusive:discoveryEnd,firstTarget:draws[minTrain].drawId,lastTarget:draws[discoveryEnd-1].drawId,n:discoveryEnd-minTrain},validation:{startIndex:discoveryEnd,endIndexExclusive:validationEnd,firstTarget:draws[discoveryEnd].drawId,lastTarget:draws[validationEnd-1].drawId,n:validationEnd-discoveryEnd},holdout:{startIndex:validationEnd,endIndexExclusive:draws.length,firstTarget:draws[validationEnd].drawId,lastTarget:draws.at(-1)!.drawId,n:draws.length-validationEnd}},
  baseline:{discovery:{hits:discovery.baseline.hits,n:discovery.baseline.targets,cp5:pct(discovery.baseline.hits,discovery.baseline.targets)},validation:{hits:validation.baseline.hits,n:validation.baseline.targets,cp5:pct(validation.baseline.hits,validation.baseline.targets)},holdout:{hits:holdout.baseline.hits,n:holdout.baseline.targets,cp5:pct(holdout.baseline.hits,holdout.baseline.targets)}},
  discoveryTop:discoveryRows.slice(0,20),validation:validationRows,selectedConfig:selected.id,holdout:holdoutRow,
- warnings:["Particiones cronológicas disjuntas: 60% discovery, 20% validation, 20% holdout; el entrenamiento walk-forward usa solo el prefijo anterior a cada objetivo.","Discovery explora 90 subconjuntos/ventanas; shortlist de cinco pasa a validation; solo el ganador de validation se evalúa en holdout.","El holdout se consulta una sola vez y no se utiliza para ajustar ni seleccionar.","Walk-forward histórico retrospectivo; CP@5 no es probabilidad calibrada ni garantía."]
+ warnings:["Particiones cronológicas disjuntas: 60% discovery, 20% validation, 20% holdout; el entrenamiento walk-forward usa solo el prefijo anterior a cada objetivo.","Discovery explora 75 subconjuntos/ventanas (15 subconjuntos de motores × 5 ventanas acotadas); shortlist de cinco pasa a validation; solo el ganador de validation se evalúa en holdout.","El holdout se consulta una sola vez y no se utiliza para ajustar ni seleccionar.","Walk-forward histórico retrospectivo; CP@5 no es probabilidad calibrada ni garantía."]
 };
 const outDir="reports/r3-walk-forward-split";fs.mkdirSync(outDir,{recursive:true});
 fs.writeFileSync(path.join(outDir,"latest.json"),JSON.stringify(output,null,2)+"\n");
