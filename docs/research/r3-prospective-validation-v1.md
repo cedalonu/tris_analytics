@@ -1,21 +1,45 @@
-# R3 · Protocolo de validación prospectiva congelada
+# R3 · Protocolo oficial de comparación walk-forward histórica
 
-## Configuraciones registradas
+## Configuraciones congeladas
 
 1. `v3-consensus-equilibrium`: referencia V3, Consenso + Equilibrio.
-2. `motor-m1-m2-w100`: motor puro, M1 + M2, ventana de 100 incrementos.
-3. `motor-m3-w200`: motor puro, M3, ventana de 200 incrementos.
+2. `motor-m1-m2-w100`: motor M1 + M2, ventana 100.
+3. `motor-m3-w200`: motor M3, ventana 200.
 
-Todas generan cinco dígitos distintos para R3, con poolSize=3 como contexto de la referencia V3 y presupuesto de cinco candidatos.
+Las tres configuraciones producen cinco dígitos distintos para R3 y se comparan sobre los mismos concursos objetivo y los mismos cortes históricos.
 
-## Operación
+## Método
 
-Ejecutar `npm run research:r3-prospective -- data/canonical/Tris.csv` después de cada actualización validada de la fuente. En cada ciclo se resuelven predicciones anteriores cuyo CONCURSO ya aparece y se congela únicamente el concurso siguiente. No se rellenan pronósticos pasados.
+Para cada concurso objetivo:
+- Construir el histórico solo con concursos anteriores.
+- Generar las tres propuestas de forma determinista.
+- Registrar las propuestas y huellas antes de consultar el resultado objetivo.
+- Comparar cada propuesta contra el R3 real.
+- Avanzar un concurso y repetir.
 
-El ledger append-only conserva `forecasts.jsonl` y `results.jsonl`. Cada pronóstico incluye el SHA-256 del CSV fuente, el SHA-256 del historial previo, el último concurso usado, la fecha de generación, el objetivo y los cinco candidatos. La resolución exige que el historial anterior reproduzca exactamente su huella.
+No se requiere esperar concursos futuros. El histórico walk-forward es la evaluación principal. Debe identificarse como retrospectivo cronológico, no como prospectivo real.
 
-## Métrica y decisión
+## Resultados de la evaluación disponible
 
-CP@5 se calcula como aciertos R3 divididos entre sorteos prospectivos resueltos. La comparación principal es pareada contra V3 en los mismos concursos. No se modifica ninguna configuración después de observar resultados. No se declara superioridad antes de 100 sorteos prospectivos comunes; el umbral no sustituye la revisión de intervalos de confianza pareados y estabilidad temporal.
+Evaluación sobre 250 objetivos walk-forward:
+- V3 Consenso + Equilibrio: 131/250 = 52.40%.
+- M1 + M2, ventana 100: 142/250 = 56.80%.
+- M3, ventana 200: 140/250 = 56.00%.
 
-El ciclo programado del repositorio consulta y valida la fuente. La disponibilidad real de un resultado depende de cuándo lo publique el proveedor; una ejecución sin nuevo concurso no inventa ni duplica pronósticos.
+Estas cifras son estimaciones puntuales, no prueba concluyente de superioridad. Para M1+M2 frente a V3: 63 victorias, 52 derrotas y 135 empates; p pareado = 0.351; IC bootstrap pareado 95% de la diferencia: [-4.0, +12.8] pp. Para M3 frente a V3: p pareado = 0.474; IC 95%: [-5.2, +12.4] pp. Tras Benjamini–Hochberg sobre 90 configuraciones exploradas no hubo configuración significativa.
+
+## Regla de decisión
+
+- Mantener V3 como referencia/principal mientras no exista evidencia histórica robusta para sustituirlo.
+- Mantener M1+M2/100 y M3/200 como candidatos experimentales.
+- No modificar parámetros dentro de la muestra de evaluación.
+- Para una promoción, exigir replicación en holdout cronológico separado, comparación pareada, intervalos, estabilidad por bloques y corrección de pruebas múltiples.
+- No imponer un mínimo de sorteos prospectivos futuros como condición de decisión.
+
+## Ledger prospectivo
+
+El ledger `forecasts.jsonl` / `results.jsonl` puede seguir utilizándose como registro adicional y auditoría de pronósticos congelados. Su ejecución, ausencia de resultados o número de sorteos pendientes no bloquea ni reemplaza la evaluación histórica walk-forward. No se deben sumar sus observaciones a las históricas como si fueran una muestra idéntica o independiente.
+
+## Métricas y trazabilidad
+
+Informar CP@5, fracción aciertos/objetivos, diferencia pareada, victorias/derrotas/empates, intervalos, p-values ajustados, estabilidad por bloques, rango de concursos, hash de datos y versión de código. No inferir probabilidades de sorteo ni garantías a partir de CP@5.
