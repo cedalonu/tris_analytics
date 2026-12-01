@@ -30,7 +30,7 @@ function evaluate(start:number,end:number,selected:typeof configs){
   add(baseline,base,base,block);
   for(const c of selected){const digits=buildR3MotorProposal(prior,2,3,{motorWeight:1,strategyWeight:0,motors:c.motors,motorWindow:c.window}).digits;add(stats.get(c.id)!,digits.includes(actual),base,block);}
  }
- return {baseline,stats:Object.fromEntries([...stats].map(([id,s])=>[id,{...s,cp5:pct(s.hits,s.targets),deltaVsV3:pct(s.hits-s.wins+s.losses-baseline.hits,s.targets),blockCp5:s.blocks.map(x=>pct(x,Math.ceil(s.targets/5)))}]))};
+ return {baseline,stats:Object.fromEntries([...stats].map(([id,s])=>[id,{...s,cp5:pct(s.hits,s.targets),deltaVsV3:pct(s.hits-baseline.hits,s.targets),blockCp5:s.blocks.map(x=>pct(x,Math.ceil(s.targets/5)))}]))};
 }
 const discovery=evaluate(minTrain,discoveryEnd,configs);
 const discoveryRows=configs.map(c=>({ ...c,...discovery.stats[c.id]})).sort((a,b)=>b.cp5-a.cp5||a.id.localeCompare(b.id));
