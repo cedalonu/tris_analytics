@@ -93,6 +93,11 @@ jobs:
           TRIS_V22_MIN_TRAIN: "150"
           TRIS_V22_SAMPLE_LIMIT: "210"
         run: npm run research:v22-hybrid -- data/canonical/Tris.csv
+      - name: Analyze V2.3 strategy contribution and complementarity
+        env:
+          TRIS_V23_MIN_TRAIN: "150"
+          TRIS_V23_SAMPLE_LIMIT: "210"
+        run: npm run research:v23-complementarity -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -114,6 +119,8 @@ jobs:
             reports/v2-self-optimization/latest.md
             reports/v2-2-hybrid/latest.json
             reports/v2-2-hybrid/latest.md
+            reports/v2-3-complementarity/latest.json
+            reports/v2-3-complementarity/latest.md
             reports/position-null/latest.json
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
