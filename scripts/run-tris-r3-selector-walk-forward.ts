@@ -1,3 +1,4 @@
+// CI trigger: ensure selector walk-forward is executed on the research branch.
 import fs from "node:fs";
 import path from "path";
 import {createHash} from "crypto";
