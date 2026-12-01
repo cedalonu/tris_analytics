@@ -1,0 +1,26 @@
+name: R3 selector walk-forward experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - scripts/run-tris-r3-selector-walk-forward.ts
+      - src/research/r3-motor-selector.ts
+      - src/research/r3-motor-generator.ts
+      - data/canonical/Tris.csv
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx tsc --noEmit
+      - run: npx tsx --test src/research/r3-motor-selector.test.ts src/research/r3-motor-generator.test.ts
+      - run: npx tsx scripts/run-tris-r3-selector-walk-forward.ts data/canonical/Tris.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r3-selector-walk-forward-report
+          path: reports/r3-selector-walk-forward
