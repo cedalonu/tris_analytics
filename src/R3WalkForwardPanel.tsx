@@ -8,7 +8,7 @@ const rows=[
 export default function R3WalkForwardPanel(){
  return <section className="rounded-2xl border border-cyan-900/50 bg-slate-950/80 p-4 space-y-4">
   <div className="flex flex-wrap items-start justify-between gap-3">
-   <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">INA · R3 · evaluación histórica</div><h3 className="mt-1 text-lg font-bold text-white">Comparación walk-forward · 250 objetivos</h3><p className="mt-1 text-xs text-slate-400">Cada propuesta usa exclusivamente el histórico anterior al concurso evaluado.</p></div>
+   <div><div className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-300">INA · R3 · evaluación histórica</div><h3 className="mt-1 text-lg font-bold text-white">Ablación inicial · 250 objetivos exploratorios</h3><p className="mt-1 text-xs text-slate-400">Cada propuesta usa exclusivamente el histórico anterior al concurso evaluado.</p></div>
    <span className="rounded-full border border-amber-700/50 bg-amber-950/30 px-3 py-1 text-[10px] font-semibold text-amber-200">Sin superioridad estadística demostrada</span>
   </div>
   <div className="grid gap-2 sm:grid-cols-3">
@@ -20,6 +20,6 @@ export default function R3WalkForwardPanel(){
   <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-3 text-[11px] leading-relaxed text-slate-300">
    <b className="text-white">Lectura:</b> M1+M2/100 obtiene el mayor resultado puntual (+4.40 pp), pero su comparación pareada registra 63 victorias, 52 derrotas y 135 empates; p=0.351 e IC 95% [−4.0, +12.8] pp. M3/200: p=0.474 e IC 95% [−5.2, +12.4] pp. Los intervalos incluyen cero.
   </div>
-  <p className="text-[10px] leading-relaxed text-slate-500">Evaluación retrospectiva cronológica, no prospectiva real. No se requiere esperar sorteos futuros para esta comparación. V3 permanece como referencia; M1+M2/100 y M3/200 permanecen experimentales. CP@5 no es probabilidad calibrada ni garantía de acierto.</p>
+  <p className="text-[10px] leading-relaxed text-slate-500">Estos 250 objetivos corresponden a la ablación inicial exploratoria. La promoción se decide con el protocolo anidado posterior: discovery 60%, validation 20% y holdout final 20%, todos cronológicos y disjuntos. Evaluación retrospectiva cronológica, no prospectiva real. No se requiere esperar sorteos futuros. V3 permanece como referencia; M1+M2/100 y M3/200 permanecen experimentales. CP@5 no es probabilidad calibrada ni garantía de acierto.</p>
  </section>;
 }
