@@ -32,7 +32,7 @@ jobs:
         run: npm run test:research
       - name: Reconstruct 10,000 historical draws
         run: npm run research:phase-5-first-rank-signal -- data/canonical/Tris.csv 10000
-      - name: Upload 5,000-draw robustness report
+      - name: Upload 10,000-draw robustness report
         uses: actions/upload-artifact@v4
         with:
           name: phase-5-historical-robustness-10000
