@@ -64,7 +64,7 @@ function selectMotors(hitCache:Uint8Array[],target:number):SelectedMotor[]{
 type PositionForecast={position:number;lastDigit:number;motors:SelectedMotor[];increments:number[];digits:number[]};
 type PositionBacktest={position:number;actualIncrement:number;candidates:number[];hit:boolean};
 type BacktestDraw={drawId:number;date?:string;result:string;positions:PositionBacktest[];hits:number};
-function buildMotorReport(draws:MotorDraw[]){
+export function buildMotorReport(draws:MotorDraw[]){
  const sorted=[...draws].filter(draw=>draw.digits?.length===5&&draw.digits.every(d=>Number.isInteger(d)&&d>=0&&d<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
  const count=sorted.length,series=POSITIONS.map(position=>sorted.slice(1).map((draw,index)=>(draw.digits[position]-sorted[index].digits[position]+10)%10));
