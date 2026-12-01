@@ -19,7 +19,7 @@ function complementaryRanking(pools:Record<string,Digit[]>,consensus:Digit[],poo
  const ids=Object.keys(pools).sort(),top=consensus.slice(0,Math.min(3,poolSize));
  const memberships=Array.from({length:10},(_,d)=>ids.filter(id=>pools[id].includes(d as Digit)).length);
  const diversity=Array.from({length:10},(_,d)=>{
-  const member=new Set(ids.filter(id=>pools[id].includes(d)));
+  const member=new Set(ids.filter(id=>pools[id].includes(d as Digit)));
   const similarities=top.filter(other=>other!==d).map(other=>{
    const otherSet=new Set(ids.filter(id=>pools[id].includes(other as Digit)));
    const union=new Set([...member,...otherSet]);
