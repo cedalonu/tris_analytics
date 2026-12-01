@@ -46,7 +46,21 @@ for(let i=buildStart;i<draws.length;i++){
  for(let p=0;p<5;p++){outcomesByPosition[p].push(...pending[p]);while(outcomesByPosition[p].length>metaWindow*5)outcomesByPosition[p].splice(0,5);globalCounts[p][target.digits[p]]++;}
 }
 const n=records.length;
-function binomTail(k:number,n:number,p:number){let prob=Math.pow(1-p,n),sum=0;for(let j=0;j<=n;j++){if(j>=k)sum+=prob;if(j<n)prob=prob*(n-j)/(j+1)*p/(1-p);}return Math.min(1,sum);}
+function logFactorial(n:number){let sum=0;for(let i=2;i<=n;i++)sum+=Math.log(i);return sum;}
+function binomPmf(k:number,n:number,p:number){return Math.exp(logFactorial(n)-logFactorial(k)-logFactorial(n-k)+k*Math.log(p)+(n-k)*Math.log1p(-p));}
+function binomTail(k:number,n:number,p:number){
+ if(k<=0)return 1;if(k>n)return 0;
+ const mean=n*p;
+ if(k>mean){
+  let prob=binomPmf(k,n,p),sum=prob;
+  for(let j=k;j<n;j++){prob*=((n-j)/(j+1))*(p/(1-p));sum+=prob;}
+  return Math.min(1,sum);
+ }
+ const upper=k-1;if(upper<0)return 1;
+ let prob=binomPmf(upper,n,p),lower=prob;
+ for(let j=upper;j>0;j--){prob*=((j)/(n-j+1))*((1-p)/p);lower+=prob;}
+ return Math.max(0,Math.min(1,1-lower));
+}
 function wilson(k:number,n:number){const z=1.959963984540054,ph=k/n,den=1+z*z/n,center=(ph+z*z/(2*n))/den,half=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/den;return {low:center-half,high:center+half};}
 function exactDiscordantWins(w:number,l:number){const d=w+l;return d?binomTail(w,d,.5):1;}
 function holm(ps:number[]){const ord=ps.map((p,i)=>({p,i})).sort((a,b)=>a.p-b.p),adj=Array(ps.length).fill(1);let running=0;for(let r=0;r<ord.length;r++){running=Math.max(running,Math.min(1,(ord.length-r)*ord[r].p));adj[ord[r].i]=running;}return adj;}
