@@ -22,7 +22,7 @@ function subsets():R3MotorName[][]{const out:R3MotorName[][]=[];for(let mask=1;m
 function main(){
  const draws=parseCsv(fs.readFileSync(input,"utf8")),targets=indices(minTrain,draws.length-1,sampleLimit);
  if(targets.length<20)throw new Error("Se requieren al menos 20 concursos objetivo.");
- const configs:Config[]=subsets().flatMap(motors=>windows.map(window=>({motors,window,label=`${motors.join("+")} · ${window||"historia completa"}`})));
+ const configs:Config[]=subsets().flatMap(motors=>windows.map(window=>({motors,window,label:`${motors.join("+")} · ${window||"historia completa"}`})));
  const stats=configs.map(config=>({...config,hits:0,wins:0,losses:0,ties:0,blockHits:[0,0,0,0,0]}));
  let baselineHits=0;
  const detail:Array<{drawId:number;actual:Digit;baseline:Digit[];results:Record<string,{digits:Digit[];hit:boolean}>}>=[];
