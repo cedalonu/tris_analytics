@@ -16,8 +16,11 @@ const draws:Draw[]=lines.map((line,i)=>{const c=line.split(","),drawId=Number(c[
 for(let i=1;i<draws.length;i++){if(draws[i].drawId===draws[i-1].drawId)throw Error("Concurso duplicado");if(draws[i].drawId!==draws[i-1].drawId+1)throw Error("Hueco cronológico en "+draws[i].drawId);}
 const minTrain=Number(process.env.TRIS_V2_OPT_MIN_TRAIN??150),poolSize=3,budget=5;
 if(draws.length-minTrain<30)throw Error("Histórico insuficiente.");
-const n=draws.length-minTrain,discEnd=minTrain+Math.floor(n*.6),valEnd=minTrain+Math.floor(n*.8);
-const phases=[{name:"discovery",start:minTrain,end:discEnd},{name:"validation",start:discEnd,end:valEnd},{name:"holdout",start:valEnd,end:draws.length}];
+const eligible=Array.from({length:draws.length-minTrain},(_,k)=>minTrain+k);
+const sampleLimit=Math.max(30,Number(process.env.TRIS_V2_OPT_SAMPLE_LIMIT??150));
+const targetIndices=eligible.length<=sampleLimit?eligible:Array.from({length:sampleLimit},(_,k)=>eligible[Math.floor(k*(eligible.length-1)/(sampleLimit-1))]);
+const discEnd=Math.floor(targetIndices.length*.6),valEnd=Math.floor(targetIndices.length*.8);
+const phases=[{name:"discovery",start:0,end:discEnd},{name:"validation",start:discEnd,end:valEnd},{name:"holdout",start:valEnd,end:targetIndices.length}];
 const configs:Record<number,string[]>={2:["consensus","transition","continuity"],3:["consensus","adaptive","mixture"],4:["consensus","continuity","complementary"],5:["equilibrium","consensus","transition"]};
 const labels:Record<string,string>={consensus:"Consenso",transition:"Transición",continuity:"Continuidad",adaptive:"Adaptativa",mixture:"Mezcla",complementary:"Complementaria",equilibrium:"Equilibrio"};
 const subsets=(a:string[])=>{const out:string[][]=[];for(let mask=1;mask<(1<<a.length);mask++)out.push(a.filter((_,i)=>mask&(1<<i)));return out;};
@@ -34,8 +37,8 @@ function complementary(pools:Record<string,Digit[]>,cons:Digit[]){
 const results:{phase:string;position:number;subset:string[];hits:number;tested:number}[]=[];
 const outcomes:AdaptiveProposalOutcome[]=[];
 const contributions:{phase:string;position:number;strategy:string;hit:number;exclusive:number;tested:number}[]=[];
-for(let i=minTrain;i<draws.length;i++){
- const target=draws[i],pending:AdaptiveProposalOutcome[]=[];
+for(let sampleIndex=0;sampleIndex<targetIndices.length;sampleIndex++){
+ const i=targetIndices[sampleIndex],target=draws[i],pending:AdaptiveProposalOutcome[]=[];
  for(const p of [1,2,3,4] as Pos[]){
   const hist=draws.slice(0,i).map(d=>d.digits[p]);
   const sel=buildAdaptiveSelection(hist,p,poolSize,[budget],{beforeDrawId:target.drawId,outcomes});
@@ -49,18 +52,18 @@ for(let i=minTrain;i<draws.length;i++){
   const rs:Record<string,Digit[]>={consensus:cons,continuity:cont,transition:trans,adaptive:adapt,equilibrium:equil,complementary:comp,mixture:mix};
   const actual=target.digits[p],baseline=cons.slice(0,budget).includes(actual);
   for(const kind of PROPOSAL_KINDS){const key=kind==="pool-consensus"?"consensus":kind;pending.push({targetDrawId:target.drawId,position:p,poolSize,budget,regime:sel.context.regime,kind,hit:rs[key].slice(0,budget).includes(actual),baselineHit:baseline});}
-  const phase=phases.find(x=>i>=x.start&&i<x.end)!.name;
+  const phase=phases.find(x=>sampleIndex>=x.start&&sampleIndex<x.end)!.name;
   const opts=configs[p+1];
   for(const subset of subsets(opts)){const chosen=borda(subset.map(k=>rs[k])).slice(0,budget);let row=results.find(x=>x.phase===phase&&x.position===p+1&&x.subset.join("+")===subset.join("+"));if(!row){row={phase,position:p+1,subset,hits:0,tested:0};results.push(row);}row.tested++;if(chosen.includes(actual))row.hits++;}
   for(const name of opts){const others=opts.filter(x=>x!==name),own=rs[name].slice(0,budget),union=new Set(others.flatMap(x=>rs[x].slice(0,budget)));let row=contributions.find(x=>x.phase===phase&&x.position===p+1&&x.strategy===name);if(!row){row={phase,position:p+1,strategy:name,hit:0,exclusive:0,tested:0};contributions.push(row);}row.tested++;if(own.includes(actual))row.hit++;if(own.some(d=>!union.has(d)))row.exclusive++;}
  }
  outcomes.push(...pending);
 }
-const summary=phases.map(ph=>({phase:ph.name,from:draws[ph.start].drawId,to:draws[ph.end-1].drawId,draws:ph.end-ph.start,results:results.filter(x=>x.phase===ph.name).map(x=>({...x,rate:x.hits/x.tested,labels:x.subset.map(k=>labels[k])})).sort((a,b)=>a.position-b.position||b.rate-a.rate||a.subset.length-b.subset.length)}));
+const summary=phases.map(ph=>({phase:ph.name,from:draws[targetIndices[ph.start]].drawId,to:draws[targetIndices[ph.end-1]].drawId,draws:ph.end-ph.start,results:results.filter(x=>x.phase===ph.name).map(x=>({...x,rate:x.hits/x.tested,labels:x.subset.map(k=>labels[k])})).sort((a,b)=>a.position-b.position||b.rate-a.rate||a.subset.length-b.subset.length)}));
 const sha=createHash("sha256").update(csv).digest("hex");
-const output={method:"v2-self-optimization-subset-ablation-v1",branch:"research-core-v1",sha256:sha,drawCount:draws.length,range:[draws[0].drawId,draws.at(-1)!.drawId],minTrain,poolSize,budget,fixed:"R1 Motores; R2-R5 subset ablation",phases:summary,contributions:contributions.map(x=>({...x,hitRate:x.hit/x.tested,exclusiveRate:x.exclusive/x.tested})),protocol:["Walk-forward estricto: cada objetivo usa solo sorteos anteriores.","Discovery 60%, validation 20%, holdout 20%; holdout no se utiliza para seleccionar ni ajustar.","R1 Motores queda fija. R2-R5 prueban estrategias individuales, parejas y combinación triple.","Combinación por Borda igualitaria; cinco candidatos por posición; pool base 3.","Mezcla meta-adaptativa recibe solo outcomes de sorteos anteriores.","Métrica: inclusión del dígito ganador en cinco candidatos; no es probabilidad calibrada ni premio."]};
+const output={method:"v2-self-optimization-subset-ablation-v1",branch:"research-core-v1",sha256:sha,drawCount:draws.length,range:[draws[0].drawId,draws.at(-1)!.drawId],sampledTargets:targetIndices.length,sampleRange:[draws[targetIndices[0]].drawId,draws[targetIndices.at(-1)!].drawId],minTrain,poolSize,budget,fixed:"R1 Motores; R2-R5 subset ablation",phases:summary,contributions:contributions.map(x=>({...x,hitRate:x.hit/x.tested,exclusiveRate:x.exclusive/x.tested})),protocol:["Walk-forward estricto: cada objetivo usa solo sorteos anteriores.","Discovery 60%, validation 20%, holdout 20%; holdout no se utiliza para seleccionar ni ajustar.","R1 Motores queda fija. R2-R5 prueban estrategias individuales, parejas y combinación triple.","Combinación por Borda igualitaria; cinco candidatos por posición; pool base 3.","Mezcla meta-adaptativa recibe solo outcomes de sorteos anteriores.","Métrica: inclusión del dígito ganador en cinco candidatos; no es probabilidad calibrada ni premio."]};
 const dir=resolve("reports/v2-self-optimization");await mkdir(dir,{recursive:true});await writeFile(resolve(dir,"latest.json"),JSON.stringify(output,null,2)+"\\n");
 const pct=(x:number)=>(100*x).toFixed(2)+"%";
-const md=["# TRIS V2 · optimización interna por subconjuntos","","- Rama: research-core-v1","- Sorteos: "+draws.length+" (#"+output.range[0]+"–#"+output.range[1]+")","- SHA-256: "+sha,"- R1 fija: Motores; pool base 3; cinco candidatos.","",...summary.flatMap(s=>["## "+s.phase+" · #"+s.from+"–#"+s.to+" ("+s.draws+" sorteos)","","| Pos. | Estrategias | Aciertos | n | Cobertura |","|---|---|---:|---:|---:|",...s.results.map(r=>"| R"+r.position+" | "+r.labels.join(" + ")+" | "+r.hits+" | "+r.tested+" | "+pct(r.rate)+" |"),""]),"## Contribución individual","","| Fase | Pos. | Estrategia | Hit individual | Aporta candidatos exclusivos |","|---|---:|---|---:|---:|",...output.contributions.map(x=>"| "+x.phase+" | R"+x.position+" | "+labels[x.strategy]+" | "+pct(x.hitRate)+" | "+pct(x.exclusiveRate)+" |"),"","## Protocolo",...output.protocol.map(x=>"- "+x)].join("\\n")+"\\n";
+const md=["# TRIS V2 · optimización interna por subconjuntos","","- Rama: research-core-v1","- Histórico total: "+draws.length+" (#"+output.range[0]+"–#"+output.range[1]+")","- Objetivos muestreados: "+targetIndices.length+" (#"+output.sampleRange[0]+"–#"+output.sampleRange[1]+")","- SHA-256: "+sha,"- R1 fija: Motores; pool base 3; cinco candidatos.","",...summary.flatMap(s=>["## "+s.phase+" · #"+s.from+"–#"+s.to+" ("+s.draws+" sorteos)","","| Pos. | Estrategias | Aciertos | n | Cobertura |","|---|---|---:|---:|---:|",...s.results.map(r=>"| R"+r.position+" | "+r.labels.join(" + ")+" | "+r.hits+" | "+r.tested+" | "+pct(r.rate)+" |"),""]),"## Contribución individual","","| Fase | Pos. | Estrategia | Hit individual | Aporta candidatos exclusivos |","|---|---:|---|---:|---:|",...output.contributions.map(x=>"| "+x.phase+" | R"+x.position+" | "+labels[x.strategy]+" | "+pct(x.hitRate)+" | "+pct(x.exclusiveRate)+" |"),"","## Protocolo",...output.protocol.map(x=>"- "+x)].join("\\n")+"\\n";
 await writeFile(resolve(dir,"latest.md"),md);
 console.log(JSON.stringify({drawCount:draws.length,range:output.range,sha256:sha,phases:summary.map(x=>({phase:x.phase,from:x.from,to:x.to,draws:x.draws})),discoveryLeaders:summary[0].results.filter(x=>x.phase==="discovery").filter((x,i,a)=>i===0||a[i-1].position!==x.position).map(x=>({position:x.position,strategies:x.labels,hits:x.hits,tested:x.tested,rate:x.rate}))},null,2));
