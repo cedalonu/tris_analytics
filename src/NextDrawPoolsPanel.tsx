@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from "react";
+import MotorsStrategyPanel from "./MotorsStrategyPanel";
 import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
 import type {AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
 import type {ProposalKind} from "./research/adaptive-selection-engine";
@@ -51,7 +52,7 @@ function buildRecentEvidence(draws:PoolDraw[],poolSize:number,budget:number){
  return {byPosition,drawCount:targetDraws.length,trainingCount:Math.max(0,draws.length-targetDraws.length)};
 }
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
- const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false);
+ const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false);
  const [ictReport,setIctReport]=useState<any>(null),[ictError,setIctError]=useState("");
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
@@ -76,7 +77,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <div className="flex flex-wrap items-center justify-end gap-2">
     <label className="text-[10px] text-slate-300">Pool <select value={poolSize} onChange={e=>setPoolSize(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
     <label className="text-[10px] text-slate-300">Candidatos <select value={budget} onChange={e=>setBudget(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-    <button onClick={()=>setShowResults(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Tabla de resultados ↗</button><button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
+    <button onClick={()=>setShowMotors(true)} className="rounded-lg border border-amber-700/70 bg-amber-950/30 px-3 py-1.5 text-[10px] font-bold text-amber-200">Estrategia Motores ↗</button><button onClick={()=>setShowResults(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Tabla de resultados ↗</button><button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
    </div>
   </header>
   <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -104,5 +105,6 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    {evidence.byPosition.map((rows,p)=><article key={p} className="rounded-lg border border-slate-800 bg-slate-900/50 p-2"><h4 className="mb-2 text-xs font-bold text-emerald-200">R{p+1} · {rows.length} sorteos</h4><div className="grid gap-1 sm:grid-cols-3 lg:grid-cols-6">{[...KINDS,"mixture"].map(kind=>{const hits=rows.filter(row=>row.hits[kind]).length;const rate=rows.length?100*hits/rows.length:0;return <div key={kind} className="rounded bg-slate-950 p-2"><div className="text-[9px] text-slate-300">{LABELS[kind]}</div><div className="text-sm font-black text-emerald-200">{hits}/{rows.length}</div><div className="text-[9px] text-slate-500">{rate.toFixed(1)}%</div></div>})}</div><div className="mt-2 overflow-x-auto"><table className="w-full min-w-[520px] text-[9px]"><thead><tr className="text-slate-500"><th className="p-1 text-left">Concurso</th><th className="p-1">Ganador</th>{[...KINDS,"mixture"].map(k=><th key={k} className="p-1">{LABELS[k]}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.drawId} className="border-t border-slate-800/70 text-center"><td className="p-1 text-left text-slate-400">#{row.drawId}</td><td className="p-1 font-mono font-bold text-white">{row.actual}</td>{[...KINDS,"mixture"].map(k=><td key={k} className="p-1">{row.hits[k]?<span className="text-emerald-300">✓</span>:<span className="text-slate-700">·</span>}</td>)}</tr>)}</tbody></table></div></article>)}
    <p className="text-[9px] text-amber-200/70">La mezcla meta-adaptativa solo aprende de resultados anteriores; el primer concurso no dispone de historial previo de aprendizaje. No interpretar estas tasas como probabilidades futuras.</p>
   </div></div></div>}
+ {showMotors&&<MotorsStrategyPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowMotors(false)}/>}
  </section>;
 }
