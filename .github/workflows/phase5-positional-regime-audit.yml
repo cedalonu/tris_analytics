@@ -1,0 +1,56 @@
+name: TRIS positional regime audit (20,000 draws)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-positional-regime-audit-v1]
+    paths:
+      - '.github/workflows/phase5-positional-regime-audit.yml'
+      - 'docs/research/phase-120-positional-regime-audit.md'
+
+permissions:
+  contents: read
+
+jobs:
+  positional-regime-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout isolated research branch
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Type check
+        run: npm run lint
+      - name: Research tests
+        run: npm run test:research
+      - name: Verify canonical source checksum
+        shell: bash
+        run: |
+          actual="$(sha256sum data/canonical/Tris.csv | cut -d ' ' -f 1)"
+          expected="$(node -e "process.stdout.write(require('./data/canonical/source-manifest.json').sha256)")"
+          test "$actual" = "$expected"
+          echo "Canonical SHA-256: $actual"
+      - name: Compare historical regimes across 20,000 draws
+        run: npm run research:historical-regime-comparison -- data/canonical/Tris.csv 17019 37018 30
+      - name: Detect positional change points across 20,000 draws
+        run: npm run research:positional-change-points -- data/canonical/Tris.csv 17019 37018 25 25 0.20
+      - name: Validate joint digit dependence on a later non-overlapping window
+        run: npm run research:joint-digit-dependence-validation -- data/canonical/Tris.csv 17019 27018 27019 37018 999 1202026
+      - name: Upload positional regime audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-positional-regime-audit-20000
+          path: |
+            reports/historical-regime-comparison/latest.json
+            reports/historical-regime-comparison/latest.md
+            reports/positional-change-points/latest.json
+            reports/positional-change-points/latest.md
+            reports/joint-digit-dependence-validation/latest.json
+            reports/joint-digit-dependence-validation/latest.md
+          if-no-files-found: error
+          retention-days: 30
