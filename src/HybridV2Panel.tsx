@@ -17,11 +17,11 @@ function combineRankings(rankings:Digit[][]):Digit[]{
 }
 function complementaryRanking(pools:Record<string,Digit[]>,consensus:Digit[],poolSize:number):Digit[]{
  const ids=Object.keys(pools).sort(),top=consensus.slice(0,Math.min(3,poolSize));
- const memberships=Array.from({length:10},(_,d)=>ids.filter(id=>pools[id].includes(d)).length);
+ const memberships=Array.from({length:10},(_,d)=>ids.filter(id=>pools[id].includes(d as Digit)).length);
  const diversity=Array.from({length:10},(_,d)=>{
   const member=new Set(ids.filter(id=>pools[id].includes(d)));
   const similarities=top.filter(other=>other!==d).map(other=>{
-   const otherSet=new Set(ids.filter(id=>pools[id].includes(other)));
+   const otherSet=new Set(ids.filter(id=>pools[id].includes(other as Digit)));
    const union=new Set([...member,...otherSet]);
    let intersection=0;member.forEach(id=>{if(otherSet.has(id))intersection++;});
    return union.size?intersection/union.size:0;
