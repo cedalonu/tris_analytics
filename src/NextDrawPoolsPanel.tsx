@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from "react";
 import MotorsStrategyPanel from "./MotorsStrategyPanel";
 import HybridV2Panel from "./HybridV2Panel";
 import HybridV3Panel from "./HybridV3Panel";
+import HybridV4Panel,{buildV4Report} from "./HybridV4Panel";
 import R3MotorExperimentPanel from "./R3MotorExperimentPanel";
 import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
 import type {AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
@@ -55,10 +56,11 @@ function buildRecentEvidence(draws:PoolDraw[],poolSize:number,budget:number){
  return {byPosition,drawCount:targetDraws.length,trainingCount:Math.max(0,draws.length-targetDraws.length)};
 }
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
- const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false),[showV2,setShowV2]=useState(false),[showV3,setShowV3]=useState(false),[showR3Motor,setShowR3Motor]=useState(false);
+ const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false),[showV2,setShowV2]=useState(false),[showV3,setShowV3]=useState(false),[showR3Motor,setShowR3Motor]=useState(false),[showV4,setShowV4]=useState(false);
  const [ictReport,setIctReport]=useState<any>(null),[ictError,setIctError]=useState("");
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
+ const v4Report=useMemo(()=>buildV4Report(sorted,poolSize,budget),[sorted,poolSize,budget]);
  const adaptive=useMemo(()=>POSITIONS.map(position=>buildAdaptiveSelection(
   sorted.map(draw=>draw.digits[position] as Digit),position,poolSize,[budget],undefined
  )),[sorted,poolSize,budget]);
@@ -80,7 +82,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <div className="flex flex-wrap items-center justify-end gap-2">
     <label className="text-[10px] text-slate-300">Pool <select value={poolSize} onChange={e=>setPoolSize(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
     <label className="text-[10px] text-slate-300">Candidatos <select value={budget} onChange={e=>setBudget(Number(e.target.value))} className="ml-1 rounded border border-slate-700 bg-slate-950 px-2 py-1">{Array.from({length:9},(_,i)=>i+2).map(n=><option key={n} value={n}>{n}</option>)}</select></label>
-    <button onClick={()=>setShowMotors(true)} className="rounded-lg border border-amber-700/70 bg-amber-950/30 px-3 py-1.5 text-[10px] font-bold text-amber-200">Estrategia Motores ↗</button><button onClick={()=>setShowV2(true)} className="rounded-lg border border-fuchsia-700/70 bg-fuchsia-950/30 px-3 py-1.5 text-[10px] font-bold text-fuchsia-200">Algoritmo V2 ↗</button><button onClick={()=>setShowV3(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Algoritmo V3 ↗</button><button onClick={()=>setShowR3Motor(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Laboratorio R3 ↗</button><button onClick={()=>setShowResults(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Tabla de resultados ↗</button><button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
+    <button onClick={()=>setShowMotors(true)} className="rounded-lg border border-amber-700/70 bg-amber-950/30 px-3 py-1.5 text-[10px] font-bold text-amber-200">Estrategia Motores ↗</button><button onClick={()=>setShowV2(true)} className="rounded-lg border border-fuchsia-700/70 bg-fuchsia-950/30 px-3 py-1.5 text-[10px] font-bold text-fuchsia-200">Algoritmo V2 ↗</button><button onClick={()=>setShowV3(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Algoritmo V3 ↗</button><button onClick={()=>setShowV4(true)} className="rounded-lg border border-fuchsia-700/70 bg-fuchsia-950/30 px-3 py-1.5 text-[10px] font-bold text-fuchsia-200">Algoritmo V4 ↗</button><button onClick={()=>setShowR3Motor(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Laboratorio R3 ↗</button><button onClick={()=>setShowResults(true)} className="rounded-lg border border-cyan-700/70 bg-cyan-950/30 px-3 py-1.5 text-[10px] font-bold text-cyan-200">Tabla de resultados ↗</button><button onClick={()=>setShowEvidence(true)} className="rounded-lg border border-emerald-700/70 bg-emerald-950/30 px-3 py-1.5 text-[10px] font-bold text-emerald-200">Evidencia · 20 sorteos ↗</button>
    </div>
   </header>
   <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -99,6 +101,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
     <div className="text-center"><div className="text-[9px] uppercase tracking-wider text-slate-500">Línea guía · primer candidato de cada posición</div><div className="font-mono text-2xl font-black tracking-[.35em] text-cyan-200">{guide}</div></div>
     <div className="text-[9px] text-slate-500">No es un boleto único ni una probabilidad estimada; representa la primera opción posicional de cada conjunto.</div>
    </div>
+  {v4Report&&<section className="shrink-0 rounded-xl border border-fuchsia-800/50 bg-fuchsia-950/20 p-2.5"><div className="flex flex-wrap items-center justify-between gap-2"><div><div className="text-[9px] font-black uppercase tracking-wider text-fuchsia-300">Algoritmo V4 · basado en V3</div><div className="text-[10px] text-slate-400">R3 reemplazado por M0/20 · R1, R2, R4 y R5 conservan V3</div></div><button onClick={()=>setShowV4(true)} className="rounded-lg border border-fuchsia-700/70 px-2.5 py-1 text-[10px] font-bold text-fuchsia-200">Detalle y walk-forward ↗</button></div><div className="mt-2 grid grid-cols-5 gap-1">{v4Report.forecast.map((pool,p)=><div key={p} className="rounded-lg border border-fuchsia-700/40 bg-slate-950/60 p-1.5 text-center"><div className="text-[9px] font-bold text-fuchsia-200">R{p+1}</div><div className="mt-1 flex flex-wrap justify-center gap-0.5">{pool.map(d=><span key={d} className="inline-flex h-6 w-6 items-center justify-center rounded border border-fuchsia-500/40 bg-fuchsia-500/10 font-mono text-[11px] font-bold text-fuchsia-100">{d}</span>)}</div></div>)}</div><div className="mt-1 text-[9px] text-slate-500">Propuesta determinista V4 · 5 candidatos por posición · no es probabilidad ni garantía.</div></section>}
    <div className="mt-2 grid shrink-0 grid-cols-5 gap-1 border-t border-slate-800 pt-2">{adaptive.map((result,p)=>{const reference=result.proposals.find(x=>x.kind==="adaptive")?.budgets.find(x=>x.size===budget)?.digits??[];return <div key={p} className="min-w-0 text-center"><div className="text-[9px] font-bold text-cyan-300">R{p+1} · {result.context.regime}</div><div className="mt-1 flex flex-wrap justify-center gap-0.5">{reference.map(d=><span key={d} className="rounded border border-cyan-800/60 px-1.5 py-0.5 font-mono text-[10px] text-cyan-100">{d}</span>)}</div><div className="mt-0.5 text-[8px] text-slate-600">Variante adaptativa</div></div>})}</div>
   </section>
   <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-1 text-[9px] text-slate-500"><span className={sourceVerified?"text-emerald-300":"text-amber-300"}>{sourceVerified?"Fuente canónica verificada":"Fuente no verificada · salida provisional"}</span><span>SHA-256 {snapshotSha256?snapshotSha256.slice(0,16):"no disponible"} · ICT calculado solo con propuestas resueltas</span><span>Ventana histórica: {evidence.drawCount} sorteos</span></footer>
@@ -110,7 +113,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
   </div></div></div>}
  {showMotors&&<MotorsStrategyPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowMotors(false)}/>}
  {showV2&&<HybridV2Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV2(false)}/>}
- {showV3&&<HybridV3Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV3(false)}/>}
+ {showV3&&<HybridV3Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV3(false)}/>}\n {showV4&&<HybridV4Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV4(false)}/>}
  {showR3Motor&&<R3MotorExperimentPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowR3Motor(false)}/>}
  </section>;
 }
