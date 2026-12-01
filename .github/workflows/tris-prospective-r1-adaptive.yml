@@ -1,6 +1,8 @@
 name: TRIS prospective R1 Adaptativa ledger
 
 on:
+  push:
+    branches: [research-phase5-prospective-r1-adaptive-v1]
   workflow_dispatch:
     inputs:
       source_csv:
@@ -18,7 +20,7 @@ concurrency:
 
 jobs:
   freeze-and-resolve:
-    if: github.ref == 'refs/heads/research-phase5-prospective-r1-adaptive-v1'
+    if: github.ref == 'refs/heads/research-phase5-prospective-r1-adaptive-v1' && (github.event_name != 'push' || github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
