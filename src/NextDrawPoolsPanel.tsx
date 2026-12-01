@@ -113,7 +113,8 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
   </div></div></div>}
  {showMotors&&<MotorsStrategyPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowMotors(false)}/>}
  {showV2&&<HybridV2Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV2(false)}/>}
- {showV3&&<HybridV3Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV3(false)}/>}\n {showV4&&<HybridV4Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV4(false)}/>}
+ {showV3&&<HybridV3Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV3(false)}/>}
+ {showV4&&<HybridV4Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV4(false)}/>}
  {showR3Motor&&<R3MotorExperimentPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowR3Motor(false)}/>}
  </section>;
 }
