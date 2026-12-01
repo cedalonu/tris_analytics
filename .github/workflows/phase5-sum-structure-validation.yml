@@ -1,0 +1,40 @@
+name: TRIS sum structure validation
+on:
+  push:
+    branches: [research-positional-regime-audit-v1]
+    paths:
+      - "scripts/run-tris-sum-structure-validation.ts"
+      - ".github/workflows/phase5-sum-structure-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sum-structure-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Type check
+        run: npm run lint
+      - name: Research tests
+        run: npm run test:research
+      - name: Verify canonical source checksum
+        shell: bash
+        run: |
+          actual="$(sha256sum data/canonical/Tris.csv | cut -d ' ' -f 1)"
+          expected="$(node -e "process.stdout.write(require('./data/canonical/source-manifest.json').sha256)")"
+          test "$actual" = "$expected"
+      - name: Run predeclared exact block permutation validation
+        run: npm run research:sum-structure-validation -- data/canonical/Tris.csv 17019 37018
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-sum-structure-validation-20000
+          path: |
+            reports/sum-structure-validation/latest.json
+            reports/sum-structure-validation/latest.md
+          if-no-files-found: error
+          retention-days: 30
