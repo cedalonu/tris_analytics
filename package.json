@@ -117,7 +117,8 @@
     "research:r3-motor-generator": "tsx scripts/run-tris-r3-motor-generator.ts",
     "research:v23-complementarity": "tsx scripts/run-tris-v23-complementarity.ts",
     "research:r3-motor-ablation": "tsx scripts/run-tris-r3-motor-ablation.ts",
-    "research:r3-prospective": "tsx scripts/run-tris-r3-prospective.ts"
+    "research:r3-prospective": "tsx scripts/run-tris-r3-prospective.ts",
+    "research:r3-walk-forward-split": "tsx scripts/run-tris-r3-walk-forward-split.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
