@@ -50,3 +50,17 @@ test("R3 rejects invalid blend weights",()=>{
   assert.throws(()=>buildR3MotorProposal(history,2,3,{motorWeight:-1,strategyWeight:1}));
   assert.throws(()=>buildR3MotorProposal(history,2,3,{motorWeight:0,strategyWeight:0}));
 });
+
+test("R3 motor ablation supports a single motor and rolling windows deterministically",()=>{
+  const single=buildR3MotorProposal(history,2,3,{motorWeight:1,strategyWeight:0,motors:["M2"],motorWindow:20});
+  const again=buildR3MotorProposal(history,2,3,{motorWeight:1,strategyWeight:0,motors:["M2"],motorWindow:20});
+  assert.deepEqual(single,again);
+  assert.equal(single.digits.length,5);
+  assert.equal(new Set(single.digits).size,5);
+});
+
+test("R3 rejects invalid motor subsets and windows",()=>{
+  assert.throws(()=>buildR3MotorProposal(history,2,3,{motors:[]}));
+  assert.throws(()=>buildR3MotorProposal(history,2,3,{motors:["M1","M1"]}));
+  assert.throws(()=>buildR3MotorProposal(history,2,3,{motorWindow:-1}));
+});
