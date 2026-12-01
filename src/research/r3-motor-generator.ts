@@ -2,6 +2,7 @@ import { buildAdaptiveSelection } from "./adaptive-selection-engine";
 import type { Digit, Pos } from "../research-core";
 
 export type R3MotorName = "M0" | "M1" | "M2" | "M3";
+export type R3MotorProposalOptions = { motorWeight?: number; strategyWeight?: number };
 export type R3MotorProposal = {
   digits: Digit[];
   baselineDigits: Digit[];
@@ -82,6 +83,7 @@ export function buildR3MotorProposal(
   history:Digit[],
   position:Pos=2,
   poolSize=3,
+  options:R3MotorProposalOptions={},
 ):R3MotorProposal {
   if(!history.length) throw new Error("R3 requiere al menos un dígito histórico.");
   if(history.some(d=>!Number.isInteger(d)||d<0||d>9)) throw new Error("Historial R3 inválido.");
@@ -113,7 +115,11 @@ export function buildR3MotorProposal(
   const maxMotorScore=MOTOR_NAMES.length;
   const strategyScores=Array(10).fill(0);
   baselineRanking.forEach((digit,index)=>{strategyScores[digit]=(10-index)/10;});
-  const motorWeight=0.7, strategyWeight=0.3;
+  const requestedMotorWeight=options.motorWeight??0.7;
+  const requestedStrategyWeight=options.strategyWeight??0.3;
+  if(!Number.isFinite(requestedMotorWeight)||!Number.isFinite(requestedStrategyWeight)||requestedMotorWeight<0||requestedStrategyWeight<0||(requestedMotorWeight+requestedStrategyWeight)<=0) throw new Error("Pesos R3 inválidos.");
+  const weightTotal=requestedMotorWeight+requestedStrategyWeight;
+  const motorWeight=requestedMotorWeight/weightTotal, strategyWeight=requestedStrategyWeight/weightTotal;
   const finalRanking=[...DIGITS].sort((a,b)=>{
     const scoreA=motorWeight*(motorScores[a]/maxMotorScore)+strategyWeight*strategyScores[a];
     const scoreB=motorWeight*(motorScores[b]/maxMotorScore)+strategyWeight*strategyScores[b];
