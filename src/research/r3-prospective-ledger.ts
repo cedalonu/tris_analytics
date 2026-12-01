@@ -64,10 +64,14 @@ export function summarizeR3Prospective(forecasts:FrozenR3Forecast[],resolutions:
  const resolvedIds=new Set<string>();
  for(const r of resolutions){
   const f=byId.get(r.forecastId);
-  if(!f||JSON.stringify(f)!==JSON.stringify(({resolvedAt:undefined,actualDigit:undefined,actualDrawDate:undefined,hit:undefined,...r}))) {
-   // Compare the immutable prediction fields explicitly; resolution is append-only.
-   if(!f||f.configId!==r.configId||f.targetDrawId!==r.targetDrawId||f.historySha256!==r.historySha256||f.prediction.join("")!==r.prediction.join(""))throw new Error("Resolución R3 huérfana o altera pronóstico congelado.");
-  }
+  if(!f)throw new Error("Resolución R3 huérfana.");
+  const immutableKeys:(keyof FrozenR3Forecast)[]=["schemaVersion","forecastId","configId","configLabel","targetDrawId","generatedAt","historyThroughDrawId","historySha256","sourceSha256","position","poolSize","budget","algorithmVersion"];
+  if(immutableKeys.some(key=>JSON.stringify(f[key])!==JSON.stringify(r[key]))||f.prediction.join("")!==r.prediction.join(""))
+   throw new Error("Resolución R3 altera el pronóstico congelado.");
+  if(!Number.isInteger(r.actualDigit)||r.actualDigit<0||r.actualDigit>9||r.hit!==r.prediction.includes(r.actualDigit))
+   throw new Error("Resultado R3 o indicador de acierto inconsistente.");
+  if(Date.parse(r.resolvedAt)<Date.parse(r.generatedAt)||!Number.isFinite(Date.parse(r.resolvedAt)))
+   throw new Error("Marca temporal de resolución R3 inválida.");
   if(resolvedIds.has(r.forecastId))throw new Error("Resolución R3 duplicada.");
   resolvedIds.add(r.forecastId);
  }
