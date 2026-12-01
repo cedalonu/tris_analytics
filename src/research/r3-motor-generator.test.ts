@@ -32,3 +32,21 @@ test("R3 preserves the V3 consensus-plus-equilibrium reference as a separate bas
   assert.equal(result.motorWeight,0.7);
   assert.equal(result.strategyWeight,0.3);
 });
+
+test("R3 blend weights are normalized and configurable without changing candidate count",()=>{
+  const motorOnly=buildR3MotorProposal(history,2,3,{motorWeight:1,strategyWeight:0});
+  const strategyOnly=buildR3MotorProposal(history,2,3,{motorWeight:0,strategyWeight:1});
+  assert.equal(motorOnly.motorWeight,1);
+  assert.equal(motorOnly.strategyWeight,0);
+  assert.equal(strategyOnly.motorWeight,0);
+  assert.equal(strategyOnly.strategyWeight,1);
+  assert.equal(motorOnly.digits.length,5);
+  assert.equal(strategyOnly.digits.length,5);
+  assert.equal(new Set(motorOnly.digits).size,5);
+  assert.equal(new Set(strategyOnly.digits).size,5);
+});
+
+test("R3 rejects invalid blend weights",()=>{
+  assert.throws(()=>buildR3MotorProposal(history,2,3,{motorWeight:-1,strategyWeight:1}));
+  assert.throws(()=>buildR3MotorProposal(history,2,3,{motorWeight:0,strategyWeight:0}));
+});
