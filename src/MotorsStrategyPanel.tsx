@@ -68,7 +68,7 @@ function buildMotorReport(draws:MotorDraw[]){
  const sorted=[...draws].filter(draw=>draw.digits?.length===5&&draw.digits.every(d=>Number.isInteger(d)&&d>=0&&d<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
  const count=sorted.length,series=POSITIONS.map(position=>sorted.slice(1).map((draw,index)=>(draw.digits[position]-sorted[index].digits[position]+10)%10));
- const evaluationStart=count-20,rankStart=Math.max(4,evaluationStart-60);
+ const evaluationStart=series[0].length-20,rankStart=Math.max(4,evaluationStart-60);
  const rankCache=POSITIONS.map(()=>MOTOR_NAMES.map(()=>new Array<number[]>(count)));
  const hitCache=POSITIONS.map(()=>MOTOR_NAMES.map(()=>new Uint8Array(count)));
  for(let position=0;position<5;position++){
