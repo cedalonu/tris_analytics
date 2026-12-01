@@ -84,6 +84,10 @@ jobs:
           TRIS_F_SAMPLE_LIMIT: "150"
           TRIS_F_MIN_TRAIN: "150"
         run: npm run research:contour-f-ablation -- data/canonical/Tris.csv
+      - name: Run V2 self-optimization subset ablation
+        env:
+          TRIS_V2_OPT_MIN_TRAIN: "150"
+        run: npm run research:v2-self-optimization -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -101,6 +105,8 @@ jobs:
             reports/v2-integral-ablation/latest.md
             reports/contour-f-ablation/latest.json
             reports/contour-f-ablation/latest.md
+            reports/v2-self-optimization/latest.json
+            reports/v2-self-optimization/latest.md
             reports/position-null/latest.json
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
