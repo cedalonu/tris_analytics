@@ -88,6 +88,11 @@ jobs:
         env:
           TRIS_V2_OPT_MIN_TRAIN: "150"
         run: npm run research:v2-self-optimization -- data/canonical/Tris.csv
+      - name: Evaluate predeclared TRIS V2.2 hybrid walk-forward
+        env:
+          TRIS_V22_MIN_TRAIN: "150"
+          TRIS_V22_SAMPLE_LIMIT: "210"
+        run: npm run research:v22-hybrid -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
@@ -107,6 +112,8 @@ jobs:
             reports/contour-f-ablation/latest.md
             reports/v2-self-optimization/latest.json
             reports/v2-self-optimization/latest.md
+            reports/v2-2-hybrid/latest.json
+            reports/v2-2-hybrid/latest.md
             reports/position-null/latest.json
             reports/family-concordance-null/latest.json
             reports/family-concordance-null/latest.md
