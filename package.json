@@ -116,7 +116,8 @@
     "research:complementarity-null-robustness": "tsx scripts/run-tris-complementarity-selector-null-robustness.ts",
     "research:complementarity-budget-curves": "tsx scripts/run-tris-complementarity-budget-curves.ts",
     "research:phase-5-first-rank-signal": "tsx scripts/run-tris-phase-5-first-rank-signal.ts",
-    "research:positional-block-robustness": "tsx scripts/run-tris-positional-block-robustness.ts"
+    "research:positional-block-robustness": "tsx scripts/run-tris-positional-block-robustness.ts",
+    "research:sum-structure-validation": "tsx scripts/run-tris-sum-structure-validation.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
