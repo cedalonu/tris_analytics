@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T20:10:15.827Z",
-  "snapshot": "Tris-37022-88303a95444e.csv",
-  "snapshotSha256": "88303a95444eb09a2082335d41a5e5f51190f3150f41f53803eb7b4fadcc9ceb",
-  "drawCutoff": 37022,
-  "rowCount": 25990,
+  "generatedAt": "2026-12-01T20:19:22.244Z",
+  "snapshot": "Tris-37023-14b9612306c2.csv",
+  "snapshotSha256": "14b9612306c22a55a00a7c7b998235fc13b1ea1b036d61cb5aba2eb959081a15",
+  "drawCutoff": 37023,
+  "rowCount": 25991,
   "reportCount": 46,
   "reports": [
     {
       "path": "reports/adaptive-memory/adaptive-memory.json",
-      "bytes": 10727971
+      "bytes": 10728288
     },
     {
       "path": "reports/adaptive-memory/adaptive-memory.md",
-      "bytes": 2078282
+      "bytes": 2078298
     },
     {
       "path": "reports/candidate-portfolio-walk-forward/latest.json",
-      "bytes": 3337794
+      "bytes": 3338471
     },
     {
       "path": "reports/candidate-portfolio-walk-forward/latest.md",
-      "bytes": 645249
+      "bytes": 645244
     },
     {
       "path": "reports/collective/collective-behavior.json",
-      "bytes": 16913
+      "bytes": 16894
     },
     {
       "path": "reports/collective/collective-behavior.md",
@@ -33,19 +33,19 @@
     },
     {
       "path": "reports/concordance/concordance.json",
-      "bytes": 33214
+      "bytes": 33210
     },
     {
       "path": "reports/concordance/concordance.md",
-      "bytes": 10254
+      "bytes": 10253
     },
     {
       "path": "reports/context-memory/context-memory.json",
-      "bytes": 5150143
+      "bytes": 5143618
     },
     {
       "path": "reports/context-memory/context-memory.md",
-      "bytes": 9218
+      "bytes": 9253
     },
     {
       "path": "reports/evidence-dossiers/index.json",
@@ -57,11 +57,11 @@
     },
     {
       "path": "reports/historical-regime-analysis/latest.json",
-      "bytes": 155915718
+      "bytes": 155918044
     },
     {
       "path": "reports/historical-regime-analysis/latest.md",
-      "bytes": 455931
+      "bytes": 455932
     },
     {
       "path": "reports/hypothesis-alerts/latest.json",
@@ -81,7 +81,7 @@
     },
     {
       "path": "reports/interactions/interactions.json",
-      "bytes": 73770
+      "bytes": 73781
     },
     {
       "path": "reports/interactions/interactions.md",
@@ -112,7 +112,7 @@
       "bytes": 3326351
     },
     {
-      "path": "reports/pool-matrix/report-2026-12-01T20-07-54-338Z.md",
+      "path": "reports/pool-matrix/report-2026-12-01T20-17-42-338Z.md",
       "bytes": 1279
     },
     {
@@ -125,35 +125,35 @@
     },
     {
       "path": "reports/positional-pool-circular-shift/latest.json",
-      "bytes": 554944
+      "bytes": 554931
     },
     {
       "path": "reports/positional-pool-circular-shift/latest.md",
-      "bytes": 174475
+      "bytes": 174477
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.json",
-      "bytes": 613336
+      "bytes": 613369
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.md",
-      "bytes": 190295
+      "bytes": 190303
     },
     {
       "path": "reports/positional-pool-null-controls/latest.json",
-      "bytes": 498153
+      "bytes": 498191
     },
     {
       "path": "reports/positional-pool-null-controls/latest.md",
-      "bytes": 162326
+      "bytes": 162327
     },
     {
       "path": "reports/positional-pool-temporal-split/latest.json",
-      "bytes": 566138
+      "bytes": 566146
     },
     {
       "path": "reports/positional-pool-temporal-split/latest.md",
-      "bytes": 154280
+      "bytes": 154279
     },
     {
       "path": "reports/previous-draw-transform-v1/latest.md",
@@ -161,7 +161,7 @@
     },
     {
       "path": "reports/regime/regime-change.json",
-      "bytes": 16861
+      "bytes": 16896
     },
     {
       "path": "reports/regime/regime-change.md",
@@ -185,11 +185,11 @@
     },
     {
       "path": "reports/temporal-memory/temporal-memory.json",
-      "bytes": 1029592
+      "bytes": 1026666
     },
     {
       "path": "reports/temporal-memory/temporal-memory.md",
-      "bytes": 5288
+      "bytes": 5286
     }
   ]
 }
