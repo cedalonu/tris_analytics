@@ -90,7 +90,7 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number){
  return {latest:last,nextDraw:last.drawId+1,forecast,backtest,totalHits:backtest.reduce((n,r)=>n+r.hits,0),byPosition:POSITIONS.map(p=>backtest.filter(r=>r.candidates[p].includes(r.actual[p])).length),datasetCount:sorted.length};
 }
 const pct=(n:number)=>n.toFixed(1)+"%";
-export default function HybridV3Panel({draws,poolSize=3,budget=5,onClose}:{draws:Draw[];poolSize?:number;budget?:number;onClose:()=>void}){
+export default function HybridV4Panel({draws,poolSize=3,budget=5,onClose}:{draws:Draw[];poolSize?:number;budget?:number;onClose:()=>void}){
  const report=useMemo(()=>buildV4Report(draws,poolSize,budget),[draws,poolSize,budget]);
  return <div className="fixed inset-0 z-[250] flex items-center justify-center bg-[#030712]/95 p-2 md:p-5"><div className="flex max-h-[96vh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-fuchsia-800/60 bg-slate-950 shadow-2xl">
   <header className="flex shrink-0 items-center justify-between border-b border-slate-800 p-3"><div><div className="text-[10px] font-black uppercase tracking-[.2em] text-fuchsia-300">TRIS · algoritmo V4</div><h2 className="text-xl font-black text-white">Algoritmo V4 · selección por posición</h2><p className="text-[10px] text-slate-400">Combinación determinista de rankings · {budget} candidatos · pool base {poolSize}</p></div><button onClick={onClose} className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200">Cerrar ×</button></header>
