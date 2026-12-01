@@ -6,6 +6,13 @@ on:
     branches: [research-core-v1]
     paths:
       - 'src/research/r3-prospective-ledger.ts'
+      - 'src/R3WalkForwardPanel.tsx'
+      - 'src/TrisOpsDashboard.tsx'
+      - 'src/InaProspectivePanel.tsx'
+      - 'scripts/run-tris-r3-walk-forward-split.ts'
+      - 'docs/tris-performance-standard.md'
+      - 'docs/research/r3-prospective-validation-v1.md'
+      - 'docs/TRIS-OPERATIONS.md'
       - 'src/research/r3-prospective-ledger.test.ts'
       - 'scripts/run-tris-r3-prospective.ts'
       - 'package.json'
@@ -40,3 +47,14 @@ jobs:
           npm run research:r3-prospective -- data/canonical/Tris.csv /tmp/r3-prospective-smoke
           test "$(wc -l < /tmp/r3-prospective-smoke/forecasts.jsonl)" -eq 3
           test -s /tmp/r3-prospective-smoke/latest-report.md
+
+      - name: Run nested chronological R3 discovery, validation and holdout
+        run: npm run research:r3-walk-forward-split -- data/canonical/Tris.csv
+      - name: Build dashboard and server
+        run: npm run build
+      - name: Upload R3 walk-forward report
+        uses: actions/upload-artifact@v4
+        with:
+          name: r3-walk-forward-split-report
+          path: reports/r3-walk-forward-split/
+          if-no-files-found: error
