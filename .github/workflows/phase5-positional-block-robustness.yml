@@ -1,0 +1,47 @@
+name: TRIS positional block robustness audit
+on:
+  push:
+    branches: [research-positional-regime-audit-v1]
+    paths:
+      - "scripts/run-tris-positional-block-robustness.ts"
+      - ".github/workflows/phase5-positional-block-robustness.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  positional-block-robustness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated research branch
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run lint
+      - name: Research tests
+        run: npm run test:research
+      - name: Verify canonical source checksum
+        shell: bash
+        run: |
+          ACTUAL="$(sha256sum data/canonical/Tris.csv | cut -d' ' -f1)"
+          EXPECTED="$(node -e "const m=require('./data/canonical/source-manifest.json'); process.stdout.write(m.sha256 || m.sourceSha256 || m.checksum || '')")"
+          test -n "$EXPECTED"
+          test "$ACTUAL" = "$EXPECTED"
+      - name: Run non-overlapping block robustness audit
+        run: npm run research:positional-block-robustness -- data/canonical/Tris.csv 17019 37018
+      - name: Upload block robustness reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-positional-block-robustness-20000
+          path: |
+            reports/positional-block-robustness/latest.json
+            reports/positional-block-robustness/latest.md
+          if-no-files-found: error
+          retention-days: 30
