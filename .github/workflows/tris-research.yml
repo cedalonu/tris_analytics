@@ -105,6 +105,11 @@ jobs:
           TRIS_R3_BOOTSTRAP_REPS: "2000"
           TRIS_R3_BOOTSTRAP_SEED: "20261201"
         run: npm run research:r3-motor-generator -- data/canonical/Tris.csv
+      - name: Ablate individual R3 motors, subsets, and rolling windows
+        env:
+          TRIS_R3_ABLATION_MIN_TRAIN: "150"
+          TRIS_R3_ABLATION_SAMPLE_LIMIT: "250"
+        run: npm run research:r3-motor-ablation -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
       - name: Upload synthetic calibration report
