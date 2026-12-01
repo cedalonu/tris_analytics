@@ -2,7 +2,7 @@ import { buildAdaptiveSelection } from "./adaptive-selection-engine";
 import type { Digit, Pos } from "../research-core";
 
 export type R3MotorName = "M0" | "M1" | "M2" | "M3";
-export type R3MotorProposalOptions = { motorWeight?: number; strategyWeight?: number };
+export type R3MotorProposalOptions = { motorWeight?: number; strategyWeight?: number; motors?: R3MotorName[]; motorWindow?: number };
 export type R3MotorProposal = {
   digits: Digit[];
   baselineDigits: Digit[];
@@ -90,7 +90,7 @@ export function buildR3MotorProposal(
   const increments=history.slice(1).map((digit,index)=>
     ((digit-history[index]+10)%10) as Digit
   );
-  const motorResults=Object.fromEntries(MOTOR_NAMES.map(name=>[name,rankByMotor(increments,name)])) as
+  const motorWindow=options.motorWindow??0;\n  if(!Number.isInteger(motorWindow)||motorWindow<0) throw new Error("Ventana R3 inválida.");\n  const motorSeries=motorWindow>0?increments.slice(-motorWindow):increments;\n  const selectedMotors=options.motors??MOTOR_NAMES;\n  if(!selectedMotors.length||selectedMotors.some(name=>!MOTOR_NAMES.includes(name))||new Set(selectedMotors).size!==selectedMotors.length) throw new Error("Selección de motores R3 inválida.");\n  const motorResults=Object.fromEntries(MOTOR_NAMES.map(name=>[name,rankByMotor(motorSeries,name)])) as
     Record<R3MotorName,{increment:Digit;ranking:Digit[]}>;
   const motorIncrements=Object.fromEntries(MOTOR_NAMES.map(name=>[name,motorResults[name].increment])) as Record<R3MotorName,Digit>;
   const motorRankings=Object.fromEntries(MOTOR_NAMES.map(name=>[
