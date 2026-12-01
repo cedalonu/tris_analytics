@@ -119,7 +119,8 @@
     "research:r3-motor-ablation": "tsx scripts/run-tris-r3-motor-ablation.ts",
     "research:r3-prospective": "tsx scripts/run-tris-r3-prospective.ts",
     "research:r3-walk-forward-split": "tsx scripts/run-tris-r3-walk-forward-split.ts",
-    "research:r4-continuity-complementary": "tsx scripts/run-tris-r4-continuity-complementary.ts"
+    "research:r4-continuity-complementary": "tsx scripts/run-tris-r4-continuity-complementary.ts",
+    "research:r4-component-audit": "tsx scripts/run-tris-r4-component-audit.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
