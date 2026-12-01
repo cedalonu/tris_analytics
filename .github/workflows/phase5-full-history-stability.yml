@@ -10,7 +10,7 @@ on:
       - 'data/canonical/**'
       - 'package.json'
       - 'tsconfig.json'
-      - '.github/workflows/phase5-first-rank-signal.yml'
+      - '.github/workflows/phase5-full-history-stability.yml'
 concurrency:
   group: tris-phase5-first-rank-${{ github.ref }}
   cancel-in-progress: false
