@@ -1,0 +1,41 @@
+name: TRIS Phase 5 historical robustness (5,000 draws)
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-phase5-historical-robustness-v1]
+    paths:
+      - 'scripts/run-tris-phase-5-first-rank-signal.ts'
+      - 'src/research/adaptive-selection-engine.ts'
+      - 'src/research/adaptive-proposal-meta-selector.ts'
+      - 'data/canonical/**'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/phase5-historical-robustness.yml'
+concurrency:
+  group: tris-phase5-historical-robustness-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  historical-robustness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated research branch
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Type check
+        run: npm run lint
+      - name: Research tests
+        run: npm run test:research
+      - name: Reconstruct 5,000 historical draws
+        run: npm run research:phase-5-first-rank-signal -- data/canonical/Tris.csv 5000
+      - name: Upload 5,000-draw robustness report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-5-historical-robustness-5000
+          path: reports/phase-5-first-rank-signal/
+          if-no-files-found: error
+          retention-days: 30
