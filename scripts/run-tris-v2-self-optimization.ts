@@ -8,7 +8,7 @@ import type { Digit, Pos } from "../src/research-core";
 type Draw = { drawId:number; digits:Digit[] };
 const file=process.argv[2]??"data/canonical/Tris.csv";
 const csv=await readFile(resolve(file),"utf8");
-const lines=csv.replace(/^\\uFEFF/,"").trim().split(/\\r?\\n/);
+const lines=csv.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
 const header=lines.shift()!.split(",").map(x=>x.trim().toUpperCase());
 const col=(s:string)=>header.indexOf(s);
 if(col("CONCURSO")<0||[1,2,3,4,5].some(n=>col("R"+n)<0)) throw Error("CSV requiere CONCURSO y R1-R5.");
