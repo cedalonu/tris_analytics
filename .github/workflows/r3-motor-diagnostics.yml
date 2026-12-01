@@ -1,0 +1,44 @@
+name: R3 motor diagnostics
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-r3-motor-diagnostics.ts'
+      - 'src/research/r3-motor-generator.ts'
+      - 'src/research/r3-motor-generator.test.ts'
+      - 'src/research/adaptive-selection-engine.ts'
+      - 'data/canonical/Tris.csv'
+      - '.github/workflows/r3-motor-diagnostics.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: R3 motor generator tests
+        run: npx tsx --test src/research/r3-motor-generator.test.ts
+      - name: Run individual motor and redundancy diagnostics
+        run: npx tsx scripts/run-tris-r3-motor-diagnostics.ts data/canonical/Tris.csv
+      - name: Upload motor diagnostics report
+        uses: actions/upload-artifact@v4
+        with:
+          name: r3-motor-diagnostics-report
+          path: reports/r3-motor-diagnostics/
+          if-no-files-found: error
