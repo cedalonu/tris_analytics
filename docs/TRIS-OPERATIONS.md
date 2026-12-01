@@ -64,9 +64,9 @@ Guardar y respaldar íntegramente `data/cycles/` entre ejecuciones. Incluye `cyc
 
 La auditoría comprueba el checkpoint del prefijo histórico, la identidad de ciclos y pronósticos, el vínculo entre resultados y pronósticos congelados y la resolución exacta contra el CSV. Si falla por truncamiento, alteración del histórico o falta de checkpoint, detenerse y recuperar el ledger y CSV originales; no borrar el estado para forzar una inicialización.
 
-**Frecuencia:** ejecutar después de cada sorteo para no perder cobertura prospectiva. Si se omite un sorteo, el proceso no inventa el pronóstico perdido; informa el hueco de cobertura.
+**Frecuencia:** el ciclo puede ejecutarse después de cada actualización publicada para mantener un registro complementario de pronósticos congelados. Si se omite un sorteo, el proceso no inventa el pronóstico perdido; informa el hueco de cobertura. Este ledger no es requisito para concluir ni promover una evaluación histórica walk-forward.
 
-### 3. Validación histórica congelada (investigación, no prospectiva)
+### 3. Validación histórica walk-forward (criterio principal de decisión)\n\nLa evaluación histórica walk-forward es el criterio oficial y suficiente para comparar versiones sin esperar sorteos futuros. Cada objetivo se genera usando exclusivamente el prefijo histórico anterior y se resuelve contra el resultado real del propio objetivo. Debe etiquetarse como retrospectiva cronológica, nunca como prospectiva real. Las variantes ajustadas deben evaluarse en particiones cronológicas disjuntas y holdout no utilizado para optimización. Aplicar comparación pareada, intervalos de confianza, estabilidad por bloques y corrección por pruebas múltiples. Ver `docs/tris-performance-standard.md`.\n\n## 3. Validación histórica congelada (investigación, no prospectiva)
 
 Para ejecutar el catálogo de hipótesis con particiones cronológicas:
 
@@ -95,7 +95,7 @@ Este usa un esquema separado (`forecasts.jsonl`, `results.jsonl`, `signals.json`
 - `active`: solo cuando también supera los filtros prospectivos establecidos.
 - `weakening` / `retired`: evidencia prospectiva que no sostiene la señal o deterioro en el protocolo correspondiente.
 
-Los estados del ciclo (`emerging`, `persistent`, `weakening`, `retired`, etc.) describen bloques de observaciones congeladas y no deben confundirse con probabilidades o certificaciones estadísticas. Las señales retiradas no se seleccionan para nuevos ciclos; su historial permanece conservado.
+Los estados del ciclo (`emerging`, `persistent`, `weakening`, `retired`, etc.) describen bloques de observaciones congeladas y no deben confundirse con probabilidades o certificaciones estadísticas. La promoción de un método se decide con el protocolo histórico walk-forward, holdout cronológico y análisis pareado documentados en `docs/tris-performance-standard.md`; no exige esperar resultados futuros. Las señales retiradas no se seleccionan para nuevos ciclos; su historial permanece conservado.
 
 ## Panel
 
