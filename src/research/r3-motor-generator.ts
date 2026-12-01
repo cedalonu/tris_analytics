@@ -102,29 +102,28 @@ export function buildR3MotorProposal(
     name,motorResults[name].ranking.map(increment=>((history.at(-1)!+increment)%10) as Digit)
   ])) as Record<R3MotorName,Digit[]>;
 
-  const strategy=buildAdaptiveSelection(history,position,poolSize,[5]);
-  const consensus=strategy.proposals.find(p=>p.kind==="pool-consensus")?.ranking.map(row=>row.digit)??DIGITS;
-  const equilibrium=strategy.proposals.find(p=>p.kind==="equilibrium")?.ranking.map(row=>row.digit)??DIGITS;
-  const baselineScores=Array(10).fill(0);
-  [consensus,equilibrium].forEach(ranking=>ranking.forEach((digit,index)=>{
-    baselineScores[digit]+=10-index;
-  }));
-  const baselineRanking=[...DIGITS].sort((a,b)=>
-    baselineScores[b]-baselineScores[a]||a-b
-  );
-
-  const motorScores=Array(10).fill(0);
-  for(const name of MOTOR_NAMES){
-    motorRankings[name].forEach((digit,index)=>{motorScores[digit]+=(10-index)/10;});
-  }
-  const maxMotorScore=MOTOR_NAMES.length;
-  const strategyScores=Array(10).fill(0);
-  baselineRanking.forEach((digit,index)=>{strategyScores[digit]=(10-index)/10;});
   const requestedMotorWeight=options.motorWeight??0.7;
   const requestedStrategyWeight=options.strategyWeight??0.3;
   if(!Number.isFinite(requestedMotorWeight)||!Number.isFinite(requestedStrategyWeight)||requestedMotorWeight<0||requestedStrategyWeight<0||(requestedMotorWeight+requestedStrategyWeight)<=0) throw new Error("Pesos R3 inválidos.");
   const weightTotal=requestedMotorWeight+requestedStrategyWeight;
   const motorWeight=requestedMotorWeight/weightTotal, strategyWeight=requestedStrategyWeight/weightTotal;
+  const strategy=strategyWeight>0?buildAdaptiveSelection(history,position,poolSize,[5]):null;
+  const consensus=strategy?.proposals.find(p=>p.kind==="pool-consensus")?.ranking.map(row=>row.digit)??DIGITS;
+  const equilibrium=strategy?.proposals.find(p=>p.kind==="equilibrium")?.ranking.map(row=>row.digit)??DIGITS;
+  const baselineScores=Array(10).fill(0);
+  if(strategy) [consensus,equilibrium].forEach(ranking=>ranking.forEach((digit,index)=>{
+    baselineScores[digit]+=10-index;
+  }));
+  const baselineRanking=[...DIGITS].sort((a,b)=>
+    baselineScores[b]-baselineScores[a]||a-b
+  );
+  const motorScores=Array(10).fill(0);
+  for(const name of selectedMotors){
+    motorRankings[name].forEach((digit,index)=>{motorScores[digit]+=(10-index)/10;});
+  }
+  const maxMotorScore=selectedMotors.length;
+  const strategyScores=Array(10).fill(0);
+  if(strategy) baselineRanking.forEach((digit,index)=>{strategyScores[digit]=(10-index)/10;});
   const finalRanking=[...DIGITS].sort((a,b)=>{
     const scoreA=motorWeight*(motorScores[a]/maxMotorScore)+strategyWeight*strategyScores[a];
     const scoreB=motorWeight*(motorScores[b]/maxMotorScore)+strategyWeight*strategyScores[b];
@@ -133,11 +132,11 @@ export function buildR3MotorProposal(
   const digits=finalRanking.slice(0,5);
   return {
     digits,
-    baselineDigits:baselineRanking.slice(0,5),
+    baselineDigits:strategy?baselineRanking.slice(0,5):[],
     motorIncrements,
     motorRankings,
     motorWeight,
     strategyWeight,
-    strategyRegime:strategy.context.regime,
+    strategyRegime:strategy?.context.regime??"motor-only",
   };
 }
