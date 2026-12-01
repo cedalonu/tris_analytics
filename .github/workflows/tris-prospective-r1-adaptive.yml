@@ -1,0 +1,63 @@
+name: TRIS prospective R1 Adaptativa ledger
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_csv:
+        description: Validated canonical TRIS CSV path
+        required: true
+        default: data/canonical/Tris.csv
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tris-prospective-r1-adaptive
+  cancel-in-progress: false
+
+jobs:
+  freeze-and-resolve:
+    if: github.ref == 'refs/heads/research-phase5-prospective-r1-adaptive-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research-phase5-prospective-r1-adaptive-v1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Type check and research tests
+        run: |
+          npm run lint
+          npm run test:research
+      - name: Freeze next R1 forecast and resolve published outcomes
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: npm run research:prospective-r1-adaptive -- "${{ inputs.source_csv }}" data/prospective-r1-adaptive
+      - name: Commit append-only ledger
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prospective-r1-adaptive
+          if git diff --cached --quiet; then
+            echo "No ledger changes."
+          else
+            git commit -m "research(tris): freeze and resolve prospective R1"
+            git pull --rebase origin research-phase5-prospective-r1-adaptive-v1
+            git push origin research-phase5-prospective-r1-adaptive-v1
+          fi
+      - name: Upload prospective R1 audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: prospective-r1-adaptive-ledger
+          path: data/prospective-r1-adaptive/
+          if-no-files-found: error
+          retention-days: 90
