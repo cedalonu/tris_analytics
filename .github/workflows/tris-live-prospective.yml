@@ -71,6 +71,10 @@ jobs:
               mkdir -p data/method-output-ledger
               cp -a restored-ledger/data/method-output-ledger/. data/method-output-ledger/
             fi
+            if [ -d restored-ledger/data/r3-motor-prospective ]; then
+              mkdir -p data/r3-motor-prospective
+              cp -a restored-ledger/data/r3-motor-prospective/. data/r3-motor-prospective/
+            fi
           else
             echo "No prior successful live ledger; this is the prospective bootstrap."
           fi
@@ -101,6 +105,8 @@ jobs:
             git pull --rebase origin research-core-v1
             git push origin research-core-v1
           fi
+      - name: Freeze and resolve R3 V3 versus selected deterministic motors
+        run: npm run research:r3-prospective -- data/canonical/Tris.csv data/r3-motor-prospective
       - name: Freeze and resolve seven deterministic methods and seven legacy pools against canonical history
         run: npm run research:pool-output-ledger -- data/canonical/Tris.csv data/method-output-ledger
       - name: Run complete historical research suite on the refreshed canonical snapshot
@@ -248,6 +254,7 @@ jobs:
           path: |
             data/cycles/
             data/method-output-ledger/
+            data/r3-motor-prospective/
             data/source-snapshots/Tris-*.csv
             data/source-snapshots/Tris-*.json
             reports/ina-canonical-audit/latest.json
