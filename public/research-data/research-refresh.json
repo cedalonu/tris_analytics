@@ -1,47 +1,47 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T21:10:54.263Z",
-  "snapshot": "Tris-37018-4e110371f3aa.csv",
-  "snapshotSha256": "4e110371f3aaedb563d8bd36de19009afa11dc40565e440ece25856440456134",
-  "drawCutoff": 37018,
-  "rowCount": 25986,
+  "generatedAt": "2026-12-01T01:53:34.074Z",
+  "snapshot": "Tris-37021-e0fd1a461d08.csv",
+  "snapshotSha256": "e0fd1a461d08b407d2a36f42be5d83f825f1dd4043527d62c02d0e50951db5ba",
+  "drawCutoff": 37021,
+  "rowCount": 25989,
   "reportCount": 45,
   "reports": [
     {
       "path": "reports/adaptive-memory/adaptive-memory.json",
-      "bytes": 10725095
+      "bytes": 10727822
     },
     {
       "path": "reports/adaptive-memory/adaptive-memory.md",
-      "bytes": 2078173
+      "bytes": 2078242
     },
     {
       "path": "reports/candidate-portfolio-walk-forward/latest.json",
-      "bytes": 3337900
+      "bytes": 3338147
     },
     {
       "path": "reports/candidate-portfolio-walk-forward/latest.md",
-      "bytes": 645270
+      "bytes": 645273
     },
     {
       "path": "reports/collective/collective-behavior.json",
-      "bytes": 16921
+      "bytes": 16886
     },
     {
       "path": "reports/collective/collective-behavior.md",
-      "bytes": 2562
+      "bytes": 2563
     },
     {
       "path": "reports/concordance/concordance.json",
-      "bytes": 33213
+      "bytes": 33215
     },
     {
       "path": "reports/concordance/concordance.md",
-      "bytes": 10258
+      "bytes": 10253
     },
     {
       "path": "reports/context-memory/context-memory.json",
-      "bytes": 5168978
+      "bytes": 5162903
     },
     {
       "path": "reports/context-memory/context-memory.md",
@@ -57,11 +57,11 @@
     },
     {
       "path": "reports/historical-regime-analysis/latest.json",
-      "bytes": 155836279
+      "bytes": 155914681
     },
     {
       "path": "reports/historical-regime-analysis/latest.md",
-      "bytes": 455938
+      "bytes": 455931
     },
     {
       "path": "reports/hypothesis-alerts/latest.json",
@@ -81,7 +81,7 @@
     },
     {
       "path": "reports/interactions/interactions.json",
-      "bytes": 73816
+      "bytes": 73708
     },
     {
       "path": "reports/interactions/interactions.md",
@@ -112,7 +112,7 @@
       "bytes": 3325062
     },
     {
-      "path": "reports/pool-matrix/report-2026-11-30T21-08-50-257Z.md",
+      "path": "reports/pool-matrix/report-2026-12-01T01-51-58-141Z.md",
       "bytes": 1279
     },
     {
@@ -125,51 +125,51 @@
     },
     {
       "path": "reports/positional-pool-circular-shift/latest.json",
-      "bytes": 554944
+      "bytes": 554931
     },
     {
       "path": "reports/positional-pool-circular-shift/latest.md",
-      "bytes": 174480
+      "bytes": 174467
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.json",
-      "bytes": 613349
+      "bytes": 613346
     },
     {
       "path": "reports/positional-pool-null-comparison/latest.md",
-      "bytes": 190307
+      "bytes": 190282
     },
     {
       "path": "reports/positional-pool-null-controls/latest.json",
-      "bytes": 498198
+      "bytes": 498203
     },
     {
       "path": "reports/positional-pool-null-controls/latest.md",
-      "bytes": 162331
+      "bytes": 162322
     },
     {
       "path": "reports/positional-pool-temporal-split/latest.json",
-      "bytes": 566109
+      "bytes": 566144
     },
     {
       "path": "reports/positional-pool-temporal-split/latest.md",
-      "bytes": 154264
+      "bytes": 154280
     },
     {
       "path": "reports/regime/regime-change.json",
-      "bytes": 16802
+      "bytes": 16787
     },
     {
       "path": "reports/regime/regime-change.md",
-      "bytes": 4040
+      "bytes": 4025
     },
     {
       "path": "reports/regime-memory/regime-memory.json",
-      "bytes": 9398654
+      "bytes": 9397211
     },
     {
       "path": "reports/regime-memory/regime-memory.md",
-      "bytes": 1600896
+      "bytes": 1600900
     },
     {
       "path": "reports/research-report-pack/latest.json",
@@ -181,7 +181,7 @@
     },
     {
       "path": "reports/temporal-memory/temporal-memory.json",
-      "bytes": 1036765
+      "bytes": 1034071
     },
     {
       "path": "reports/temporal-memory/temporal-memory.md",
