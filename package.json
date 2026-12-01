@@ -82,6 +82,7 @@
     "research:structural-random-control": "tsx scripts/run-tris-structural-random-control.ts",
     "research:structural-reproducibility": "tsx scripts/run-tris-structural-reproducibility.ts",
     "research:structural-temporal-robustness": "tsx scripts/run-tris-structural-temporal-robustness.ts",
+    "research:v2-self-optimization": "tsx scripts/run-tris-v2-self-optimization.ts",
     "research:sync": "tsx scripts/run-tris-sync.ts",
     "research:validate": "tsx scripts/run-tris-validation.ts",
     "start": "node server.js",
