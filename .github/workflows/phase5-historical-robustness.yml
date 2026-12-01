@@ -1,4 +1,4 @@
-name: TRIS Phase 5 historical robustness (10,000 draws; numerically stable exact tails)
+name: TRIS Phase 5 historical robustness (20,000 draws; numerically stable exact tails)
 on:
   workflow_dispatch:
   push:
@@ -30,12 +30,12 @@ jobs:
         run: npm run lint
       - name: Research tests
         run: npm run test:research
-      - name: Reconstruct 10,000 historical draws
-        run: npm run research:phase-5-first-rank-signal -- data/canonical/Tris.csv 10000
-      - name: Upload 10,000-draw robustness report
+      - name: Reconstruct 20,000 historical draws
+        run: npm run research:phase-5-first-rank-signal -- data/canonical/Tris.csv 20000
+      - name: Upload 20,000-draw robustness report
         uses: actions/upload-artifact@v4
         with:
-          name: phase-5-historical-robustness-10000
+          name: phase-5-historical-robustness-20000
           path: reports/phase-5-first-rank-signal/
           if-no-files-found: error
           retention-days: 30
