@@ -112,6 +112,8 @@ jobs:
         run: npm run research:r3-motor-ablation -- data/canonical/Tris.csv
       - name: Run synthetic detector calibration
         run: npm run research:position-null
+      - name: Run R3 motor selector walk-forward (exploratory)
+        run: npx tsx scripts/run-tris-r3-selector-walk-forward.ts data/canonical/Tris.csv
       - name: Upload synthetic calibration report
         uses: actions/upload-artifact@v4
         with:
@@ -139,6 +141,8 @@ jobs:
             reports/position-null/latest.md
             reports/r3-motor-generator/latest.json
             reports/r3-motor-generator/latest.md
+            reports/r3-selector-walk-forward/latest.json
+            reports/r3-selector-walk-forward/latest.md
             reports/ina-canonical-audit/latest.json
             reports/ina-canonical-audit/latest.md
             reports/regime-calibration/latest.json
