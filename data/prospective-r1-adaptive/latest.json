@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "protocol": "phase-5-prospective-r1-adaptive-v1",
+  "updatedAt": "2026-12-01T00:29:00.646Z",
+  "sourceSha256": "4e110371f3aaedb563d8bd36de19009afa11dc40565e440ece25856440456134",
+  "latestObservedDrawId": 37018,
+  "latestObservedDate": "2026-11-30",
+  "targetNextDrawId": 37019,
+  "forecastCount": 1,
+  "resolvedCount": 0,
+  "unresolvedCount": 1,
+  "candidate": {
+    "hits": 0,
+    "n": 0,
+    "rate": null
+  },
+  "priorMode": {
+    "hits": 0,
+    "n": 0,
+    "rate": null
+  },
+  "newlyResolved": 0,
+  "newForecast": {
+    "targetDrawId": 37019,
+    "prediction": 3,
+    "priorMode": 2,
+    "forecastId": "407f8ca0e8df2949f5e1cc4884515e54ca4c9fada95f0b5fedc538600d56d32a",
+    "generatedAt": "2026-12-01T00:29:00.646Z"
+  },
+  "integrity": {
+    "appendOnly": true,
+    "contiguousHistory": true,
+    "forecastBeforeOutcome": true
+  }
+}
