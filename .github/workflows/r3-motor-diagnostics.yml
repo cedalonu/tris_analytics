@@ -8,6 +8,8 @@ on:
       - 'scripts/run-tris-r3-motor-diagnostics.ts'
       - 'src/research/r3-motor-generator.ts'
       - 'src/research/r3-motor-generator.test.ts'
+      - 'src/research/r3-motor-selector.ts'
+      - 'src/research/r3-motor-selector.test.ts'
       - 'src/research/adaptive-selection-engine.ts'
       - 'data/canonical/Tris.csv'
       - '.github/workflows/r3-motor-diagnostics.yml'
@@ -34,6 +36,8 @@ jobs:
         run: npx tsc --noEmit
       - name: R3 motor generator tests
         run: npx tsx --test src/research/r3-motor-generator.test.ts
+      - name: R3 recent motor selector tests
+        run: npx tsx --test src/research/r3-motor-selector.test.ts
       - name: Run individual motor and redundancy diagnostics
         run: npx tsx scripts/run-tris-r3-motor-diagnostics.ts data/canonical/Tris.csv
       - name: Upload motor diagnostics report
