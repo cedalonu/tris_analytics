@@ -11,6 +11,8 @@ export interface R5GaltonInputs {
   thresholdStart?: number;
   thresholdEnd?: number;
   priority?: "alternate" | "left-first" | "right-first";
+  neighborCoupling?: number;
+  forceDamping?: number;
 }
 export interface R5GaltonTrace {
   base: Digit[];
@@ -42,12 +44,19 @@ export function buildR5GaltonRanking(input:R5GaltonInputs):R5GaltonTrace{
  const complementary=input.complementary.length===10?input.complementary:DIGITS;
  const tRank=rankMap(transition),cRank=rankMap(complementary);
  const recent=input.history.slice(-recentWindow),previous=input.history.slice(-(recentWindow+previousWindow),-recentWindow);
- const forceByDigit=DIGITS.map(d=>{
+ const rawForce=DIGITS.map(d=>{
    const disagreement=(cRank[d]-tRank[d])/9;
    const momentum=rate(recent,d)-rate(previous,d);
    return rankWeight*disagreement+momentumWeight*momentum;
  });
+ const neighborCoupling=Math.max(0,Math.min(1,input.neighborCoupling??0));
+ const forceDamping=Math.max(0,Math.min(1,input.forceDamping??1));
  const base=[...transition].sort((a,b)=>(tRank[a]+cRank[a])- (tRank[b]+cRank[b])||a-b);
+ const forceByDigit=rawForce.map((force,d)=>{
+   const index=base.indexOf(d as Digit),left=index>0?rawForce[base[index-1]]:force,right=index<9?rawForce[base[index+1]]:force;
+   const neighborMean=(left+right)/2;
+   return forceDamping*((1-neighborCoupling)*force+neighborCoupling*neighborMean);
+ });
  let order=[...base],moves=0;const trace:Digit[][]=[ [...order] ];
  const thresholds=Array.from({length:layerCount},(_,i)=>thresholdStart+(thresholdEnd-thresholdStart)*(i/Math.max(1,layerCount-1)));
  for(let layer=0;layer<layerCount;layer++){
