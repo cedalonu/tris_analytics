@@ -49,7 +49,7 @@ function strategyRankings(history:Digit[],position:Pos,outcomes:AdaptiveProposal
  const byKind=new Map(selection.proposals.map(p=>[p.kind,p.ranking.map(x=>x.digit)]));
  const consensus=byKind.get("pool-consensus")??ds,transition=byKind.get("transition")??consensus;
  const complementary=complementaryRanking(selection.base.pools,consensus,poolSize);
- return {transition,complementary,consensus,regime:selection.context.regime};
+ return {transition,complementary,consensus,regime:selection.context.regime,byKind};
 }
 const start=Math.max(82,draws.length-100);
 if(start>=draws.length)throw Error("No target draws in extended evaluation window.");
@@ -58,14 +58,14 @@ type Row={drawId:number;actual:Digit;hits:Record<string,boolean>};
 const rows:Row[]=[];
 for(let index=start;index<draws.length;index++){
  const target=draws[index],history=draws.slice(0,index).map(d=>d.digits[4] as Digit);
- const result=strategyRankings(history,4,outcomes,target.drawId),{transition,complementary,consensus,regime}=result,actual=target.digits[4] as Digit;
+ const result=strategyRankings(history,4,outcomes,target.drawId),{transition,complementary,consensus,regime,byKind}=result,actual=target.digits[4] as Digit;
  const ranked:Record<string,Digit[]>={BASE:combineRankings([transition,complementary]).slice(0,5),G1:buildR5GaltonRanking({transition,complementary,history}).final.slice(0,5)};
  for(const v of G2)ranked[v.id]=buildR5GaltonRanking({transition,complementary,history,rankDisagreementWeight:v.rankWeight,layers:v.layers,thresholdStart:v.thresholdStart,priority:v.priority}).final.slice(0,5);
  for(const v of G3)ranked[v.id]=buildR5GaltonRanking({transition,complementary,history,neighborCoupling:v.neighborCoupling,forceDamping:v.forceDamping,layers:v.layers,thresholdStart:v.thresholdStart}).final.slice(0,5);
  for(const v of G4)ranked[v.id]=buildR5GaltonRanking({transition,complementary,history,trajectoryMemory:v.trajectoryMemory,velocityRetention:v.velocityRetention,layers:v.layers,thresholdStart:v.thresholdStart}).final.slice(0,5);
  rows.push({drawId:target.drawId,actual,hits:Object.fromEntries(Object.entries(ranked).map(([id,pool])=>[id,pool.includes(actual)]))});
  const baseline=consensus.includes(actual);
- for(const kind of PROPOSAL_KINDS){const hit=(kind==="pool-consensus"?consensus:(buildAdaptiveSelection(history,4,poolSize,[budget],{beforeDrawId:target.drawId,outcomes}).proposals.find(p=>p.kind===kind)?.ranking.map(x=>x.digit)??[])).slice(0,budget).includes(actual);outcomes.push({targetDrawId:target.drawId,position:4,poolSize,budget,regime,kind,hit,baselineHit:baseline});}
+ const pending=PROPOSAL_KINDS.map(kind=>({targetDrawId:target.drawId,position:4,poolSize,budget,regime,kind,hit:(byKind.get(kind)??[]).slice(0,budget).includes(actual),baselineHit:baseline}));outcomes.push(...pending);
 }
 const discoveryN=Math.floor(rows.length*.5),validationN=Math.floor(rows.length*.25);
 const segments=[{id:"discovery",rows:rows.slice(0,discoveryN)},{id:"validation",rows:rows.slice(discoveryN,discoveryN+validationN)},{id:"holdout",rows:rows.slice(discoveryN+validationN)}];
