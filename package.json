@@ -122,7 +122,8 @@
     "research:r4-continuity-complementary": "tsx scripts/run-tris-r4-continuity-complementary.ts",
     "research:r4-component-audit": "tsx scripts/run-tris-r4-component-audit.ts",
     "research:r4-selective-complement": "tsx scripts/run-tris-r4-selective-complement.ts",
-    "research:r4-conditional-complement-gate": "tsx scripts/run-tris-r4-conditional-complement-gate.ts"
+    "research:r4-conditional-complement-gate": "tsx scripts/run-tris-r4-conditional-complement-gate.ts",
+    "research:r4-conditional-complement-gate-recent": "tsx scripts/run-tris-r4-conditional-complement-gate-recent.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
