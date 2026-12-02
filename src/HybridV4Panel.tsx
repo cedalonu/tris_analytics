@@ -100,8 +100,8 @@ type HitRow={drawId:number;result:string;actual:number[];candidates:number[][];h
 export function buildV4Report(draws:Draw[],poolSize:number,budget:number){
  const sorted=[...draws].filter(d=>Number.isInteger(d.drawId)&&d.digits?.length===5&&d.digits.every(x=>Number.isInteger(x)&&x>=0&&x<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
- const motors=buildMotorReport(sorted as any);if(!motors)return null;
- const start=Math.max(0,sorted.length-20),outcomes:AdaptiveProposalOutcome[]=[];
+ const motors=buildMotorReport(sorted as any,5000);if(!motors)return null;
+ const start=Math.max(82,sorted.length-5000),outcomes:AdaptiveProposalOutcome[]=[];
  const backtest:HitRow[]=[];let r5BaseHits=0,r5GaltonHits=0;const r5G2Hits=Object.fromEntries(R5_G2_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;const r5G3Hits=Object.fromEntries(R5_G3_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;const r5G4Hits=Object.fromEntries(R5_G4_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;
  for(let index=start;index<sorted.length;index++){
   const target=sorted[index],historyDraws=sorted.slice(0,index),actual=target.digits as number[];
