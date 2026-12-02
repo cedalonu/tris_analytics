@@ -114,6 +114,8 @@ jobs:
         run: npm run research:position-null
       - name: Run R3 motor selector walk-forward (exploratory)
         run: npx tsx scripts/run-tris-r3-selector-walk-forward.ts data/canonical/Tris.csv
+      - name: Run R5 Galton G1-G4 chronological walk-forward
+        run: npm run research:r5-galton-walk-forward -- data/canonical/Tris.csv
       - name: Upload synthetic calibration report
         uses: actions/upload-artifact@v4
         with:
@@ -143,6 +145,8 @@ jobs:
             reports/r3-motor-generator/latest.md
             reports/r3-selector-walk-forward/latest.json
             reports/r3-selector-walk-forward/latest.md
+            reports/r5-galton-walk-forward/latest.json
+            reports/r5-galton-walk-forward/latest.md
             reports/ina-canonical-audit/latest.json
             reports/ina-canonical-audit/latest.md
             reports/regime-calibration/latest.json
