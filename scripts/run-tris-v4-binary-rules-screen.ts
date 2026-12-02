@@ -9,7 +9,7 @@ const parsed = importTrisCsv(raw);
 if (parsed.validation.errors.length) throw new Error(parsed.validation.errors.slice(0, 20).join("\n"));
 if (parsed.validation.warnings.some(x => x.startsWith("draw gap "))) throw new Error("CSV has draw gaps; evaluation stopped.");
 const draws = parsed.validation.valid;
-const report = buildV4Report(draws as any, 3, 5, 1000) as any;
+const report = buildV4Report(draws as any, 3, 5, 300) as any;
 if (!report) throw new Error("Unable to rebuild V4.");
 const rows = report.backtest as any[];
 const indexById = new Map(draws.map((d: any, i: number) => [d.drawId, i]));
@@ -33,9 +33,9 @@ const featuresFor = (history: any[], pos: number, digit: number): boolean[] => {
   ];
 };
 // Cache rule-state observations once. Each row's features use only draws before that row.
-const featureCache: FeatureRow[][][][] = Array.from({length:5},()=>Array.from({length:10},()=>[] as FeatureRow[][]));
+const featureCache: FeatureRow[][][] = Array.from({length:5},()=>Array.from({length:10},()=>[] as FeatureRow[][]));
 for (let i=5;i<draws.length;i++) {
-  const history=draws.slice(0,i);
+  const history=draws.slice(Math.max(0,i-5),i);
   for(let p=0;p<5;p++) for(let d=0;d<10;d++) {
     featureCache[p][d].push({f:featuresFor(history,p,d),hit:draws[i].digits[p]===d});
   }
@@ -57,7 +57,7 @@ const binaryScore = (targetIndex:number,pos:number,digit:number):number => {
 };
 const ruleScore = (targetIndex:number,pos:number,digit:number):number => {
   const cached=featureCache[pos][digit];
-  const offset=targetIndex-5, start=Math.max(0,offset-150), current=featuresFor(draws.slice(0,targetIndex),pos,digit);
+  const offset=targetIndex-5, start=Math.max(0,offset-150), current=featuresFor(draws.slice(Math.max(0,targetIndex-5),targetIndex),pos,digit);
   let best=0, supported=false;
   for(const [a,b] of PAIRS){
     if(!current[a]||!current[b]) continue;
