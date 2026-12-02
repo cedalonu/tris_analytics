@@ -42,17 +42,10 @@ export function buildR5GaltonRanking(input:R5GaltonInputs):R5GaltonTrace{
  let order=[...base],moves=0;const trace:Digit[][]=[ [...order] ];
  const thresholds=Array.from({length:layerCount},(_,i)=>0.34*Math.max(0,1-i/Math.max(1,layerCount-1)));
  for(let layer=0;layer<layerCount;layer++){
-  const moved=new Set<Digit>(),leftToRight=layer%2===0;
-  const indices=leftToRight?Array.from({length:9},(_,i)=>i):Array.from({length:9},(_,i)=>8-i);
-  for(const i of indices){
-   const left=order[i],right=order[i+1];
-   if(moved.has(left)||moved.has(right))continue;
-   const fL=forceByDigit[left],fR=forceByDigit[right],threshold=thresholds[layer];
-   let swap=false;
-   if(leftToRight)swap=fR>threshold&&fR>fL;
-   else swap=fL>threshold&&fL>fR;
-   if(swap){order[i]=right;order[i+1]=left;moved.add(left);moved.add(right);moves++;}
-  }
+  const moved=new Set<Digit>(),leftFirst=layer%2===0,threshold=thresholds[layer];
+  const moveLeft=()=>{for(let i=1;i<10;i++){const d=order[i],neighbor=order[i-1];if(moved.has(d)||moved.has(neighbor))continue;if(forceByDigit[d]>threshold&&forceByDigit[d]>forceByDigit[neighbor]){order[i-1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
+  const moveRight=()=>{for(let i=0;i<9;i++){const d=order[i],neighbor=order[i+1];if(moved.has(d)||moved.has(neighbor))continue;if(forceByDigit[d]<-threshold&&forceByDigit[d]<forceByDigit[neighbor]){order[i+1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
+  if(leftFirst){moveLeft();moveRight();}else{moveRight();moveLeft();}
   trace.push([...order]);
  }
  return {base,final:order,forceByDigit,layers:trace,moves,recentWindow,previousWindow,layerCount};
