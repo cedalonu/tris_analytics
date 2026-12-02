@@ -19,3 +19,13 @@ test("R5 Galton movement is bounded to one adjacent lane per layer",()=>{
   for(const d of prior){assert.ok(Math.abs(prior.indexOf(d)-next.indexOf(d))<=1);}
  }
 });
+test("R5 G2 parameter variants are reproducible and remain valid permutations",()=>{
+ const input={transition:digits,complementary:[9,8,7,6,5,4,3,2,1,0] as Digit[],history:Array.from({length:50},(_,i)=>(i%10) as Digit)};
+ const variants=[
+  {rankDisagreementWeight:0.5,layers:7,thresholdStart:0.25,priority:"alternate" as const},
+  {rankDisagreementWeight:0.8,layers:11,thresholdStart:0.25,priority:"alternate" as const},
+  {rankDisagreementWeight:0.68,layers:9,thresholdStart:0.25,priority:"left-first" as const},
+  {rankDisagreementWeight:0.68,layers:9,thresholdStart:0.25,priority:"right-first" as const},
+ ];
+ for(const settings of variants){const a=buildR5GaltonRanking({...input,...settings}),b=buildR5GaltonRanking({...input,...settings});assert.deepEqual(a,b);assert.deepEqual([...a.final].sort((x,y)=>x-y),digits);assert.equal(a.layers.length,a.layerCount+1);}
+});
