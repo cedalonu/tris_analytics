@@ -1,0 +1,25 @@
+name: TRIS pair and triple rolling-window positional ranking screen
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - '.github/workflows/tris-pair-triple-window.yml'
+      - 'scripts/run-tris-pair-triple-window.ts'
+      - 'package.json'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Evaluate position-specific pair and triple rolling-window
+        run: npm run research:pair-triple-window -- data/canonical/Tris.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-pair-triple-window
+          path: reports/pair-triple-window/
+          if-no-files-found: error
