@@ -1,0 +1,23 @@
+name: TRIS joint digit dependence temporal validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - '.github/workflows/tris-joint-digit-dependence-validation.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Validate joint digit dependence on frozen chronological windows
+        run: npm run research:joint-digit-dependence-validation -- data/canonical/Tris.csv 36728 36877 36878 37027 999 20261202
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-joint-digit-dependence-validation
+          path: reports/joint-digit-dependence-validation/
+          if-no-files-found: error
