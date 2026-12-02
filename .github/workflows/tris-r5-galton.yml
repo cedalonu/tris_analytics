@@ -1,0 +1,45 @@
+name: TRIS R5 Galton walk-forward
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-r5-galton-walk-forward.ts'
+      - 'src/research/r5-galton-order.ts'
+      - 'src/research/adaptive-selection-engine.ts'
+      - 'src/research/adaptive-proposal-meta-selector.ts'
+      - 'src/research/data-adapter.ts'
+      - 'src/research-core.ts'
+      - 'data/canonical/Tris.csv'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/tris-r5-galton.yml'
+
+jobs:
+  r5-walk-forward:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npm run lint
+      - name: Run R5 Galton G1-G4 on last 500 canonical draws
+        env:
+          TRIS_R5_SAMPLE_LIMIT: "500"
+        run: npm run research:r5-galton-walk-forward -- data/canonical/Tris.csv
+      - name: Upload R5 walk-forward report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-r5-galton-walk-forward-500
+          path: |
+            reports/r5-galton-walk-forward/latest.json
+            reports/r5-galton-walk-forward/latest.md
+          if-no-files-found: error
+          retention-days: 30
