@@ -15,8 +15,8 @@ if(!report?.backtest?.length) throw new Error("No se pudo reconstruir el backtes
 const rows=report.backtest as Array<{drawId:number;actual:number[];rankings:number[][];candidates:number[][];hits:number}>;
 const positions=5,rankCount=10;
 for(const row of rows) for(let p=0;p<positions;p++) {
-  if(!Array.isArray(row.rankings[p])||row.rankings[p].length!==rankCount||new Set(row.rankings[p]).size!==rankCount) {
-    throw new Error("Ranking incompleto o con duplicados en concurso #"+row.drawId+", R"+(p+1));
+  if(!Array.isArray(row.rankings[p])||row.rankings[p].length!==rankCount||new Set(row.rankings[p]).size!==rankCount||!row.rankings[p].includes(row.actual[p])) {
+    throw new Error("Ranking incompleto, con duplicados o sin el dígito real en concurso #"+row.drawId+", R"+(p+1));
   }
 }
 const sha256=createHash("sha256").update(raw).digest("hex");
