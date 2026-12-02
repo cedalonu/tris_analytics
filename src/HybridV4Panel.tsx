@@ -3,7 +3,8 @@ import {buildMotorReport} from "./MotorsStrategyPanel";
 import {buildAdaptiveSelection,type ProposalKind} from "./research/adaptive-selection-engine";
 import {PROPOSAL_KINDS,type AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
 import type {Digit,Pos} from "./research-core";
-import {buildR3MotorRankings} from "./research/r3-motor-generator";\nimport {buildR5GaltonRanking} from "./research/r5-galton-order";
+import {buildR3MotorRankings} from "./research/r3-motor-generator";
+import {buildR5GaltonRanking} from "./research/r5-galton-order";
 
 type Draw={drawId:number;date?:string;digits:number[]};
 const POSITIONS:Pos[]=[0,1,2,3,4];
