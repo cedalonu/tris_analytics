@@ -72,7 +72,13 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number){
    }
    const history=historyDraws.map(d=>d.digits[position] as Digit);
    const result=strategyRankings(history,position,poolSize,budget,outcomes,target.drawId);
-   candidates[position]=candidatesForPosition(position+1,result.rankings);
+   if(position===4){
+    r5Base=combineRankings([result.rankings.transition,result.rankings.complementary]).slice(0,5);
+    r5Galton=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history}).final.slice(0,5);
+    candidates[position]=r5Galton;
+    r5BaseHits+=Number(r5Base.includes(actual[position] as Digit));
+    r5GaltonHits+=Number(r5Galton.includes(actual[position] as Digit));
+   }else candidates[position]=candidatesForPosition(position+1,result.rankings);
    const baseline=result.rankings.consensus.includes(actual[position] as Digit);
    for(const kind of PROPOSAL_KINDS){
     const hit=(result.rankings[kind==="pool-consensus"?"consensus":kind]??[]).slice(0,budget).includes(actual[position] as Digit);
