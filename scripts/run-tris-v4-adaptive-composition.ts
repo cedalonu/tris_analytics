@@ -12,13 +12,13 @@ const draws=lines.slice(1).map(line=>{const cells=line.split(",");return {drawId
 const report=buildV4Report(draws,3,5,5000);
 if(!report)throw new Error("No se pudo reconstruir V4.");
 const rows=report.backtest,n=rows.length;
-const patterns=[
+type Pattern = { id: string; ranks: readonly number[] };\nconst patterns: Pattern[]=[
  {id:"TOP5_V4",ranks:[0,1,2,3,4]},
  {id:"DEPTH_1",ranks:[0,1,2,3,5]},
  {id:"DEPTH_2",ranks:[0,1,2,4,6]},
  {id:"HYBRID_DEPTH",ranks:[0,1,3,5,7]},
  {id:"BALANCED_DEPTH",ranks:[0,2,4,6,8]}
-] as const;
+];
 const split1=Math.floor(n*.5),split2=Math.floor(n*.75);
 const segments=[{id:"Discovery",start:0,end:split1},{id:"Validation",start:split1,end:split2},{id:"Holdout",start:split2,end:n}];
 const windows=[20,50,100];
