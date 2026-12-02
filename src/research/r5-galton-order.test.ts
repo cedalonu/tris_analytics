@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { buildR5GaltonRanking } from "./r5-galton-order";
+import type { Digit } from "../research-core";
 const digits=[0,1,2,3,4,5,6,7,8,9] as const;
 test("R5 Galton engine is deterministic and preserves a permutation",()=>{
- const input={transition:[2,1,4,0,3,5,6,7,8,9],complementary:[9,8,7,6,5,4,3,2,1,0],history:[1,2,2,4,1,7,3,2,8,2,5,1,9,2,0,2,6,2,1,3]};
+ const input: {transition:Digit[];complementary:Digit[];history:Digit[]}={transition:[2,1,4,0,3,5,6,7,8,9],complementary:[9,8,7,6,5,4,3,2,1,0],history:[1,2,2,4,1,7,3,2,8,2,5,1,9,2,0,2,6,2,1,3]};
  const a=buildR5GaltonRanking(input),b=buildR5GaltonRanking(input);
  assert.deepEqual(a,b);
  assert.equal(a.final.length,10);
@@ -12,7 +13,7 @@ test("R5 Galton engine is deterministic and preserves a permutation",()=>{
  assert.ok(a.moves>=0);
 });
 test("R5 Galton movement is bounded to one adjacent lane per layer",()=>{
- const result=buildR5GaltonRanking({transition:[0,1,2,3,4,5,6,7,8,9],complementary:[9,8,7,6,5,4,3,2,1,0],history:Array.from({length:40},(_,i)=>(i%10) as any)});
+ const result=buildR5GaltonRanking({transition:[0,1,2,3,4,5,6,7,8,9],complementary:[9,8,7,6,5,4,3,2,1,0],history:Array.from({length:40},(_,i)=>(i%10) as Digit)});
  for(let layer=1;layer<result.layers.length;layer++){
   const prior=result.layers[layer-1],next=result.layers[layer];
   for(const d of prior){assert.ok(Math.abs(prior.indexOf(d)-next.indexOf(d))<=1);}
