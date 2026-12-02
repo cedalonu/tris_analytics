@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/run-tris-v4-integral-baseline.ts'
       - 'scripts/run-tris-v4-composition-study.ts'
+      - 'scripts/run-tris-v4-adaptive-composition.ts'
       - 'src/HybridV4Panel.tsx'
       - 'src/MotorsStrategyPanel.tsx'
       - '.github/workflows/tris-v4-integral-baseline.yml'
@@ -26,6 +27,8 @@ jobs:
         run: npx tsx scripts/run-tris-v4-integral-baseline.ts data/canonical/Tris.csv
       - name: Run controlled V4 composition study
         run: npx tsx scripts/run-tris-v4-composition-study.ts data/canonical/Tris.csv
+      - name: Run causal adaptive composition study
+        run: npx tsx scripts/run-tris-v4-adaptive-composition.ts data/canonical/Tris.csv
       - name: Upload V4 integral baseline
         uses: actions/upload-artifact@v4
         with:
@@ -35,5 +38,7 @@ jobs:
             reports/v4-integral-baseline/latest.md
             reports/v4-composition-study/latest.json
             reports/v4-composition-study/latest.md
+            reports/v4-adaptive-composition/latest.json
+            reports/v4-adaptive-composition/latest.md
           if-no-files-found: error
           retention-days: 30
