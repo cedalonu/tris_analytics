@@ -18,11 +18,14 @@ const phases=[{id:"Discovery",s:0,e:disc},{id:"Validation",s:disc,e:valEnd},{id:
 const halfLives=[20,50,100,200]; // tested decay horizons
 const weights=[0,0.25,0.5,1];
 const z=(a:number[])=>{const m=a.reduce((x,y)=>x+y,0)/a.length,v=a.reduce((x,y)=>x+(y-m)**2,0)/a.length,sd=Math.sqrt(v)||1;return a.map(x=>(x-m)/sd);};
-const occurrenceCache=new Map<string,Map<string,Array<{j:number,digit:number}>>>();\nconst targetContextCache=new Map<string,string>();
+const occurrenceCache=new Map<string,Map<string,Array<{j:number,digit:number}>>>();
+const targetContextCache=new Map<string,string>();
 function contextScore(idx:number,pos:number,digit:number,len:2|3,halfLife:number){
- const seq=draws.slice(0,idx).map((d:any)=>d.digits[pos]);
- if(seq.length<len)return 0;
- const context=seq.slice(-len).join(""),key=pos+":"+len;
+ const contextKey=idx+":"+pos+":"+len;
+ let context=targetContextCache.get(contextKey);
+ if(context===undefined){context=idx<len?"":draws.slice(idx-len,idx).map((d:any)=>d.digits[pos]).join("");targetContextCache.set(contextKey,context);}
+ if(!context)return 0;
+ const key=pos+":"+len;
  let contexts=occurrenceCache.get(key);
  if(!contexts){
   contexts=new Map();
