@@ -1,0 +1,33 @@
+name: R4 Selective Complement Experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-r4-selective-complement.ts'
+      - 'package.json'
+      - 'data/canonical/Tris.csv'
+      - '.github/workflows/r4-selective-complement.yml'
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install
+      - name: Typecheck
+        run: npm run lint
+      - name: Run selective complement experiment
+        run: npm run research:r4-selective-complement -- data/canonical/Tris.csv
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: r4-selective-complement-report
+          path: |
+            reports/r4-selective-complement/latest.json
+            reports/r4-selective-complement/latest.md
