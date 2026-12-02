@@ -18,15 +18,27 @@ const phases=[{id:"Discovery",s:0,e:disc},{id:"Validation",s:disc,e:valEnd},{id:
 const halfLives=[20,50,100,200];
 const weights=[0,0.25,0.5,1];
 const z=(a:number[])=>{const m=a.reduce((x,y)=>x+y,0)/a.length,v=a.reduce((x,y)=>x+(y-m)**2,0)/a.length,sd=Math.sqrt(v)||1;return a.map(x=>(x-m)/sd);};
+const occurrenceCache=new Map<string,Map<string,Array<{j:number,digit:number}>>>();
 function contextScore(idx:number,pos:number,digit:number,len:2|3,halfLife:number){
  const seq=draws.slice(0,idx).map((d:any)=>d.digits[pos]);
  if(seq.length<len)return 0;
- const context=seq.slice(-len).join("");
+ const context=seq.slice(-len).join(""),key=pos+":"+len;
+ let contexts=occurrenceCache.get(key);
+ if(!contexts){
+  contexts=new Map();
+  const full=draws.map((d:any)=>d.digits[pos]);
+  for(let j=len;j<full.length;j++){
+   const k=full.slice(j-len,j).join("");
+   const list=contexts.get(k)??[];list.push({j,digit:full[j]});contexts.set(k,list);
+  }
+  occurrenceCache.set(key,contexts);
+ }
+ const list=contexts.get(context)??[];
  let total=0,hit=0;
- for(let j=len;j<seq.length;j++){
-  if(seq.slice(j-len,j).join("")!==context)continue;
-  const age=seq.length-j,decay=halfLife===Infinity?1:Math.exp(-Math.LN2*age/halfLife);
-  total+=decay;if(seq[j]===digit)hit+=decay;
+ for(const item of list){
+  if(item.j>=idx)break;
+  const decay=Math.exp(-Math.LN2*(idx-item.j)/halfLife);
+  total+=decay;if(item.digit===digit)hit+=decay;
  }
  return (hit+0.1)/(total+1);
 }
