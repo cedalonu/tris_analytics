@@ -1,0 +1,34 @@
+name: TRIS V4 integral baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-v4-integral-baseline.ts'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/MotorsStrategyPanel.tsx'
+      - '.github/workflows/tris-v4-integral-baseline.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Rebuild V4 prospectively over canonical history
+        run: npx tsx scripts/run-tris-v4-integral-baseline.ts data/canonical/Tris.csv
+      - name: Upload V4 integral baseline
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-v4-integral-baseline
+          path: |
+            reports/v4-integral-baseline/latest.json
+            reports/v4-integral-baseline/latest.md
+          if-no-files-found: error
+          retention-days: 30
