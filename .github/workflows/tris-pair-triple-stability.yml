@@ -1,4 +1,5 @@
 name: TRIS pair and triple rolling-origin stability screen
+# Re-trigger rolling-origin evaluation on research-core-v1.
 on:
   workflow_dispatch:
   push:
