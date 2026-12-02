@@ -5,6 +5,8 @@ on:
     branches: [research-core-v1]
     paths:
       - '.github/workflows/tris-pair-triple-aging.yml'
+      - 'scripts/run-tris-pair-triple-aging.ts'
+      - 'package.json'
 jobs:
   validate:
     runs-on: ubuntu-latest
