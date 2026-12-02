@@ -46,9 +46,9 @@ function rankMotor(series:number[],motor:MotorName):number[]{
  }
  return Array.from({length:10},(_,digit)=>digit).sort((a,b)=>counts[b]-counts[a]||a-b);
 }
-function expandRoundRobin(rankings:number[][]):number[]{
+function expandRoundRobin(rankings:number[][],limit=4):number[]{
  const output:number[]=[];
- for(let rank=0;rank<10&&output.length<4;rank++)for(let motor=0;motor<rankings.length&&output.length<4;motor++){const digit=rankings[motor][rank];if(!output.includes(digit))output.push(digit);}
+ for(let rank=0;rank<10&&output.length<limit;rank++)for(let motor=0;motor<rankings.length&&output.length<limit;motor++){const digit=rankings[motor][rank];if(!output.includes(digit))output.push(digit);}
  return output;
 }
 type SelectedMotor={name:MotorName;score:number;top5_60:number;top5_20:number};
@@ -64,7 +64,7 @@ function selectMotors(hitCache:Uint8Array[],target:number):SelectedMotor[]{
 type PositionForecast={position:number;lastDigit:number;motors:SelectedMotor[];increments:number[];digits:number[]};
 type PositionBacktest={position:number;actualIncrement:number;candidates:number[];hit:boolean};
 type BacktestDraw={drawId:number;date?:string;result:string;positions:PositionBacktest[];hits:number};
-export function buildMotorReport(draws:MotorDraw[],evaluationWindow=20){
+export function buildMotorReport(draws:MotorDraw[],evaluationWindow=20,candidateCount=4){
  const sorted=[...draws].filter(draw=>draw.digits?.length===5&&draw.digits.every(d=>Number.isInteger(d)&&d>=0&&d<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
  const count=sorted.length,series=POSITIONS.map(position=>sorted.slice(1).map((draw,index)=>(draw.digits[position]-sorted[index].digits[position]+10)%10));
@@ -83,14 +83,14 @@ export function buildMotorReport(draws:MotorDraw[],evaluationWindow=20){
   const positions:PositionBacktest[]=[];
   for(let position=0;position<5;position++){
    const selected=selectMotors(hitCache[position],target),rankings=selected.map(motor=>rankCache[position][MOTOR_NAMES.indexOf(motor.name)][target]);
-   const candidates=expandRoundRobin(rankings),actualIncrement=series[position][target];
+   const candidates=expandRoundRobin(rankings,candidateCount),actualIncrement=series[position][target];
    positions.push({position:position+1,actualIncrement,candidates,hit:candidates.includes(actualIncrement)});
   }
   backtest.push({drawId:sorted[target+1].drawId,date:sorted[target+1].date,result:sorted[target+1].digits.join(""),positions,hits:positions.filter(row=>row.hit).length});
  }
  const target=series[0].length,forecast:PositionForecast[]=POSITIONS.map(position=>{
   const selected=selectMotors(hitCache[position],target),rankings=selected.map(motor=>rankMotor(series[position],motor.name));
-  const increments=expandRoundRobin(rankings),lastDigit=sorted.at(-1)!.digits[position];
+  const increments=expandRoundRobin(rankings,candidateCount),lastDigit=sorted.at(-1)!.digits[position];
   return {position:position+1,lastDigit,motors:selected,increments,digits:increments.map(increment=>(lastDigit+increment)%10)};
  });
  return {latest:sorted.at(-1)!,nextDraw:sorted.at(-1)!.drawId+1,forecast,backtest,totalHits:backtest.reduce((sum,row)=>sum+row.hits,0),byPosition:POSITIONS.map(position=>backtest.filter(row=>row.positions[position].hit).length),datasetCount:sorted.length};
