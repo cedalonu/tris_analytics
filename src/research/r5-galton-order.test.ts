@@ -38,3 +38,17 @@ test("R5 G3 neighbor coupling is deterministic and preserves a permutation",()=>
   for(let layer=1;layer<a.layers.length;layer++){const prior=a.layers[layer-1],next=a.layers[layer];for(const d of prior)assert.ok(Math.abs(prior.indexOf(d)-next.indexOf(d))<=1);}
  }
 });
+
+
+test("R5 G4 trajectory memory is deterministic, bounded, and preserves permutations",()=>{
+ const input={transition:[...digits] as Digit[],complementary:[9,8,7,6,5,4,3,2,1,0] as Digit[],history:Array.from({length:60},(_,i)=>(i%10) as Digit)};
+ for(const settings of [{trajectoryMemory:0.25,velocityRetention:0.5,layers:9},{trajectoryMemory:0.5,velocityRetention:0.65,layers:9},{trajectoryMemory:0.75,velocityRetention:0.8,layers:11}]){
+  const a=buildR5GaltonRanking({...input,...settings}),b=buildR5GaltonRanking({...input,...settings});
+  assert.deepEqual(a,b);assert.deepEqual([...a.final].sort((x,y)=>x-y),digits);assert.equal(a.layers.length,a.layerCount+1);
+  for(let layer=1;layer<a.layers.length;layer++){const prior=a.layers[layer-1],next=a.layers[layer];for(const d of prior)assert.ok(Math.abs(prior.indexOf(d)-next.indexOf(d))<=1);}
+ }
+});
+test("R5 G4 with zero trajectory memory exactly matches G3 base dynamics",()=>{
+ const input={transition:[...digits] as Digit[],complementary:[9,8,7,6,5,4,3,2,1,0] as Digit[],history:Array.from({length:40},(_,i)=>(i%10) as Digit),layers:9};
+ assert.deepEqual(buildR5GaltonRanking(input),buildR5GaltonRanking({...input,trajectoryMemory:0,velocityRetention:0.8}));
+});
