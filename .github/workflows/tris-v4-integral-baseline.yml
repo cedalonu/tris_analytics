@@ -5,6 +5,7 @@ on:
     branches: [research-core-v1]
     paths:
       - 'scripts/run-tris-v4-integral-baseline.ts'
+      - 'scripts/run-tris-v4-composition-study.ts'
       - 'src/HybridV4Panel.tsx'
       - 'src/MotorsStrategyPanel.tsx'
       - '.github/workflows/tris-v4-integral-baseline.yml'
@@ -23,6 +24,8 @@ jobs:
       - run: npm install
       - name: Rebuild V4 prospectively over canonical history
         run: npx tsx scripts/run-tris-v4-integral-baseline.ts data/canonical/Tris.csv
+      - name: Run controlled V4 composition study
+        run: npx tsx scripts/run-tris-v4-composition-study.ts data/canonical/Tris.csv
       - name: Upload V4 integral baseline
         uses: actions/upload-artifact@v4
         with:
@@ -30,5 +33,7 @@ jobs:
           path: |
             reports/v4-integral-baseline/latest.json
             reports/v4-integral-baseline/latest.md
+            reports/v4-composition-study/latest.json
+            reports/v4-composition-study/latest.md
           if-no-files-found: error
           retention-days: 30
