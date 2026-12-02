@@ -37,6 +37,8 @@ function DigitBalls({digits}:{digits:number[]}) { return <div className="flex ga
 export default function TrisOpsDashboard() {
  const [draws,setDraws]=useState<Draw[]>([]);
  const latestDrawIdRef=useRef(0);
+ const mainCacheAppliedRef=useRef(false);
+ const mainCacheSignatureRef=useRef("");
  const [inaResult,setInaResult]=useState<InaCoreResult|null>(null);
  const [canonicalLoadComplete,setCanonicalLoadComplete]=useState(false);
  const [canonicalLoaded,setCanonicalLoaded]=useState(false);
@@ -67,7 +69,7 @@ export default function TrisOpsDashboard() {
   loadCanonicalTrisDataset().then(dataset=>{
    if(cancelled)return;
    const ds=dataset.draws,snapshot=dataset.ina.context.snapshot;
-   if((ds.at(-1)?.drawId??0)>=latestDrawIdRef.current){
+   if(!mainCacheAppliedRef.current&&(ds.at(-1)?.drawId??0)>=latestDrawIdRef.current){
    latestDrawIdRef.current=ds.at(-1)?.drawId??0;
    const meta={importedAt:dataset.manifest.fetchedAt,warnings:dataset.ina.context.quality.warnings,errors:[] as string[]};
    setDraws(ds);setInaResult(dataset.ina);setCanonicalLoaded(true);setSourceVerified(true);setFileName("Pakin · histórico canónico research-core-v1");setImportMeta(meta);setStatus("Histórico oficial verificado por SHA-256 · "+ds.length+" sorteos");
@@ -89,24 +91,38 @@ export default function TrisOpsDashboard() {
     const imported=importTrisCsv(csv);
     const gaps=imported.validation.warnings.filter(w=>w.startsWith("draw gap "));
     if(imported.validation.errors.length||gaps.length||!imported.validation.valid.length)return;
-    const latest=imported.validation.valid.at(-1)?.drawId??0;
-    if(latest<=latestDrawIdRef.current)return;
+    const ds=imported.validation.valid;
+    const latest=ds.at(-1)?.drawId??0;
+    if(latest<latestDrawIdRef.current)return;
+    if(csv===mainCacheSignatureRef.current)return;
     const snapshot=await snapshotFromLocalCsv(csv,imported.validation,"main-page-tris-cache");
     const ina=buildInaCore({snapshot,validation:imported.validation});
     if(cancelled||ina.status!=="ready")return;
+    mainCacheSignatureRef.current=csv;
+    mainCacheAppliedRef.current=true;
     latestDrawIdRef.current=latest;
-    setDraws(imported.validation.valid);setInaResult(ina);setCanonicalLoaded(true);setSourceVerified(false);
+    setDraws(ds);setInaResult(ina);setCanonicalLoaded(true);setSourceVerified(false);
     setFileName("Página principal · tris_csv_cache");
     setImportMeta({importedAt:snapshot.fetchedAt,warnings:ina.context.quality.warnings,errors:[]});
-    setStatus("Sincronizado con la página principal · corte #"+latest+" · "+imported.validation.valid.length+" sorteos (caché local validada)");
+    setStatus("Sincronizado con la página principal · corte #"+latest+" · "+ds.length+" sorteos (caché local validada)");
    }catch(error){
     if(!cancelled)setStatus("No se pudo sincronizar la caché de la página principal: "+(error instanceof Error?error.message:"error desconocido"));
    }
   };
   void syncFromMainPage();
   const onStorage=(event:StorageEvent)=>{if(event.key==="tris_csv_cache")void syncFromMainPage();};
+  const onFocus=()=>void syncFromMainPage();
+  const onVisibility=()=>{if(document.visibilityState==="visible")void syncFromMainPage();};
+  const poll=window.setInterval(()=>void syncFromMainPage(),3000);
   window.addEventListener("storage",onStorage);
-  return ()=>{cancelled=true;window.removeEventListener("storage",onStorage);};
+  window.addEventListener("focus",onFocus);
+  document.addEventListener("visibilitychange",onVisibility);
+  return ()=>{
+   cancelled=true;window.clearInterval(poll);
+   window.removeEventListener("storage",onStorage);
+   window.removeEventListener("focus",onFocus);
+   document.removeEventListener("visibilitychange",onVisibility);
+  };
  },[]);
  useEffect(()=>{
   if(!canonicalLoadComplete||canonicalLoaded)return;
