@@ -13,6 +13,8 @@ export interface R5GaltonInputs {
   priority?: "alternate" | "left-first" | "right-first";
   neighborCoupling?: number;
   forceDamping?: number;
+  trajectoryMemory?: number;
+  velocityRetention?: number;
 }
 export interface R5GaltonTrace {
   base: Digit[];
@@ -51,6 +53,8 @@ export function buildR5GaltonRanking(input:R5GaltonInputs):R5GaltonTrace{
  });
  const neighborCoupling=Math.max(0,Math.min(1,input.neighborCoupling??0));
  const forceDamping=Math.max(0,Math.min(1,input.forceDamping??1));
+ const trajectoryMemory=Math.max(0,Math.min(1,input.trajectoryMemory??0));
+ const velocityRetention=Math.max(0,Math.min(1,input.velocityRetention??0.5));
  const base=[...transition].sort((a,b)=>(tRank[a]+cRank[a])- (tRank[b]+cRank[b])||a-b);
  const forceByDigit=rawForce.map((force,d)=>{
    const index=base.indexOf(d as Digit),left=index>0?rawForce[base[index-1]]:force,right=index<9?rawForce[base[index+1]]:force;
@@ -58,12 +62,16 @@ export function buildR5GaltonRanking(input:R5GaltonInputs):R5GaltonTrace{
    return forceDamping*((1-neighborCoupling)*force+neighborCoupling*neighborMean);
  });
  let order=[...base],moves=0;const trace:Digit[][]=[ [...order] ];
+ const velocity=Array(10).fill(0) as number[];
  const thresholds=Array.from({length:layerCount},(_,i)=>thresholdStart+(thresholdEnd-thresholdStart)*(i/Math.max(1,layerCount-1)));
  for(let layer=0;layer<layerCount;layer++){
+  const before=[...order];
+  const layerForce=forceByDigit.map((force,d)=>force+trajectoryMemory*velocity[d]);
   const moved=new Set<Digit>(),leftFirst=priority==="left-first"||(priority==="alternate"&&layer%2===0),threshold=thresholds[layer];
-  const moveLeft=()=>{for(let i=1;i<10;i++){const d=order[i],neighbor=order[i-1];if(moved.has(d)||moved.has(neighbor))continue;if(forceByDigit[d]>threshold&&forceByDigit[d]>forceByDigit[neighbor]){order[i-1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
-  const moveRight=()=>{for(let i=0;i<9;i++){const d=order[i],neighbor=order[i+1];if(moved.has(d)||moved.has(neighbor))continue;if(forceByDigit[d]<-threshold&&forceByDigit[d]<forceByDigit[neighbor]){order[i+1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
+  const moveLeft=()=>{for(let i=1;i<10;i++){const d=order[i],neighbor=order[i-1];if(moved.has(d)||moved.has(neighbor))continue;if(layerForce[d]>threshold&&layerForce[d]>layerForce[neighbor]){order[i-1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
+  const moveRight=()=>{for(let i=0;i<9;i++){const d=order[i],neighbor=order[i+1];if(moved.has(d)||moved.has(neighbor))continue;if(layerForce[d]<-threshold&&layerForce[d]<layerForce[neighbor]){order[i+1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
   if(leftFirst){moveLeft();moveRight();}else{moveRight();moveLeft();}
+  for(const digit of DIGITS){const displacement=before.indexOf(digit)-order.indexOf(digit);velocity[digit]=velocityRetention*velocity[digit]+(1-velocityRetention)*Math.sign(displacement);}
   trace.push([...order]);
  }
  return {base,final:order,forceByDigit,layers:trace,moves,recentWindow,previousWindow,layerCount};
