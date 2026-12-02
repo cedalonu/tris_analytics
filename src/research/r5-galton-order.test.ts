@@ -20,7 +20,7 @@ test("R5 Galton movement is bounded to one adjacent lane per layer",()=>{
  }
 });
 test("R5 G2 parameter variants are reproducible and remain valid permutations",()=>{
- const input={transition:[...digits],complementary:[9,8,7,6,5,4,3,2,1,0] as Digit[],history:Array.from({length:50},(_,i)=>(i%10) as Digit)};
+ const input={transition:[...digits] as Digit[],complementary:[9,8,7,6,5,4,3,2,1,0] as Digit[],history:Array.from({length:50},(_,i)=>(i%10) as Digit)};
  const variants=[
   {rankDisagreementWeight:0.5,layers:7,thresholdStart:0.25,priority:"alternate" as const},
   {rankDisagreementWeight:0.8,layers:11,thresholdStart:0.25,priority:"alternate" as const},
