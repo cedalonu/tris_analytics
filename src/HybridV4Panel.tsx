@@ -81,6 +81,7 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number){
    if(position===4){
     r5Base=combineRankings([result.rankings.transition,result.rankings.complementary]).slice(0,5);
     r5Galton=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history}).final.slice(0,5);
+    for(const variant of R5_G2_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,rankDisagreementWeight:variant.rankWeight,layers:variant.layers,thresholdStart:variant.thresholdStart,priority:variant.priority}).final.slice(0,5);r5G2Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
     candidates[position]=r5Galton;
     r5BaseHits+=Number(r5Base.includes(actual[position] as Digit));
     r5GaltonHits+=Number(r5Galton.includes(actual[position] as Digit));
