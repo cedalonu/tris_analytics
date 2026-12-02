@@ -69,8 +69,11 @@ function strategyRankings(history:Digit[],position:Pos,poolSize:number,budget:nu
  const motorM0=buildR3MotorRankings(history,20).M0.slice(0,10);
  return {selection,rankings:{consensus,continuity,transition,adaptive,equilibrium,complementary,mixture,motorM0}};
 }
+function rankingForPosition(position:number,rankings:Record<string,Digit[]>):Digit[]{
+ return combineRankings(CONFIG[position].map(name=>rankings[name]??[]));
+}
 function candidatesForPosition(position:number,rankings:Record<string,Digit[]>):Digit[]{
- return combineRankings(CONFIG[position].map(name=>rankings[name]??[])).slice(0,5);
+ return rankingForPosition(position,rankings).slice(0,5);
 }
 type R5ExtendedRow={drawId:number;hits:Record<string,boolean>};
 function buildR5ExtendedComparison(sorted:Draw[],poolSize:number,budget:number){
@@ -96,37 +99,40 @@ function buildR5ExtendedComparison(sorted:Draw[],poolSize:number,budget:number){
  const ids=["BASE","G1",...R5_G2_VARIANTS.map(v=>v.id),...R5_G3_VARIANTS.map(v=>v.id),...R5_G4_VARIANTS.map(v=>v.id)];
  return {n:rows.length,firstDrawId:rows[0].drawId,lastDrawId:rows[rows.length-1].drawId,segments:segments.map(s=>({id:s.id,n:s.rows.length,firstDrawId:s.rows[0]?.drawId??null,lastDrawId:s.rows.at(-1)?.drawId??null,results:ids.map(id=>({id,hits:s.rows.filter(r=>r.hits[id]).length}))}))};
 }
-type HitRow={drawId:number;result:string;actual:number[];candidates:number[][];hits:number;r5Base?:number[];r5Galton?:number[];r5BaseHit?:boolean;r5GaltonHit?:boolean};
+type HitRow={drawId:number;result:string;actual:number[];candidates:number[][];rankings:number[][];hits:number;r5Base?:number[];r5Galton?:number[];r5BaseHit?:boolean;r5GaltonHit?:boolean};
 export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluationWindow=20){
  const sorted=[...draws].filter(d=>Number.isInteger(d.drawId)&&d.digits?.length===5&&d.digits.every(x=>Number.isInteger(x)&&x>=0&&x<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
- const motors=buildMotorReport(sorted as any,evaluationWindow);if(!motors)return null;
+ const motors=buildMotorReport(sorted as any,evaluationWindow,10);if(!motors)return null;
  const start=evaluationWindow===20?Math.max(0,sorted.length-20):Math.max(82,sorted.length-evaluationWindow),outcomes:AdaptiveProposalOutcome[]=[];
  const backtest:HitRow[]=[];let r5BaseHits=0,r5GaltonHits=0;const r5G2Hits=Object.fromEntries(R5_G2_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;const r5G3Hits=Object.fromEntries(R5_G3_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;const r5G4Hits=Object.fromEntries(R5_G4_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;
  for(let index=start;index<sorted.length;index++){
   const target=sorted[index],historyDraws=sorted.slice(0,index),actual=target.digits as number[];
-  const candidates:number[][]=[[],[],[],[],[]],pending:AdaptiveProposalOutcome[]=[];let r5Base:number[]|undefined,r5Galton:number[]|undefined;
+  const candidates:number[][]=[[],[],[],[],[]],rankings:number[][]=[[],[],[],[],[]],pending:AdaptiveProposalOutcome[]=[];let r5Base:number[]|undefined,r5Galton:number[]|undefined;
   for(const position of POSITIONS){
    if(position===0){
     const motorRow=motors.backtest.find(x=>x.drawId===target.drawId)?.positions[0];
     const previous=historyDraws.at(-1)?.digits[0]??0;
-    candidates[0]=(motorRow?.candidates??[]).map((inc:number)=>(previous+inc)%10);
+    rankings[0]=(motorRow?.candidates??[]).map((inc:number)=>(previous+inc)%10);
+    candidates[0]=rankings[0].slice(0,5);
     continue;
    }
    const history=historyDraws.map(d=>d.digits[position] as Digit);
    const result=strategyRankings(history,position,poolSize,budget,outcomes,target.drawId);
    if(position===4){
     r5Base=combineRankings([result.rankings.transition,result.rankings.complementary]).slice(0,5);
-    r5Galton=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,...R5_ACTIVE_G4B}).final.slice(0,5);
+    r5Galton=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,...R5_ACTIVE_G4B}).final;
+    rankings[position]=r5Galton;
     for(const variant of R5_G2_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,rankDisagreementWeight:variant.rankWeight,layers:variant.layers,thresholdStart:variant.thresholdStart,priority:variant.priority}).final.slice(0,5);r5G2Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
     for(const variant of R5_G3_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,neighborCoupling:variant.neighborCoupling,forceDamping:variant.forceDamping,layers:variant.layers,thresholdStart:variant.thresholdStart}).final.slice(0,5);r5G3Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
     for(const variant of R5_G4_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,trajectoryMemory:variant.trajectoryMemory,velocityRetention:variant.velocityRetention,layers:variant.layers,thresholdStart:variant.thresholdStart}).final.slice(0,5);r5G4Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
-    candidates[position]=r5Galton;
+    candidates[position]=r5Galton.slice(0,5);
     r5BaseHits+=Number(r5Base.includes(actual[position] as Digit));
     r5GaltonHits+=Number(r5Galton.includes(actual[position] as Digit));
    }else if(position===3){
-    candidates[position]=buildR4GaltonRanking({continuity:result.rankings.continuity,history,...R4_ACTIVE_G2B}).final.slice(0,5);
-   }else candidates[position]=candidatesForPosition(position+1,result.rankings);
+    rankings[position]=buildR4GaltonRanking({continuity:result.rankings.continuity,history,...R4_ACTIVE_G2B}).final;
+    candidates[position]=rankings[position].slice(0,5);
+   }else {rankings[position]=rankingForPosition(position+1,result.rankings);candidates[position]=rankings[position].slice(0,5);}
    const baseline=result.rankings.consensus.includes(actual[position] as Digit);
    for(const kind of PROPOSAL_KINDS){
     const hit=(result.rankings[kind==="pool-consensus"?"consensus":kind]??[]).slice(0,budget).includes(actual[position] as Digit);
@@ -134,10 +140,10 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluat
    }
   }
   outcomes.push(...pending);
-  backtest.push({drawId:target.drawId,result:actual.join(""),actual,candidates,hits:candidates.filter((pool,p)=>pool.includes(actual[p])).length,r5Base,r5Galton,r5BaseHit:r5Base?.includes(actual[4] as Digit),r5GaltonHit:r5Galton?.includes(actual[4] as Digit)});
+  backtest.push({drawId:target.drawId,result:actual.join(""),actual,candidates,rankings,hits:candidates.filter((pool,p)=>pool.includes(actual[p])).length,r5Base,r5Galton,r5BaseHit:r5Base?.includes(actual[4] as Digit),r5GaltonHit:r5Galton?.includes(actual[4] as Digit)});
  }
  const history=sorted.map(d=>d.digits),last=sorted.at(-1)!;
- const forecast:number[][]=[motors.forecast[0].digits];
+ const forecast:number[][]=[motors.forecast[0].digits.slice(0,5)];
  for(const position of [1,2,3,4] as Pos[]){
   const result=strategyRankings(history.map(row=>row[position] as Digit),position,poolSize,budget,outcomes,last.drawId+1);
   forecast[position]=position===4?buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history:history.map(row=>row[position] as Digit),...R5_ACTIVE_G4B}).final.slice(0,5):position===3?buildR4GaltonRanking({continuity:result.rankings.continuity,history:history.map(row=>row[position] as Digit),...R4_ACTIVE_G2B}).final.slice(0,5):candidatesForPosition(position+1,result.rankings);
