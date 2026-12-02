@@ -1,0 +1,19 @@
+name: TRIS pair and triple aging positional ranking screen
+on:
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Evaluate position-specific pair and triple aging
+        run: npm run research:pair-triple-aging -- data/canonical/Tris.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-pair-triple-aging
+          path: reports/pair-triple-aging/
+          if-no-files-found: error
