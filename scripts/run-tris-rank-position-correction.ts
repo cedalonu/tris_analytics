@@ -132,7 +132,7 @@ const result={
   source:csvPath,sha256,validDraws:draws.length,evaluationDraws:rows.length,firstDraw:rows[0].drawId,lastDraw:rows.at(-1).drawId,
   rankingLength:rankCount,candidateBudget:5,descriptive,
   correction:{
-    trainWindow,testBlock,priorStrength,folds:folds.length,testedDraws:tested,
+    trainWindow,testBlock,priorStrength,foldCount:folds.length,testedDraws:tested,
     baseline:{integralHits:baselineIntegral,integralRate:100*baselineIntegral/tested},
     corrected:{integralHits:correctedIntegral,integralRate:100*correctedIntegral/tested},
     byPosition,isolatedIntegralByPosition:isolatedIntegralByPosition.map((hits,p)=>({position:"R"+(p+1),integralHits:hits,integralRate:100*hits/tested,deltaVsBaseline:hits-baselineIntegral})),foldOutcomes,folds
