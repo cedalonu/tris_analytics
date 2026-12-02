@@ -64,11 +64,11 @@ function selectMotors(hitCache:Uint8Array[],target:number):SelectedMotor[]{
 type PositionForecast={position:number;lastDigit:number;motors:SelectedMotor[];increments:number[];digits:number[]};
 type PositionBacktest={position:number;actualIncrement:number;candidates:number[];hit:boolean};
 type BacktestDraw={drawId:number;date?:string;result:string;positions:PositionBacktest[];hits:number};
-export function buildMotorReport(draws:MotorDraw[]){
+export function buildMotorReport(draws:MotorDraw[],evaluationWindow=20){
  const sorted=[...draws].filter(draw=>draw.digits?.length===5&&draw.digits.every(d=>Number.isInteger(d)&&d>=0&&d<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
  const count=sorted.length,series=POSITIONS.map(position=>sorted.slice(1).map((draw,index)=>(draw.digits[position]-sorted[index].digits[position]+10)%10));
- const evaluationStart=series[0].length-20,rankStart=Math.max(4,evaluationStart-60);
+ const evaluationStart=Math.max(4,series[0].length-evaluationWindow),rankStart=Math.max(4,evaluationStart-60);
  const rankCache=POSITIONS.map(()=>MOTOR_NAMES.map(()=>new Array<number[]>(count)));
  const hitCache=POSITIONS.map(()=>MOTOR_NAMES.map(()=>new Uint8Array(count)));
  for(let position=0;position<5;position++){
