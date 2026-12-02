@@ -1,0 +1,37 @@
+name: TRIS R4 Galton earlier-block validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - '.github/workflows/tris-r4-galton-earlier-block.yml'
+
+jobs:
+  r4-earlier-block:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript check
+        run: npm run lint
+      - name: Run G1-G5 on the preceding non-overlapping 5000 draws
+        env:
+          TRIS_R4_SAMPLE_LIMIT: "5000"
+          TRIS_R4_END_OFFSET: "5000"
+        run: npm run research:r4-galton-walk-forward -- data/canonical/Tris.csv
+      - name: Upload earlier-block report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-r4-galton-g1-g5-earlier-block-5000
+          path: |
+            reports/r4-galton-walk-forward/latest.json
+            reports/r4-galton-walk-forward/latest.md
+          if-no-files-found: error
+          retention-days: 30
