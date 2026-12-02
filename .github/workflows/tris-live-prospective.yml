@@ -109,6 +109,7 @@ jobs:
             git pull --rebase origin research-core-v1
             git push origin research-core-v1
           fi
+      # R1 is a separate, append-only holdout; never alters the frozen V4 engine.
       - name: Freeze and resolve independent R1 rank-correction forecasts
         run: npm run research:r1-rank-correction-prospective -- data/canonical/Tris.csv data/r1-rank-correction-prospective
       - name: Freeze and resolve R3 V3 versus selected deterministic motors
