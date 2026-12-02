@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/tris-pair-triple-window.yml'
       - 'scripts/run-tris-pair-triple-window.ts'
+      - 'scripts/run-tris-pair-triple-stability.ts'
       - 'package.json'
 jobs:
   validate:
@@ -22,4 +23,20 @@ jobs:
         with:
           name: tris-pair-triple-window
           path: reports/pair-triple-window/
+          if-no-files-found: error
+
+  stability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Evaluate rolling-origin positional stability
+        run: npm run research:pair-triple-stability -- data/canonical/Tris.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-pair-triple-stability
+          path: reports/pair-triple-stability/
           if-no-files-found: error
