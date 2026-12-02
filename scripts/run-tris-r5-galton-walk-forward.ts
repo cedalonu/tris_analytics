@@ -1,5 +1,6 @@
 #!/usr/bin/env tsx
 /** Reproducible R5 G1-G4 walk-forward comparison; mirrors HybridV4Panel ranking logic. */
+/** Default horizon is 500 draws; set TRIS_R5_SAMPLE_LIMIT=100 to reproduce the initial dashboard window. */
 import {readFile,mkdir,writeFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {resolve} from "node:path";
