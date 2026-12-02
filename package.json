@@ -123,7 +123,8 @@
     "research:r4-component-audit": "tsx scripts/run-tris-r4-component-audit.ts",
     "research:r4-selective-complement": "tsx scripts/run-tris-r4-selective-complement.ts",
     "research:r4-conditional-complement-gate": "tsx scripts/run-tris-r4-conditional-complement-gate.ts",
-    "research:r4-conditional-complement-gate-recent": "tsx scripts/run-tris-r4-conditional-complement-gate-recent.ts"
+    "research:r4-conditional-complement-gate-recent": "tsx scripts/run-tris-r4-conditional-complement-gate-recent.ts",
+    "research:r5-galton-walk-forward": "tsx scripts/run-tris-r5-galton-walk-forward.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
