@@ -21,7 +21,8 @@ const R5_G3_VARIANTS=[
  {id:"G3-B",neighborCoupling:0.5,forceDamping:0.85,layers:9,thresholdStart:0.25},
  {id:"G3-C",neighborCoupling:0.75,forceDamping:0.7,layers:11,thresholdStart:0.2},
 ];
-const R5_ACTIVE_G4B={trajectoryMemory:0.5,velocityRetention:0.65,layers:9,thresholdStart:0.25} as const;\nconst R5_G4_VARIANTS=[
+const R5_ACTIVE_G4B={trajectoryMemory:0.5,velocityRetention:0.65,layers:9,thresholdStart:0.25} as const;
+const R5_G4_VARIANTS=[
  {id:"G4-A",trajectoryMemory:0.25,velocityRetention:0.5,layers:9,thresholdStart:0.25},
  {id:"G4-B",trajectoryMemory:0.5,velocityRetention:0.65,layers:9,thresholdStart:0.25},
  {id:"G4-C",trajectoryMemory:0.75,velocityRetention:0.8,layers:11,thresholdStart:0.2},
