@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm ci
+        run: npm install
       - name: TypeScript check
         run: npm run lint
       - name: Run R5 Galton G1-G4 on last 500 canonical draws
