@@ -129,7 +129,8 @@
     "research:r4-galton-walk-forward": "tsx scripts/run-tris-r4-galton-walk-forward.ts",
     "research:pair-triple-aging": "tsx scripts/run-tris-pair-triple-aging.ts",
     "research:pair-triple-window": "tsx scripts/run-tris-pair-triple-window.ts",
-    "research:pair-triple-stability": "tsx scripts/run-tris-pair-triple-stability.ts"
+    "research:pair-triple-stability": "tsx scripts/run-tris-pair-triple-stability.ts",
+    "research:rank-position-correction": "tsx scripts/run-tris-rank-position-correction.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
