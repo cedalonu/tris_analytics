@@ -33,7 +33,7 @@ const featuresFor = (history: any[], pos: number, digit: number): boolean[] => {
   ];
 };
 // Cache rule-state observations once. Each row's features use only draws before that row.
-const featureCache: FeatureRow[][][] = Array.from({length:5},()=>Array.from({length:10},()=>[] as FeatureRow[][]));
+const featureCache: FeatureRow[][][] = Array.from({length:5},()=>Array.from({length:10},()=>[] as FeatureRow[]));
 for (let i=5;i<draws.length;i++) {
   const history=draws.slice(Math.max(0,i-5),i);
   for(let p=0;p<5;p++) for(let d=0;d<10;d++) {
