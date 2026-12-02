@@ -15,7 +15,7 @@ if(rows.some(r=>r.idx===undefined||r.rankings.some((x:number[])=>x.length<10)))t
 const n=rows.length,disc=Math.floor(n*.5),valEnd=Math.floor(n*.75);
 if(n<120)throw Error("Se requieren al menos 120 sorteos de evaluación.");
 const phases=[{id:"Discovery",s:0,e:disc},{id:"Validation",s:disc,e:valEnd},{id:"Holdout",s:valEnd,e:n}];
-const halfLives=[20,50,100,200];
+const halfLives=[20,50,100,200]; // tested decay horizons
 const weights=[0,0.25,0.5,1];
 const z=(a:number[])=>{const m=a.reduce((x,y)=>x+y,0)/a.length,v=a.reduce((x,y)=>x+(y-m)**2,0)/a.length,sd=Math.sqrt(v)||1;return a.map(x=>(x-m)/sd);};
 const occurrenceCache=new Map<string,Map<string,Array<{j:number,digit:number}>>>();
