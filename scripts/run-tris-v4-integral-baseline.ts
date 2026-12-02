@@ -12,7 +12,7 @@ const draws=lines.slice(1).map(line=>{
  const cells=line.split(",");
  return {drawId:Number(cells[col("CONCURSO")]),date:cells[col("FECHA")]??"",digits:["R1","R2","R3","R4","R5"].map(k=>Number(cells[col(k)]))};
 }).filter(d=>Number.isInteger(d.drawId)&&d.digits.every(x=>Number.isInteger(x)&&x>=0&&x<=9));
-const report=buildV4Report(draws,3,5);
+const report=buildV4Report(draws,3,5,5000);
 if(!report)throw new Error("No se pudo reconstruir V4: historial insuficiente.");
 const rows=report.backtest,n=rows.length;
 const distribution=Array.from({length:6},(_,hits)=>{const count=rows.filter(r=>r.hits===hits).length;return {hits,draws:count,percent:100*count/n};});
