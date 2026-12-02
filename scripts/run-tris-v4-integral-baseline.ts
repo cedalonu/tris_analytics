@@ -18,7 +18,7 @@ const rows=report.backtest,n=rows.length;
 const distribution=Array.from({length:6},(_,hits)=>{const count=rows.filter(r=>r.hits===hits).length;return {hits,draws:count,percent:100*count/n};});
 const integral=rows.filter(r=>r.hits===5).length;
 const byPosition=[0,1,2,3,4].map(p=>{const hits=rows.filter(r=>r.candidates[p]?.includes(r.actual[p])).length;return {position:"R"+(p+1),hits,percent:100*hits/n};});
-const result={method:"V4 frozen, five prospects per position; integral hit iff all five actual digits belong to their matching candidate lists",source:csvPath,sha256:createHash("sha256").update(raw).digest("hex"),datasetDraws:draws.length,evaluationDraws:n,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,poolSize:3,budget:5,integralHits:integral,integralPercent:100*integral/n,byPosition,distribution};
+const result={method:"V4 frozen, five prospects per position; integral hit iff all five actual digits belong to their matching candidate lists",candidateCountPerPosition:5,rankListLength:10,source:csvPath,sha256:createHash("sha256").update(raw).digest("hex"),datasetDraws:draws.length,evaluationDraws:n,firstDraw:rows[0]?.drawId,lastDraw:rows.at(-1)?.drawId,poolSize:3,budget:5,integralHits:integral,integralPercent:100*integral/n,byPosition,distribution};
 await mkdir("reports/v4-integral-baseline",{recursive:true});
 await writeFile("reports/v4-integral-baseline/latest.json",JSON.stringify(result,null,2)+"\n");
 const md=[
