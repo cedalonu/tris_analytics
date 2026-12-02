@@ -1,6 +1,10 @@
 name: TRIS pair and triple aging positional ranking screen
 on:
   workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - '.github/workflows/tris-pair-triple-aging.yml'
 jobs:
   validate:
     runs-on: ubuntu-latest
