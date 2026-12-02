@@ -1,4 +1,4 @@
-name: TRIS pair and triple rolling-origin stability
+name: TRIS pair and triple rolling-origin stability screen
 on:
   workflow_dispatch:
   push:
