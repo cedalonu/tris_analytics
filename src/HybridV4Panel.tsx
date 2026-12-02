@@ -8,7 +8,7 @@ import {buildR3MotorRankings} from "./research/r3-motor-generator";
 type Draw={drawId:number;date?:string;digits:number[]};
 const POSITIONS:Pos[]=[0,1,2,3,4];
 const LABELS:Record<string,string>={motors:"Motores",consensus:"Consenso",transition:"Transición",continuity:"Continuidad",adaptive:"Adaptativa",mixture:"Mezcla",complementary:"Complementaria",equilibrium:"Equilibrio",motorM0:"Motor M0 · ventana 20"};
-const CONFIG:Record<number,string[]>={1:["motors"],2:["consensus","equilibrium"],3:["motorM0"],4:["continuity","complementary"],5:["transition","complementary"]};
+const CONFIG:Record<number,string[]>={1:["motors"],2:["consensus","equilibrium"],3:["motorM0"],4:["continuity"],5:["transition","complementary"]};
 type Ranked={digit:Digit;score:number};
 const rankDigits=(scores:number[]):Ranked[]=>Array.from({length:10},(_,digit)=>({digit:digit as Digit,score:scores[digit]})).sort((a,b)=>b.score-a.score||a.digit-b.digit);
 function combineRankings(rankings:Digit[][]):Digit[]{
