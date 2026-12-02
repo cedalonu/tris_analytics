@@ -12,7 +12,8 @@ const draws=lines.slice(1).map(line=>{const cells=line.split(",");return {drawId
 const report=buildV4Report(draws,3,5,5000);
 if(!report)throw new Error("No se pudo reconstruir V4.");
 const rows=report.backtest,n=rows.length;
-type Pattern = { id: string; ranks: readonly number[] };\nconst patterns: Pattern[]=[
+type Pattern = { id: string; ranks: readonly number[] };
+const patterns: Pattern[]=[
  {id:"TOP5_V4",ranks:[0,1,2,3,4]},
  {id:"DEPTH_1",ranks:[0,1,2,3,5]},
  {id:"DEPTH_2",ranks:[0,1,2,4,6]},
