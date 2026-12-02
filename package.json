@@ -120,7 +120,8 @@
     "research:r3-prospective": "tsx scripts/run-tris-r3-prospective.ts",
     "research:r3-walk-forward-split": "tsx scripts/run-tris-r3-walk-forward-split.ts",
     "research:r4-continuity-complementary": "tsx scripts/run-tris-r4-continuity-complementary.ts",
-    "research:r4-component-audit": "tsx scripts/run-tris-r4-component-audit.ts"
+    "research:r4-component-audit": "tsx scripts/run-tris-r4-component-audit.ts",
+    "research:r4-selective-complement": "tsx scripts/run-tris-r4-selective-complement.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
