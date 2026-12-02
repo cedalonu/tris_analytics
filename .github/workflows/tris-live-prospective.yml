@@ -138,6 +138,8 @@ jobs:
           npm run research:evidence-dossiers
           npm run research:hypothesis-tracker
           npm run research:hypothesis-alerts
+      - name: Run reproducible R5 Galton G1-G4 walk-forward comparison
+        run: npm run research:r5-galton-walk-forward -- data/canonical/Tris.csv
       - name: Record canonical cutoff for every regenerated research report
         run: |
           set -euo pipefail
