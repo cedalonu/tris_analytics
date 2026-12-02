@@ -41,6 +41,29 @@ jobs:
           path: reports/pair-triple-stability/
           if-no-files-found: error
 
+  rank-position-correction:
+    if: github.ref == 'refs/heads/research-core-v1'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install research dependencies
+        run: npm install
+      - name: Evaluate V4 rank-position efficacy and correction
+        run: npm run research:rank-position-correction -- data/canonical/Tris.csv
+      - name: Upload rank-position correction report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-rank-position-correction
+          path: reports/rank-position-correction/
+          if-no-files-found: error
+
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
