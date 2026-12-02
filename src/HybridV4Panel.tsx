@@ -97,11 +97,11 @@ function buildR5ExtendedComparison(sorted:Draw[],poolSize:number,budget:number){
  return {n:rows.length,firstDrawId:rows[0].drawId,lastDrawId:rows[rows.length-1].drawId,segments:segments.map(s=>({id:s.id,n:s.rows.length,firstDrawId:s.rows[0]?.drawId??null,lastDrawId:s.rows.at(-1)?.drawId??null,results:ids.map(id=>({id,hits:s.rows.filter(r=>r.hits[id]).length}))}))};
 }
 type HitRow={drawId:number;result:string;actual:number[];candidates:number[][];hits:number;r5Base?:number[];r5Galton?:number[];r5BaseHit?:boolean;r5GaltonHit?:boolean};
-export function buildV4Report(draws:Draw[],poolSize:number,budget:number){
+export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluationWindow=20){
  const sorted=[...draws].filter(d=>Number.isInteger(d.drawId)&&d.digits?.length===5&&d.digits.every(x=>Number.isInteger(x)&&x>=0&&x<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
- const motors=buildMotorReport(sorted as any,5000);if(!motors)return null;
- const start=Math.max(82,sorted.length-5000),outcomes:AdaptiveProposalOutcome[]=[];
+ const motors=buildMotorReport(sorted as any,evaluationWindow);if(!motors)return null;
+ const start=evaluationWindow===20?Math.max(0,sorted.length-20):Math.max(82,sorted.length-evaluationWindow),outcomes:AdaptiveProposalOutcome[]=[];
  const backtest:HitRow[]=[];let r5BaseHits=0,r5GaltonHits=0;const r5G2Hits=Object.fromEntries(R5_G2_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;const r5G3Hits=Object.fromEntries(R5_G3_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;const r5G4Hits=Object.fromEntries(R5_G4_VARIANTS.map(v=>[v.id,0])) as Record<string,number>;
  for(let index=start;index<sorted.length;index++){
   const target=sorted[index],historyDraws=sorted.slice(0,index),actual=target.digits as number[];
