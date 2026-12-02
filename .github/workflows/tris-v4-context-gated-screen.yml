@@ -1,0 +1,24 @@
+name: TRIS V4 context-gated screen
+on:
+  workflow_dispatch:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-v4-context-gated-screen.ts'
+      - '.github/workflows/tris-v4-context-gated-screen.yml'
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Run frozen V4 context-gated comparison
+        run: npx tsx scripts/run-tris-v4-context-gated-screen.ts data/canonical/Tris.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-v4-context-gated-screen
+          path: reports/v4-context-gated-screen/
+          if-no-files-found: error
