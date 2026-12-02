@@ -1934,6 +1934,7 @@ export default function App() {
             {showIntuitionDashboard && <IntuitionDashboard draws={allDraws} onBack={() => setShowIntuitionDashboard(false)} onOpenResearch={() => { setShowIntuitionDashboard(false); setShowResearchDashboard(true); }} />}
             {showNextDrawDashboard && <div className="min-h-screen bg-[#0a0a0a] p-3 md:p-6"><div className="mx-auto max-w-[1200px]"><button onClick={() => setShowNextDrawDashboard(false)} className="mb-4 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20">← Volver a la página principal</button><NextDrawPoolsPanel draws={allDraws.map(d => ({drawId:d.num,date:d.date,digits:d.win}))} sourceVerified={!!canonicalInfo} snapshotSha256={canonicalInfo?.sha256}/></div></div>}
 
+            {!showNextDrawDashboard && <>
             {loading ? (
                 <div id="loader" className="text-center py-20 text-[18px] text-[#00e5ff] font-bold">
                     Fusionando Index y Index2 (Cargando datos y modelo ML)...
@@ -2359,6 +2360,7 @@ export default function App() {
             {showLabModal && (
                 <LabModal allDraws={allDraws} onClose={() => setShowLabModal(false)} />
             )}
+            </>}
         </div>
     );
 }
