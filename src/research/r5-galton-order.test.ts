@@ -29,3 +29,12 @@ test("R5 G2 parameter variants are reproducible and remain valid permutations",(
  ];
  for(const settings of variants){const a=buildR5GaltonRanking({...input,...settings}),b=buildR5GaltonRanking({...input,...settings});assert.deepEqual(a,b);assert.deepEqual([...a.final].sort((x,y)=>x-y),digits);assert.equal(a.layers.length,a.layerCount+1);}
 });
+
+test("R5 G3 neighbor coupling is deterministic and preserves a permutation",()=>{
+ const input={transition:[...digits] as Digit[],complementary:[9,8,7,6,5,4,3,2,1,0] as Digit[],history:Array.from({length:60},(_,i)=>(i%10) as Digit)};
+ for(const settings of [{neighborCoupling:0.25,forceDamping:1,layers:9},{neighborCoupling:0.5,forceDamping:0.85,layers:9},{neighborCoupling:0.75,forceDamping:0.7,layers:11}]){
+  const a=buildR5GaltonRanking({...input,...settings}),b=buildR5GaltonRanking({...input,...settings});
+  assert.deepEqual(a,b);assert.deepEqual([...a.final].sort((x,y)=>x-y),digits);assert.equal(a.layers.length,a.layerCount+1);
+  for(let layer=1;layer<a.layers.length;layer++){const prior=a.layers[layer-1],next=a.layers[layer];for(const d of prior)assert.ok(Math.abs(prior.indexOf(d)-next.indexOf(d))<=1);}
+ }
+});
