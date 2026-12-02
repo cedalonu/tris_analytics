@@ -21,7 +21,7 @@ export interface R5GaltonTrace {
 const DIGITS: Digit[]=[0,1,2,3,4,5,6,7,8,9];
 const rankMap=(ranking:Digit[])=>Array.from({length:10},(_,d)=>ranking.indexOf(d as Digit)<0?9:ranking.indexOf(d as Digit));
 function rate(history:Digit[],digit:Digit){return history.length?history.filter(x=>x===digit).length/history.length:0;}
-/** Deterministic Galton-inspired ranking cascade. No RNG: each peg's direction comes
+/** Deterministic Galton-inspired ranking cascade; identical inputs always produce identical output. No RNG: each peg's direction comes
  * from rank disagreement (Transition vs Complementary) and recent positional momentum.
  * Adjacent swaps preserve a permutation and each digit can move at most one lane/layer.
  */
