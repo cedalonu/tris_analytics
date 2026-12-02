@@ -30,14 +30,14 @@ jobs:
         run: npm install
       - name: TypeScript check
         run: npm run lint
-      - name: Run R5 Galton G1-G4 on last 2000 canonical draws
+      - name: Run R5 Galton G1-G4 on last 3000 canonical draws
         env:
-          TRIS_R5_SAMPLE_LIMIT: "2000"
+          TRIS_R5_SAMPLE_LIMIT: "3000"
         run: npm run research:r5-galton-walk-forward -- data/canonical/Tris.csv
       - name: Upload R5 walk-forward report
         uses: actions/upload-artifact@v4
         with:
-          name: tris-r5-galton-walk-forward-2000
+          name: tris-r5-galton-walk-forward-3000
           path: |
             reports/r5-galton-walk-forward/latest.json
             reports/r5-galton-walk-forward/latest.md
