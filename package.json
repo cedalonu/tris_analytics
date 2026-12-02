@@ -128,7 +128,8 @@
     "research:r5-galton-walk-forward:full": "tsx scripts/run-tris-r5-galton-walk-forward.ts data/canonical/Tris.csv",
     "research:r4-galton-walk-forward": "tsx scripts/run-tris-r4-galton-walk-forward.ts",
     "research:pair-triple-aging": "tsx scripts/run-tris-pair-triple-aging.ts",
-    "research:pair-triple-window": "tsx scripts/run-tris-pair-triple-window.ts"
+    "research:pair-triple-window": "tsx scripts/run-tris-pair-triple-window.ts",
+    "research:pair-triple-stability": "tsx scripts/run-tris-pair-triple-stability.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
