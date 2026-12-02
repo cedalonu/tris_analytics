@@ -7,6 +7,10 @@ export interface R5GaltonInputs {
   recentWindow?: number;
   previousWindow?: number;
   layers?: number;
+  rankDisagreementWeight?: number;
+  thresholdStart?: number;
+  thresholdEnd?: number;
+  priority?: "alternate" | "left-first" | "right-first";
 }
 export interface R5GaltonTrace {
   base: Digit[];
@@ -29,6 +33,11 @@ export function buildR5GaltonRanking(input:R5GaltonInputs):R5GaltonTrace{
  const recentWindow=Math.max(1,Math.floor(input.recentWindow??12));
  const previousWindow=Math.max(1,Math.floor(input.previousWindow??12));
  const layerCount=Math.max(1,Math.floor(input.layers??9));
+ const rankWeight=Math.max(0,Math.min(1,input.rankDisagreementWeight??0.68));
+ const momentumWeight=1-rankWeight;
+ const thresholdStart=Math.max(0,input.thresholdStart??0.34);
+ const thresholdEnd=Math.max(0,input.thresholdEnd??0);
+ const priority=input.priority??"alternate";
  const transition=input.transition.length===10?input.transition:DIGITS;
  const complementary=input.complementary.length===10?input.complementary:DIGITS;
  const tRank=rankMap(transition),cRank=rankMap(complementary);
@@ -36,13 +45,13 @@ export function buildR5GaltonRanking(input:R5GaltonInputs):R5GaltonTrace{
  const forceByDigit=DIGITS.map(d=>{
    const disagreement=(cRank[d]-tRank[d])/9;
    const momentum=rate(recent,d)-rate(previous,d);
-   return 0.68*disagreement+0.32*momentum;
+   return rankWeight*disagreement+momentumWeight*momentum;
  });
  const base=[...transition].sort((a,b)=>(tRank[a]+cRank[a])- (tRank[b]+cRank[b])||a-b);
  let order=[...base],moves=0;const trace:Digit[][]=[ [...order] ];
- const thresholds=Array.from({length:layerCount},(_,i)=>0.34*Math.max(0,1-i/Math.max(1,layerCount-1)));
+ const thresholds=Array.from({length:layerCount},(_,i)=>thresholdStart+(thresholdEnd-thresholdStart)*(i/Math.max(1,layerCount-1)));
  for(let layer=0;layer<layerCount;layer++){
-  const moved=new Set<Digit>(),leftFirst=layer%2===0,threshold=thresholds[layer];
+  const moved=new Set<Digit>(),leftFirst=priority==="left-first"||(priority==="alternate"&&layer%2===0),threshold=thresholds[layer];
   const moveLeft=()=>{for(let i=1;i<10;i++){const d=order[i],neighbor=order[i-1];if(moved.has(d)||moved.has(neighbor))continue;if(forceByDigit[d]>threshold&&forceByDigit[d]>forceByDigit[neighbor]){order[i-1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
   const moveRight=()=>{for(let i=0;i<9;i++){const d=order[i],neighbor=order[i+1];if(moved.has(d)||moved.has(neighbor))continue;if(forceByDigit[d]<-threshold&&forceByDigit[d]<forceByDigit[neighbor]){order[i+1]=d;order[i]=neighbor;moved.add(d);moved.add(neighbor);moves++;}}};
   if(leftFirst){moveLeft();moveRight();}else{moveRight();moveLeft();}
