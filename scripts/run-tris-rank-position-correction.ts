@@ -84,8 +84,9 @@ for(let start=trainWindow;start+testBlock<=rows.length;start+=testBlock) {
   const baselineByPosition=Array(positions).fill(0),correctedByPosition=Array(positions).fill(0);
   const selectedByOriginalRank=Array.from({length:positions},()=>Array(rankCount).fill(0));
   let baselineIntegral=0,correctedIntegral=0;
+  const isolatedIntegralByPosition=Array(positions).fill(0);
   for(const row of test) {
-    let baselineAll=true,correctedAll=true;
+    const baselineHitFlags=Array(positions).fill(false),correctedHitFlags=Array(positions).fill(false);
     for(let p=0;p<positions;p++) {
       const actualRank=rankIndex(row,p);
       const ranked=correctedRanking(row,p,calibrations[p]);
@@ -94,24 +95,28 @@ for(let start=trainWindow;start+testBlock<=rows.length;start+=testBlock) {
       const correctedHit=correctedTop5.some(x=>x.digit===row.actual[p]);
       if(baselineHit)baselineByPosition[p]++;
       if(correctedHit)correctedByPosition[p]++;
-      baselineAll=baselineAll&&baselineHit;
-      correctedAll=correctedAll&&correctedHit;
+      baselineHitFlags[p]=baselineHit;
+      correctedHitFlags[p]=correctedHit;
       for(const item of correctedTop5){selectedByOriginalRank[p][item.originalRank-1]++;selectedOriginalRankFrequency[p][item.originalRank-1]++;}
     }
-    if(baselineAll)baselineIntegral++;
-    if(correctedAll)correctedIntegral++;
+    if(baselineHitFlags.every(Boolean))baselineIntegral++;
+    if(correctedHitFlags.every(Boolean))correctedIntegral++;
+    for(let p=0;p<positions;p++) if(correctedHitFlags[p]&&baselineHitFlags.every((hit,q)=>q===p||hit)) isolatedIntegralByPosition[p]++;
   }
   folds.push({
     fold:folds.length+1,
     train:{n:train.length,firstDraw:train[0].drawId,lastDraw:train.at(-1).drawId},
     test:{n:test.length,firstDraw:test[0].drawId,lastDraw:test.at(-1).drawId},
     baseline:{integralHits:baselineIntegral,byPosition:baselineByPosition},
-    corrected:{integralHits:correctedIntegral,byPosition:correctedByPosition,selectedByOriginalRank}
+    corrected:{integralHits:correctedIntegral,byPosition:correctedByPosition,selectedByOriginalRank},
+    isolatedIntegralByPosition
   });
 }
 const tested=folds.reduce((s,f)=>s+f.test.n,0);
 const baselineIntegral=folds.reduce((s,f)=>s+f.baseline.integralHits,0);
 const correctedIntegral=folds.reduce((s,f)=>s+f.corrected.integralHits,0);
+const isolatedIntegralByPosition=Array.from({length:positions},(_,p)=>folds.reduce((s,f)=>s+f.isolatedIntegralByPosition[p],0));
+const foldOutcomes={wins:folds.filter(f=>f.corrected.integralHits>f.baseline.integralHits).length,ties:folds.filter(f=>f.corrected.integralHits===f.baseline.integralHits).length,losses:folds.filter(f=>f.corrected.integralHits<f.baseline.integralHits).length};
 const byPosition=Array.from({length:positions},(_,p)=>{
   const baselineHits=folds.reduce((s,f)=>s+f.baseline.byPosition[p],0);
   const correctedHits=folds.reduce((s,f)=>s+f.corrected.byPosition[p],0);
@@ -130,7 +135,7 @@ const result={
     trainWindow,testBlock,priorStrength,folds:folds.length,testedDraws:tested,
     baseline:{integralHits:baselineIntegral,integralRate:100*baselineIntegral/tested},
     corrected:{integralHits:correctedIntegral,integralRate:100*correctedIntegral/tested},
-    byPosition,folds
+    byPosition,isolatedIntegralByPosition:isolatedIntegralByPosition.map((hits,p)=>({position:"R"+(p+1),integralHits:hits,integralRate:100*hits/tested,deltaVsBaseline:hits-baselineIntegral})),foldOutcomes,folds
   },
   method:"For each position, the descriptive 10×10 matrix records how often each digit occupied each original V4 rank (opportunities) and how often that exact digit was the actual result (hits). In walk-forward, each digit receives a smoothed score for its current rank: (cell hits + 20 × that digit's unconditional hit rate in calibration)/(cell opportunities + 20). The ten digits are re-sorted by this digit-and-rank score; the first five form the corrected set. Each position calibrates independently on the immediately preceding 300 evaluated draws; each correction is frozen for the next 40 draws. No target/future result contributes to its own correction. V4 generators remain unchanged.",
   safeguards:[
@@ -179,6 +184,15 @@ const lines=[
   "|---|---:|---:|",
   "| V4 original | "+baselineIntegral+"/"+tested+" | "+pct(100*baselineIntegral/tested)+" |",
   "| V4 + corrector dígito×puesto | "+correctedIntegral+"/"+tested+" | "+pct(100*correctedIntegral/tested)+" |",
+  "",
+  "## Resultado integral al corregir una sola posición a la vez",
+  "En cada escenario solo se reemplaza el Top 5 de esa posición; las otras cuatro posiciones conservan el Top 5 original de V4.",
+  "",
+  "| Posición corregida | Aciertos integrales | Tasa | Diferencia vs V4 |",
+  "|---|---:|---:|---:|",
+  ...result.correction.isolatedIntegralByPosition.map((x:any)=>"| "+x.position+" | "+x.integralHits+"/"+tested+" | "+pct(x.integralRate)+" | "+(x.deltaVsBaseline>0?"+":"")+x.deltaVsBaseline+" |"),
+  "",
+  "Bloques ganados / empatados / perdidos por el corrector global: "+foldOutcomes.wins+" / "+foldOutcomes.ties+" / "+foldOutcomes.losses+".",
   "",
   "## Resultado por posición",
   "| Posición | V4 Top 5 | Corregido | Diferencia |",
