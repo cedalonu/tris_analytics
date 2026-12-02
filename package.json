@@ -125,7 +125,8 @@
     "research:r4-conditional-complement-gate": "tsx scripts/run-tris-r4-conditional-complement-gate.ts",
     "research:r4-conditional-complement-gate-recent": "tsx scripts/run-tris-r4-conditional-complement-gate-recent.ts",
     "research:r5-galton-walk-forward": "tsx scripts/run-tris-r5-galton-walk-forward.ts",
-    "research:r5-galton-walk-forward:full": "tsx scripts/run-tris-r5-galton-walk-forward.ts data/canonical/Tris.csv"
+    "research:r5-galton-walk-forward:full": "tsx scripts/run-tris-r5-galton-walk-forward.ts data/canonical/Tris.csv",
+    "research:r4-galton-walk-forward": "tsx scripts/run-tris-r4-galton-walk-forward.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
