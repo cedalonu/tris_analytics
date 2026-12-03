@@ -54,4 +54,9 @@ function buildV5Report(draws:Draw[],poolSize:number,budget:number){
  const correctedByPosition=POSITIONS.map(p=>correctedRecent.filter(r=>r.candidates[p].includes(r.actual[p])).length);
  return {latest:base.latest,nextDraw:base.nextDraw,forecast,forecastRankings,baselineRecent,correctedRecent,baselineByPosition,correctedByPosition,baselineHits:baselineByPosition.reduce((a,b)=>a+b,0),correctedHits:correctedByPosition.reduce((a,b)=>a+b,0),baselineIntegral:countIntegral(baselineRecent),correctedIntegral:countIntegral(correctedRecent),evaluated:corrected.length,firstDraw:corrected[0]?.drawId,lastDraw:corrected.at(-1)?.drawId,config:CONFIG};
 }
-self.onmessage=(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number}>)=>{try{const report=buildV5Report(event.data.draws,event.data.poolSize,event.data.budget);self.postMessage({type:"success",report});}catch(error){self.postMessage({type:"error",message:error instanceof Error?error.message:"Error al calcular V5"});}};
+self.onmessage=(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number}>)=>{try{
+ const quick=buildV4Report(event.data.draws,event.data.poolSize,event.data.budget,20) as any;
+ if(quick?.forecast)this.postMessage({type:"preview",preview:{latest:quick.latest,nextDraw:quick.nextDraw,forecast:quick.forecast}});
+ const report=buildV5Report(event.data.draws,event.data.poolSize,event.data.budget);
+ self.postMessage({type:"success",report});
+}catch(error){self.postMessage({type:"error",message:error instanceof Error?error.message:"Error al calcular V5"});}};
