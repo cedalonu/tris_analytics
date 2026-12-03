@@ -95,5 +95,5 @@ const md=[
 ]:["Todavía no hay pronóstico congelado."]),
 "",
 "Las predicciones se guardan como eventos append-only antes del resultado. La resolución posterior compara exactamente el Top 5 V4 y el Top 5 corregido; no se recalcula una predicción ya congelada."
-].join("\n")+"\n");
+].join("\n")+"\n";
 console.log(md);
