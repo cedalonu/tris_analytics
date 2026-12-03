@@ -36,7 +36,7 @@ function applyBlockCorrection(rows:Row[],start:number):number[][][]{
  return block.map(row=>POSITIONS.map(position=>calibrate(rows.slice(start-CONFIG[position].window,start),position,CONFIG[position])(row.rankings[position])));
 }
 function buildV5Report(draws:Draw[],poolSize:number,budget:number){
- const base=buildV4Report(draws,poolSize,budget,5000) as any;
+ const base=buildV4Report(draws,poolSize,budget,1040) as any;
  if(!base||!base.forecastRankings||base.backtest.length<1040)return null;
  const rows=base.backtest as Row[];
  const corrected:Row[]=[];
