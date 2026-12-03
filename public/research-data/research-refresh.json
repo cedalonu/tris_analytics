@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T19:20:21.167Z",
-  "snapshot": "Tris-37027-f279dc4563cf.csv",
-  "snapshotSha256": "f279dc4563cfe0a084f55a9c5b985b037f10d2163b09e84955c3f7c527534704",
-  "drawCutoff": 37027,
-  "rowCount": 25995,
+  "generatedAt": "2026-12-03T00:04:05.527Z",
+  "snapshot": "Tris-37030-e59d7110e0c2.csv",
+  "snapshotSha256": "e59d7110e0c29fb6ec853e73d7af3f3cf22f40c10a58baccad2d613a9577a148",
+  "drawCutoff": 37030,
+  "rowCount": 25998,
   "reportCount": 48,
   "reports": [
     {
       "path": "reports/adaptive-memory/adaptive-memory.json",
-      "bytes": 10732624
+      "bytes": 10737350
     },
     {
       "path": "reports/adaptive-memory/adaptive-memory.md",
-      "bytes": 2078319
+      "bytes": 2078334
     },
     {
       "path": "reports/candidate-portfolio-walk-forward/latest.json",
-      "bytes": 3338624
+      "bytes": 3338665
     },
     {
       "path": "reports/candidate-portfolio-walk-forward/latest.md",
-      "bytes": 645281
+      "bytes": 645096
     },
     {
       "path": "reports/collective/collective-behavior.json",
-      "bytes": 17079
+      "bytes": 16863
     },
     {
       "path": "reports/collective/collective-behavior.md",
@@ -33,19 +33,19 @@
     },
     {
       "path": "reports/concordance/concordance.json",
-      "bytes": 33214
+      "bytes": 33208
     },
     {
       "path": "reports/concordance/concordance.md",
-      "bytes": 10254
+      "bytes": 10255
     },
     {
       "path": "reports/context-memory/context-memory.json",
-      "bytes": 5190968
+      "bytes": 5186128
     },
     {
       "path": "reports/context-memory/context-memory.md",
-      "bytes": 9218
+      "bytes": 9283
     },
     {
       "path": "reports/evidence-dossiers/index.json",
@@ -57,7 +57,7 @@
     },
     {
       "path": "reports/historical-regime-analysis/latest.json",
-      "bytes": 155924133
+      "bytes": 155928841
     },
     {
       "path": "reports/historical-regime-analysis/latest.md",
@@ -81,7 +81,7 @@
     },
     {
       "path": "reports/interactions/interactions.json",
-      "bytes": 73808
+      "bytes": 73876
     },
     {
       "path": "reports/interactions/interactions.md",
@@ -112,7 +112,7 @@
       "bytes": 3326351
     },
     {
-      "path": "reports/pool-matrix/report-2026-12-02T19-18-03-057Z.md",
+      "path": "reports/pool-matrix/report-2026-12-03T00-02-21-425Z.md",
       "bytes": 1279
     },
     {
@@ -161,27 +161,27 @@
     },
     {
       "path": "reports/r5-galton-walk-forward/latest.json",
-      "bytes": 184402
+      "bytes": 184397
     },
     {
       "path": "reports/r5-galton-walk-forward/latest.md",
-      "bytes": 3055
+      "bytes": 3053
     },
     {
       "path": "reports/regime/regime-change.json",
-      "bytes": 16746
+      "bytes": 16763
     },
     {
       "path": "reports/regime/regime-change.md",
-      "bytes": 4014
+      "bytes": 4029
     },
     {
       "path": "reports/regime-memory/regime-memory.json",
-      "bytes": 9399682
+      "bytes": 9423783
     },
     {
       "path": "reports/regime-memory/regime-memory.md",
-      "bytes": 1600876
+      "bytes": 1604780
     },
     {
       "path": "reports/research-report-pack/latest.json",
@@ -193,11 +193,11 @@
     },
     {
       "path": "reports/temporal-memory/temporal-memory.json",
-      "bytes": 1025036
+      "bytes": 1024222
     },
     {
       "path": "reports/temporal-memory/temporal-memory.md",
-      "bytes": 5288
+      "bytes": 5287
     }
   ]
 }

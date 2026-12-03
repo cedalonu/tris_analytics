@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-02T19:15:19.469Z",
+  "generatedAt": "2026-12-03T00:00:05.212Z",
   "source": "Tris.csv",
-  "sourceSha256": "f279dc4563cfe0a084f55a9c5b985b037f10d2163b09e84955c3f7c527534704",
+  "sourceSha256": "e59d7110e0c29fb6ec853e73d7af3f3cf22f40c10a58baccad2d613a9577a148",
   "method": "tris-positional-change-point-detection-v1",
   "parameters": {
     "firstTargetDrawId": 36998,
