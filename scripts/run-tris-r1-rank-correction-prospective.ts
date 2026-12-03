@@ -57,7 +57,7 @@ for(const forecast of forecastEvents){
 }
 const nextDraw=draws.at(-1)!.drawId+1;
 if(!forecastEvents.some(x=>x.targetDrawId===nextDraw)){
- newEvents.push({type:"forecast",targetDrawId:nextDraw,generatedAt:new Date().toISOString(),sourceCutoff:draws.at(-1)!.drawId,sourceSha256:sha256,trainWindow,priorStrength,calibrationFirstDraw:train[0].drawId,calibrationLastDraw:train.at(-1)!.drawId,baselineRanking:currentRanking,baselineTop5:currentRanking.slice(0,5),correctedRanking:corrected.map(x=>x.digit),correctedTop5:corrected.slice(0,5),correctedScores:corrected});
+ newEvents.push({type:"forecast",targetDrawId:nextDraw,generatedAt:new Date().toISOString(),sourceCutoff:draws.at(-1)!.drawId,sourceSha256:sha256,trainWindow,priorStrength,calibrationFirstDraw:train[0].drawId,calibrationLastDraw:train.at(-1)!.drawId,baselineRanking:currentRanking,baselineTop5:currentRanking.slice(0,5),correctedRanking:corrected.map(x=>x.digit),correctedTop5:corrected.slice(0,5).map(x=>x.digit),correctedScores:corrected});
 }
 if(newEvents.length) await appendFile(ledgerPath,newEvents.map(x=>JSON.stringify(x)).join("\n")+"\n");
 events=[...events,...newEvents];
