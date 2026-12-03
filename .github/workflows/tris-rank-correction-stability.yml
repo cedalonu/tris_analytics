@@ -1,0 +1,36 @@
+name: TRIS rank correction temporal stability
+
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - "scripts/run-tris-rank-correction-stability.ts"
+      - "src/HybridV4Panel.tsx"
+      - "src/research/**"
+      - "data/canonical/Tris.csv"
+      - "package.json"
+      - ".github/workflows/tris-rank-correction-stability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historical-stability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Run frozen-parameter temporal stability lab
+        run: npm run research:rank-correction-stability
+      - name: Upload reproducible report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-rank-correction-stability
+          path: reports/rank-correction-stability/
+          if-no-files-found: error
+          retention-days: 30
