@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-03T00:55:05.455Z",
+  "generatedAt": "2026-12-03T01:09:25.668Z",
   "snapshot": "Tris-37030-e59d7110e0c2.csv",
   "snapshotSha256": "e59d7110e0c29fb6ec853e73d7af3f3cf22f40c10a58baccad2d613a9577a148",
   "drawCutoff": 37030,
   "rowCount": 25998,
-  "reportCount": 49,
+  "reportCount": 48,
   "reports": [
     {
       "path": "reports/adaptive-memory/adaptive-memory.json",
@@ -112,7 +112,7 @@
       "bytes": 3326351
     },
     {
-      "path": "reports/pool-matrix/report-2026-12-03T00-53-24-494Z.md",
+      "path": "reports/pool-matrix/report-2026-12-03T01-07-28-987Z.md",
       "bytes": 1279
     },
     {
@@ -158,10 +158,6 @@
     {
       "path": "reports/previous-draw-transform-v1/latest.md",
       "bytes": 1475
-    },
-    {
-      "path": "reports/r1-rank-correction-prospective/latest.json",
-      "bytes": 3559
     },
     {
       "path": "reports/r5-galton-walk-forward/latest.json",
