@@ -34,14 +34,14 @@ function applyBlockCorrection(rows:Row[],start:number):number[][][]{
  return block.map(row=>POSITIONS.map(position=>calibrate(rows.slice(start-CONFIG[position].window,start),position,CONFIG[position])(row.rankings[position])));
 }
 function buildV5Report(draws:Draw[],poolSize:number,budget:number){
- const base=buildV4Report(draws,poolSize,budget,1040) as any;
+ const base=buildV4Report(draws,poolSize,budget,1040,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
  if(!base||!base.forecastRankings||base.backtest.length<1040)return null;
  const rows=base.backtest as Row[];
  const corrected:Row[]=[];
  for(let start=1000;start+BLOCK_SIZE<=rows.length;start+=BLOCK_SIZE){
   const ranked=applyBlockCorrection(rows,start);
   for(let offset=0;offset<ranked.length;offset++){
-   const source=rows[start+offset],rankings=ranked[offset],candidates=rankings.map(x=>x.slice(0,5));
+   const source=rows[start+offset]!,rankings=ranked[offset],candidates=ranked[offset].map(x=>x.slice(0,5));
    corrected.push({...source,rankings,candidates,hits:candidates.filter((pool,p)=>pool.includes(source.actual[p])).length});
   }
  }
@@ -55,7 +55,7 @@ function buildV5Report(draws:Draw[],poolSize:number,budget:number){
  return {latest:base.latest,nextDraw:base.nextDraw,forecast,forecastRankings,baselineRecent,correctedRecent,baselineByPosition,correctedByPosition,baselineHits:baselineByPosition.reduce((a,b)=>a+b,0),correctedHits:correctedByPosition.reduce((a,b)=>a+b,0),baselineIntegral:countIntegral(baselineRecent),correctedIntegral:countIntegral(correctedRecent),evaluated:corrected.length,firstDraw:corrected[0]?.drawId,lastDraw:corrected.at(-1)?.drawId,config:CONFIG};
 }
 self.onmessage=(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number}>)=>{try{
- const quick=buildV4Report(event.data.draws,event.data.poolSize,event.data.budget,20) as any;
+ const quick=buildV4Report(event.data.draws,event.data.poolSize,event.data.budget,20,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
  if(quick && Array.isArray(quick.forecast) && quick.latest && typeof quick.nextDraw==="number") self.postMessage({type:"preview",preview:{latest:quick.latest,nextDraw:quick.nextDraw,forecast:quick.forecast}});
  const report=buildV5Report(event.data.draws,event.data.poolSize,event.data.budget);
  self.postMessage({type:"success",report});
