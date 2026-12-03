@@ -131,6 +131,7 @@
     "research:pair-triple-window": "tsx scripts/run-tris-pair-triple-window.ts",
     "research:pair-triple-stability": "tsx scripts/run-tris-pair-triple-stability.ts",
     "research:rank-position-correction": "tsx scripts/run-tris-rank-position-correction.ts",
+    "research:rank-correction-parameter-lab": "tsx scripts/run-tris-rank-correction-parameter-lab.ts",
     "research:r1-rank-correction-prospective": "tsx scripts/run-tris-r1-rank-correction-prospective.ts"
   },
   "dependencies": {
