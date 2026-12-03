@@ -19,7 +19,7 @@ export default function HybridV5Panel({draws,poolSize=3,budget=5,onClose}:{draws
   let active=true;
   const worker=new Worker(new URL("./HybridV5.worker.ts",import.meta.url),{type:"module"});
   setLoading(true);setError("");setReport(null);setPreview(null);
-  worker.onmessage=(event:MessageEvent<{type:string;report?:Report;message?:string}>)=>{
+  worker.onmessage=(event:MessageEvent<{type:string;report?:Report;preview?:{latest:{drawId:number;digits:number[]};nextDraw:number;forecast:number[][]};message?:string}>)=>{
    if(!active)return;
    if(event.data.type==="preview"){setPreview(event.data.preview??null);return;}
    if(event.data.type==="success"){setReport(event.data.report??null);setLoading(false);}
