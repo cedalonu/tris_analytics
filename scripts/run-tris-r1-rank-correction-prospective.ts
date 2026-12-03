@@ -43,8 +43,8 @@ await mkdir(ledgerDir,{recursive:true});
 const ledgerPath=ledgerDir+"/ledger.jsonl";
 let events:any[]=[];
 try{events=(await readFile(ledgerPath,"utf8")).split("\n").filter(Boolean).map(line=>JSON.parse(line));}catch{}
-const forecastEvents=events.filter(x=>x.type==="forecast");
-const resolvedTargets=new Set(events.filter(x=>x.type==="resolution").map(x=>x.targetDrawId));
+const forecastEvents=events.filter(x=>x.type==="forecast"&&x.schemaVersion===2);
+const resolvedTargets=new Set(events.filter(x=>x.type==="resolution"&&x.schemaVersion===2).map(x=>x.targetDrawId));
 const actualById=new Map(draws.map((d:any)=>[d.drawId,d]));
 const newEvents:any[]=[];
 for(const forecast of forecastEvents){
@@ -52,17 +52,17 @@ for(const forecast of forecastEvents){
  const actual:any=actualById.get(forecast.targetDrawId);
  if(!actual) continue;
  const actualDigit=actual.digits[0];
- newEvents.push({type:"resolution",targetDrawId:forecast.targetDrawId,actualDigit,baselineHit:forecast.baselineTop5.includes(actualDigit),correctedHit:forecast.correctedTop5.includes(actualDigit),forecastSourceCutoff:forecast.sourceCutoff,resolvedAtSourceCutoff:draws.at(-1)!.drawId});
+ newEvents.push({type:"resolution",schemaVersion:2,targetDrawId:forecast.targetDrawId,actualDigit,baselineHit:forecast.baselineTop5.includes(actualDigit),correctedHit:forecast.correctedTop5.includes(actualDigit),forecastSourceCutoff:forecast.sourceCutoff,resolvedAtSourceCutoff:draws.at(-1)!.drawId});
  resolvedTargets.add(forecast.targetDrawId);
 }
 const nextDraw=draws.at(-1)!.drawId+1;
 if(!forecastEvents.some(x=>x.targetDrawId===nextDraw)){
- newEvents.push({type:"forecast",targetDrawId:nextDraw,generatedAt:new Date().toISOString(),sourceCutoff:draws.at(-1)!.drawId,sourceSha256:sha256,trainWindow,priorStrength,calibrationFirstDraw:train[0].drawId,calibrationLastDraw:train.at(-1)!.drawId,baselineRanking:currentRanking,baselineTop5:currentRanking.slice(0,5),correctedRanking:corrected.map(x=>x.digit),correctedTop5:corrected.slice(0,5).map(x=>x.digit),correctedScores:corrected});
+ newEvents.push({type:"forecast",schemaVersion:2,targetDrawId:nextDraw,generatedAt:new Date().toISOString(),sourceCutoff:draws.at(-1)!.drawId,sourceSha256:sha256,trainWindow,priorStrength,calibrationFirstDraw:train[0].drawId,calibrationLastDraw:train.at(-1)!.drawId,baselineRanking:currentRanking,baselineTop5:currentRanking.slice(0,5),correctedRanking:corrected.map(x=>x.digit),correctedTop5:corrected.slice(0,5).map(x=>x.digit),correctedScores:corrected});
 }
 if(newEvents.length) await appendFile(ledgerPath,newEvents.map(x=>JSON.stringify(x)).join("\n")+"\n");
 events=[...events,...newEvents];
-const allForecasts=events.filter(x=>x.type==="forecast");
-const allResolutions=events.filter(x=>x.type==="resolution");
+const allForecasts=events.filter(x=>x.type==="forecast"&&x.schemaVersion===2);
+const allResolutions=events.filter(x=>x.type==="resolution"&&x.schemaVersion===2);
 const byResult=allResolutions.reduce((a,x)=>{a.baseline+=Number(x.baselineHit);a.corrected+=Number(x.correctedHit);return a;},{baseline:0,corrected:0});
 const summary={experiment:"R1 V4 rank correction prospective holdout",generatedAt:new Date().toISOString(),sourceCutoff:draws.at(-1)!.drawId,sourceSha256:sha256,trainWindow,priorStrength,forecastCount:allForecasts.length,resolvedCount:allResolutions.length,pendingCount:allForecasts.length-allResolutions.length,baselineHits:byResult.baseline,correctedHits:byResult.corrected,deltaHits:byResult.corrected-byResult.baseline,latestForecast:allForecasts.at(-1)??null,latestResolution:allResolutions.at(-1)??null,integrity:"append-only forecast and resolution events; no forecast is rewritten after its target draw"};
 await mkdir("reports/r1-rank-correction-prospective",{recursive:true});
