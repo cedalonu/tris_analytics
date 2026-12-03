@@ -1,0 +1,36 @@
+name: TRIS rank correction position lab
+
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - "scripts/run-tris-rank-correction-position-lab.ts"
+      - "src/HybridV4Panel.tsx"
+      - "src/research/**"
+      - "data/canonical/Tris.csv"
+      - "package.json"
+      - ".github/workflows/tris-rank-correction-position-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  historical-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Run position-specific historical walk-forward lab
+        run: npm run research:rank-correction-position-lab
+      - name: Upload reproducible report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-rank-correction-position-lab
+          path: reports/rank-correction-position-lab/
+          if-no-files-found: error
+          retention-days: 30
