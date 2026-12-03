@@ -143,12 +143,13 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluat
   backtest.push({drawId:target.drawId,result:actual.join(""),actual,candidates,rankings,hits:candidates.filter((pool,p)=>pool.includes(actual[p])).length,r5Base,r5Galton,r5BaseHit:r5Base?.includes(actual[4] as Digit),r5GaltonHit:r5Galton?.includes(actual[4] as Digit)});
  }
  const history=sorted.map(d=>d.digits),last=sorted.at(-1)!;
- const forecast:number[][]=[motors.forecast[0].digits.slice(0,5)];
+ const forecastRankings:number[][]=[motors.forecast[0].digits.slice()];
  for(const position of [1,2,3,4] as Pos[]){
   const result=strategyRankings(history.map(row=>row[position] as Digit),position,poolSize,budget,outcomes,last.drawId+1);
-  forecast[position]=position===4?buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history:history.map(row=>row[position] as Digit),...R5_ACTIVE_G4B}).final.slice(0,5):position===3?buildR4GaltonRanking({continuity:result.rankings.continuity,history:history.map(row=>row[position] as Digit),...R4_ACTIVE_G2B}).final.slice(0,5):candidatesForPosition(position+1,result.rankings);
+  forecastRankings[position]=position===4?buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history:history.map(row=>row[position] as Digit),...R5_ACTIVE_G4B}).final:position===3?buildR4GaltonRanking({continuity:result.rankings.continuity,history:history.map(row=>row[position] as Digit),...R4_ACTIVE_G2B}).final:rankingForPosition(position+1,result.rankings);
  }
- return {latest:last,nextDraw:last.drawId+1,forecast,backtest,totalHits:backtest.reduce((n,r)=>n+r.hits,0),byPosition:POSITIONS.map(p=>backtest.filter(r=>r.candidates[p].includes(r.actual[p])).length),r5Comparison:{baseHits:r5BaseHits,galtonHits:r5GaltonHits,g2Variants:R5_G2_VARIANTS.map(v=>({id:v.id,hits:r5G2Hits[v.id],params:v})),g3Variants:R5_G3_VARIANTS.map(v=>({id:v.id,hits:r5G3Hits[v.id],params:v})),g4Variants:R5_G4_VARIANTS.map(v=>({id:v.id,hits:r5G4Hits[v.id],params:v})),n:backtest.length},r5ExtendedComparison:buildR5ExtendedComparison(sorted,poolSize,budget),datasetCount:sorted.length};
+ const forecast=forecastRankings.map(ranking=>ranking.slice(0,5));
+ return {latest:last,nextDraw:last.drawId+1,forecast,forecastRankings,backtest,totalHits:backtest.reduce((n,r)=>n+r.hits,0),byPosition:POSITIONS.map(p=>backtest.filter(r=>r.candidates[p].includes(r.actual[p])).length),r5Comparison:{baseHits:r5BaseHits,galtonHits:r5GaltonHits,g2Variants:R5_G2_VARIANTS.map(v=>({id:v.id,hits:r5G2Hits[v.id],params:v})),g3Variants:R5_G3_VARIANTS.map(v=>({id:v.id,hits:r5G3Hits[v.id],params:v})),g4Variants:R5_G4_VARIANTS.map(v=>({id:v.id,hits:r5G4Hits[v.id],params:v})),n:backtest.length},r5ExtendedComparison:buildR5ExtendedComparison(sorted,poolSize,budget),datasetCount:sorted.length};
 }
 const pct=(n:number)=>n.toFixed(1)+"%";
 export default function HybridV4Panel({draws,poolSize=3,budget=5,onClose}:{draws:Draw[];poolSize?:number;budget?:number;onClose:()=>void}){
