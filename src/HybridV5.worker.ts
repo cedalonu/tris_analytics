@@ -48,7 +48,7 @@ function buildV5Report(draws:Draw[],poolSize:number,budget:number){
  const latestTrain=rows.slice(-1000);
  const forecastRankings=POSITIONS.map(position=>calibrate(latestTrain,position,CONFIG[position])(base.forecastRankings[position]));
  const forecast=forecastRankings.map(r=>r.slice(0,5));
- const baselineRecent=rows.slice(-20),correctedRecent=corrected.slice(-20);
+ const baselineRecent=rows.slice(-30),correctedRecent=corrected.slice(-30);
  const countIntegral=(items:Row[])=>items.filter(row=>row.rankings.every((ranking,p)=>ranking.slice(0,5).includes(row.actual[p]))).length;
  const baselineByPosition=POSITIONS.map(p=>baselineRecent.filter(r=>r.candidates[p].includes(r.actual[p])).length);
  const correctedByPosition=POSITIONS.map(p=>correctedRecent.filter(r=>r.candidates[p].includes(r.actual[p])).length);
