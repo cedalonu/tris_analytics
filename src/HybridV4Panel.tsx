@@ -100,7 +100,7 @@ function buildR5ExtendedComparison(sorted:Draw[],poolSize:number,budget:number){
  return {n:rows.length,firstDrawId:rows[0].drawId,lastDrawId:rows[rows.length-1].drawId,segments:segments.map(s=>({id:s.id,n:s.rows.length,firstDrawId:s.rows[0]?.drawId??null,lastDrawId:s.rows.at(-1)?.drawId??null,results:ids.map(id=>({id,hits:s.rows.filter(r=>r.hits[id]).length}))}))};
 }
 type HitRow={drawId:number;result:string;actual:number[];candidates:number[][];rankings:number[][];hits:number;r5Base?:number[];r5Galton?:number[];r5BaseHit?:boolean;r5GaltonHit?:boolean};
-export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluationWindow=20){
+export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluationWindow=20,options:{includeR5Diagnostics?:boolean;includeExtendedComparison?:boolean}={}){
  const sorted=[...draws].filter(d=>Number.isInteger(d.drawId)&&d.digits?.length===5&&d.digits.every(x=>Number.isInteger(x)&&x>=0&&x<=9)).sort((a,b)=>a.drawId-b.drawId);
  if(sorted.length<82)return null;
  const motors=buildMotorReport(sorted as any,evaluationWindow,10);if(!motors)return null;
@@ -123,9 +123,11 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluat
     r5Base=combineRankings([result.rankings.transition,result.rankings.complementary]).slice(0,5);
     r5Galton=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,...R5_ACTIVE_G4B}).final;
     rankings[position]=r5Galton;
-    for(const variant of R5_G2_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,rankDisagreementWeight:variant.rankWeight,layers:variant.layers,thresholdStart:variant.thresholdStart,priority:variant.priority}).final.slice(0,5);r5G2Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
-    for(const variant of R5_G3_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,neighborCoupling:variant.neighborCoupling,forceDamping:variant.forceDamping,layers:variant.layers,thresholdStart:variant.thresholdStart}).final.slice(0,5);r5G3Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
-    for(const variant of R5_G4_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,trajectoryMemory:variant.trajectoryMemory,velocityRetention:variant.velocityRetention,layers:variant.layers,thresholdStart:variant.thresholdStart}).final.slice(0,5);r5G4Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
+    if(options.includeR5Diagnostics!==false){
+     for(const variant of R5_G2_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,rankDisagreementWeight:variant.rankWeight,layers:variant.layers,thresholdStart:variant.thresholdStart,priority:variant.priority}).final.slice(0,5);r5G2Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
+     for(const variant of R5_G3_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,neighborCoupling:variant.neighborCoupling,forceDamping:variant.forceDamping,layers:variant.layers,thresholdStart:variant.thresholdStart}).final.slice(0,5);r5G3Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
+     for(const variant of R5_G4_VARIANTS){const ranked=buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history,trajectoryMemory:variant.trajectoryMemory,velocityRetention:variant.velocityRetention,layers:variant.layers,thresholdStart:variant.thresholdStart}).final.slice(0,5);r5G4Hits[variant.id]+=Number(ranked.includes(actual[position] as Digit));}
+    }
     candidates[position]=r5Galton.slice(0,5);
     r5BaseHits+=Number(r5Base.includes(actual[position] as Digit));
     r5GaltonHits+=Number(r5Galton.includes(actual[position] as Digit));
@@ -149,7 +151,7 @@ export function buildV4Report(draws:Draw[],poolSize:number,budget:number,evaluat
   forecastRankings[position]=position===4?buildR5GaltonRanking({transition:result.rankings.transition,complementary:result.rankings.complementary,history:history.map(row=>row[position] as Digit),...R5_ACTIVE_G4B}).final:position===3?buildR4GaltonRanking({continuity:result.rankings.continuity,history:history.map(row=>row[position] as Digit),...R4_ACTIVE_G2B}).final:rankingForPosition(position+1,result.rankings);
  }
  const forecast=forecastRankings.map(ranking=>ranking.slice(0,5));
- return {latest:last,nextDraw:last.drawId+1,forecast,forecastRankings,backtest,totalHits:backtest.reduce((n,r)=>n+r.hits,0),byPosition:POSITIONS.map(p=>backtest.filter(r=>r.candidates[p].includes(r.actual[p])).length),r5Comparison:{baseHits:r5BaseHits,galtonHits:r5GaltonHits,g2Variants:R5_G2_VARIANTS.map(v=>({id:v.id,hits:r5G2Hits[v.id],params:v})),g3Variants:R5_G3_VARIANTS.map(v=>({id:v.id,hits:r5G3Hits[v.id],params:v})),g4Variants:R5_G4_VARIANTS.map(v=>({id:v.id,hits:r5G4Hits[v.id],params:v})),n:backtest.length},r5ExtendedComparison:buildR5ExtendedComparison(sorted,poolSize,budget),datasetCount:sorted.length};
+ return {latest:last,nextDraw:last.drawId+1,forecast,forecastRankings,backtest,totalHits:backtest.reduce((n,r)=>n+r.hits,0),byPosition:POSITIONS.map(p=>backtest.filter(r=>r.candidates[p].includes(r.actual[p])).length),r5Comparison:{baseHits:r5BaseHits,galtonHits:r5GaltonHits,g2Variants:R5_G2_VARIANTS.map(v=>({id:v.id,hits:r5G2Hits[v.id],params:v})),g3Variants:R5_G3_VARIANTS.map(v=>({id:v.id,hits:r5G3Hits[v.id],params:v})),g4Variants:R5_G4_VARIANTS.map(v=>({id:v.id,hits:r5G4Hits[v.id],params:v})),n:backtest.length},r5ExtendedComparison:options.includeExtendedComparison===false?null:buildR5ExtendedComparison(sorted,poolSize,budget),datasetCount:sorted.length};
 }
 const pct=(n:number)=>n.toFixed(1)+"%";
 export default function HybridV4Panel({draws,poolSize=3,budget=5,onClose}:{draws:Draw[];poolSize?:number;budget?:number;onClose:()=>void}){
