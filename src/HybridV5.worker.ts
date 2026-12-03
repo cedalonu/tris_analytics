@@ -56,7 +56,7 @@ function buildV5Report(draws:Draw[],poolSize:number,budget:number){
 }
 self.onmessage=(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number}>)=>{try{
  const quick=buildV4Report(event.data.draws,event.data.poolSize,event.data.budget,20) as any;
- if(quick?.forecast)this.postMessage({type:"preview",preview:{latest:quick.latest,nextDraw:quick.nextDraw,forecast:quick.forecast}});
+ if(quick && Array.isArray(quick.forecast) && quick.latest && typeof quick.nextDraw==="number") self.postMessage({type:"preview",preview:{latest:quick.latest,nextDraw:quick.nextDraw,forecast:quick.forecast}});
  const report=buildV5Report(event.data.draws,event.data.poolSize,event.data.budget);
  self.postMessage({type:"success",report});
 }catch(error){self.postMessage({type:"error",message:error instanceof Error?error.message:"Error al calcular V5"});}};
