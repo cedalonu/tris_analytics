@@ -23,7 +23,7 @@ for(let start=startAt;start+block<=rows.length;start+=block){
   let baseHits=0,corrHits=0;
   for(const row of test){
    const actual=row.actual[p],ranking=row.rankings[p],r=ranking.indexOf(actual);
-   rankCounts[p][r].opportunities++;rankCounts[p][r].hits++;
+   for(let rank=0;rank<10;rank++){const digit=ranking[rank];rankCounts[p][rank].opportunities++;if(digit===actual)rankCounts[p][rank].hits++;}
    const sorted=ranking.map((digit,idx)=>({digit,idx,score:(hit[digit][idx]+a*(base[digit]/w))/(opp[digit][idx]+a)})).sort((x,y)=>y.score-x.score||x.idx-y.idx||x.digit-y.digit);
    if(r<5)baseHits++;
    if(sorted.findIndex(x=>x.digit===actual)<5)corrHits++;
