@@ -133,7 +133,8 @@
     "research:rank-position-correction": "tsx scripts/run-tris-rank-position-correction.ts",
     "research:rank-correction-parameter-lab": "tsx scripts/run-tris-rank-correction-parameter-lab.ts",
     "research:r1-rank-correction-prospective": "tsx scripts/run-tris-r1-rank-correction-prospective.ts",
-    "research:rank-correction-position-lab": "tsx scripts/run-tris-rank-correction-position-lab.ts"
+    "research:rank-correction-position-lab": "tsx scripts/run-tris-rank-correction-position-lab.ts",
+    "research:rank-correction-stability": "tsx scripts/run-tris-rank-correction-stability.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
