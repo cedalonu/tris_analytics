@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from "react";
 import MotorsStrategyPanel from "./MotorsStrategyPanel";
 import HybridV2Panel from "./HybridV2Panel";
 import HybridV3Panel from "./HybridV3Panel";
-import HybridV4Panel,{buildV4Report} from "./HybridV4Panel";
+import HybridV5Panel from "./HybridV5Panel";
 import R3MotorExperimentPanel from "./R3MotorExperimentPanel";
 import {buildAdaptiveSelection} from "./research/adaptive-selection-engine";
 import type {AdaptiveProposalOutcome} from "./research/adaptive-proposal-meta-selector";
@@ -56,11 +56,10 @@ function buildRecentEvidence(draws:PoolDraw[],poolSize:number,budget:number){
  return {byPosition,drawCount:targetDraws.length,trainingCount:Math.max(0,draws.length-targetDraws.length)};
 }
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
- const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false),[showV2,setShowV2]=useState(false),[showV3,setShowV3]=useState(false),[showR3Motor,setShowR3Motor]=useState(false),[showV4,setShowV4]=useState(false);
+ const [poolSize,setPoolSize]=useState(3),[budget,setBudget]=useState(5),[showEvidence,setShowEvidence]=useState(false),[showResults,setShowResults]=useState(false),[showMotors,setShowMotors]=useState(false),[showV2,setShowV2]=useState(false),[showV3,setShowV3]=useState(false),[showR3Motor,setShowR3Motor]=useState(false),[showV5,setShowV5]=useState(false);
  const [ictReport,setIctReport]=useState<any>(null),[ictError,setIctError]=useState("");
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
- const v4Report=useMemo(()=>buildV4Report(sorted,poolSize,budget),[sorted,poolSize,budget]);
  const adaptive=useMemo(()=>POSITIONS.map(position=>buildAdaptiveSelection(
   sorted.map(draw=>draw.digits[position] as Digit),position,poolSize,[budget],undefined
  )),[sorted,poolSize,budget]);
@@ -85,7 +84,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    </div>
   </header>
   <div className="grid shrink-0 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-   <button onClick={()=>setShowV4(true)} className="rounded-xl border border-fuchsia-700/70 bg-fuchsia-950/30 p-3 text-left text-xs font-bold text-fuchsia-100 hover:bg-fuchsia-950/50"><span className="block text-sm">Algoritmo V4 ↗</span><span className="mt-1 block text-[10px] font-normal text-slate-400">Configuración activa R1–R5 y validación walk-forward.</span></button>
+   <button onClick={()=>setShowV5(true)} className="rounded-xl border border-cyan-700/70 bg-cyan-950/30 p-3 text-left text-xs font-bold text-cyan-100 hover:bg-cyan-950/50"><span className="block text-sm">Algoritmo V5 ↗</span><span className="mt-1 block text-[10px] font-normal text-slate-400">V4 + corrector de ranking independiente por posición.</span></button>
    <button onClick={()=>setShowV3(true)} className="rounded-xl border border-emerald-700/70 bg-emerald-950/30 p-3 text-left text-xs font-bold text-emerald-100 hover:bg-emerald-950/50"><span className="block text-sm">Algoritmo V3 ↗</span><span className="mt-1 block text-[10px] font-normal text-slate-400">Consulta y comparación de la versión anterior.</span></button>
    <button onClick={()=>setShowV2(true)} className="rounded-xl border border-violet-700/70 bg-violet-950/30 p-3 text-left text-xs font-bold text-violet-100 hover:bg-violet-950/50"><span className="block text-sm">Algoritmo V2 ↗</span><span className="mt-1 block text-[10px] font-normal text-slate-400">Consulta de la arquitectura V2.</span></button>
    <button onClick={()=>setShowR3Motor(true)} className="rounded-xl border border-cyan-700/70 bg-cyan-950/30 p-3 text-left text-xs font-bold text-cyan-100 hover:bg-cyan-950/50"><span className="block text-sm">Laboratorio R3 ↗</span><span className="mt-1 block text-[10px] font-normal text-slate-400">Experimentos y evaluación específica de R3.</span></button>
@@ -103,7 +102,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
  {showMotors&&<MotorsStrategyPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowMotors(false)}/>}
  {showV2&&<HybridV2Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV2(false)}/>}
  {showV3&&<HybridV3Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV3(false)}/>}
- {showV4&&<HybridV4Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV4(false)}/>}
+ {showV5&&<HybridV5Panel draws={sorted} poolSize={poolSize} budget={budget} onClose={()=>setShowV5(false)}/>}
  {showR3Motor&&<R3MotorExperimentPanel draws={sorted} sourceVerified={sourceVerified} snapshotSha256={snapshotSha256} onClose={()=>setShowR3Motor(false)}/>}
  </section>;
 }
