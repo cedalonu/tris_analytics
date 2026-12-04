@@ -81,6 +81,14 @@ export default function HybridV5Panel({draws,poolSize=3,budget=5,onClose,snapsho
  useEffect(()=>{
   let active=true;
   setLoading(true);setError("");setReport(null);setCacheStatus("");
+  // No ejecutar el bootstrap histórico masivo al abrir el modal: evita que
+  // una primera inicialización agote la memoria del navegador.
+  const existing=readCache();
+  if(!existing||existing.schemaVersion!==2){
+   setError("La ventana V5 todavía no está inicializada en este navegador. Se ha detenido el cálculo histórico automático para proteger la aplicación. La interfaz permanece disponible; primero debe generarse y guardarse la ventana base.");
+   setLoading(false);
+   return()=>{active=false;};
+  }
   ensureV5Cache(draws,poolSize,budget,snapshotSha256).then(result=>{
    if(!active)return;
    setReport(result.report);
