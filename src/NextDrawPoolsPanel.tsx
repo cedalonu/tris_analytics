@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from "react";
-import HybridV5Panel from "./HybridV5Panel";
+import HybridV5Panel,{HybridV5CacheUpdater} from "./HybridV5Panel";
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
 
@@ -7,7 +7,9 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
  const [showV5,setShowV5]=useState(false);
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
- return <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-3 md:p-4">
+ return <>
+  <HybridV5CacheUpdater draws={draws} poolSize={3} budget={5} enabled={sourceVerified} snapshotSha256={snapshotSha256}/>
+  <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-3 md:p-4">
   <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 pb-3">
    <div className="min-w-0">
     <div className="text-[9px] font-black uppercase tracking-[.2em] text-cyan-300">TRIS · herramientas especializadas</div>
@@ -18,7 +20,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
   <div className="grid shrink-0 grid-cols-1">
    <button onClick={()=>setShowV5(true)} className="rounded-xl border border-cyan-700/70 bg-cyan-950/30 p-4 text-left text-xs font-bold text-cyan-100 transition hover:bg-cyan-950/50">
     <span className="block text-sm">Algoritmo V5 ↗</span>
-    <span className="mt-1 block text-[10px] font-normal text-slate-400">V4 + corrector de ranking independiente por posición.</span>
+    <span className="mt-1 block text-[10px] font-normal text-slate-400">Ranking histórico independiente por posición · ventana persistente.</span>
    </button>
   </div>
   <footer className="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2 text-[9px] text-slate-500">
@@ -26,6 +28,7 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <span>SHA-256 {snapshotSha256?snapshotSha256.slice(0,16):"no disponible"}</span>
    <span>Algoritmo V5 · acceso único</span>
   </footer>
-  {showV5&&<HybridV5Panel draws={sorted} poolSize={3} budget={5} onClose={()=>setShowV5(false)}/>}
- </section>;
+  {showV5&&<HybridV5Panel draws={sorted} poolSize={3} budget={5} snapshotSha256={snapshotSha256} onClose={()=>setShowV5(false)}/>}
+ </section>
+ </>;
 }
