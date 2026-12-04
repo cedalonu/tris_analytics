@@ -4,7 +4,7 @@ type CorrectionConfig={window:number;priorStrength:number};
 type BaseRow={drawId:number;result:string;actual:number[];rankings:number[][]};
 type Row=BaseRow&{candidates:number[][];hits:number};
 type Cache={
- schemaVersion:2;poolSize:number;budget:number;latestDrawId:number;datasetCount:number;datasetFingerprint:string;
+ schemaVersion:2;poolSize:number;budget:number;latestDrawId:number;datasetCount:number;datasetFingerprint:string;sourceSha256:string|null;
  baselineRows:BaseRow[];correctedRecent:Row[];calibration:number[][][];blockCount:number;
  latest:{drawId:number;digits:number[]};nextDraw:number;forecast:number[][];forecastRankings:number[][];
 };
@@ -77,16 +77,16 @@ function validCache(cache:any,poolSize:number,budget:number):cache is Cache{
   Array.isArray(cache.forecastRankings)&&cache.forecastRankings.length===5&&
   typeof cache.datasetFingerprint==="string";
 }
-function createCache(base:any,baselineRows:BaseRow[],correctedRecent:Row[],calibration:number[][][],blockCount:number,poolSize:number,budget:number,datasetFingerprint:string, datasetCount:number):Cache{
+function createCache(base:any,baselineRows:BaseRow[],correctedRecent:Row[],calibration:number[][][],blockCount:number,poolSize:number,budget:number,datasetFingerprint:string, datasetCount:number,sourceSha256:string|null):Cache{
  const forecastRankings=POSITIONS.map(position=>applyCalibration(base.forecastRankings[position],calibration[position]));
  return {
-  schemaVersion:2,poolSize,budget,latestDrawId:base.latest.drawId,datasetCount,datasetFingerprint,
+  schemaVersion:2,poolSize,budget,latestDrawId:base.latest.drawId,datasetCount,datasetFingerprint,sourceSha256,
   baselineRows:baselineRows.slice(-TRAINING_WINDOW),correctedRecent:correctedRecent.slice(-RECENT_WINDOW),
   calibration,blockCount,latest:base.latest,nextDraw:base.nextDraw,forecastRankings,
   forecast:forecastRankings.map(ranking=>ranking.slice(0,5))
  };
 }
-async function buildInitialCache(draws:Draw[],poolSize:number,budget:number):Promise<Cache>{
+async function buildInitialCache(draws:Draw[],poolSize:number,budget:number,sourceSha256:string|null):Promise<Cache>{
  const bootstrapWindow=TRAINING_WINDOW+BLOCK_SIZE;
  const base=buildV4Report(draws,poolSize,budget,bootstrapWindow,options) as any;
  if(!base||!Array.isArray(base.backtest)||base.backtest.length<bootstrapWindow){
@@ -100,11 +100,11 @@ async function buildInitialCache(draws:Draw[],poolSize:number,budget:number):Pro
  const baselineRows=allBaselineRows.slice(-TRAINING_WINDOW);
  const nextBlockCalibration=buildAllCalibrations(baselineRows);
  const fingerprint=await fingerprintDraws(draws);
- return createCache(base,baselineRows,correctedRecent,nextBlockCalibration,0,poolSize,budget,fingerprint,draws.length);
+ return createCache(base,baselineRows,correctedRecent,nextBlockCalibration,0,poolSize,budget,fingerprint,draws.length,sourceSha256);
 }
-async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:number):Promise<Cache>{
+async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:number,sourceSha256:string|null):Promise<Cache>{
  const cachedIndex=draws.findIndex(draw=>draw.drawId===cache.latestDrawId);
- if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) return buildInitialCache(draws,poolSize,budget);
+ if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) return buildInitialCache(draws,poolSize,budget,sourceSha256);
  const prefixFingerprint=await fingerprintDraws(draws.slice(0,cachedIndex+1));
  if(prefixFingerprint!==cache.datasetFingerprint) return buildInitialCache(draws,poolSize,budget);
  const pending=draws.slice(cachedIndex+1);
@@ -134,12 +134,12 @@ async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:numbe
  }
  if(!latestBase)throw new Error("No se detectaron sorteos nuevos para actualizar V5.");
  const fingerprint=await fingerprintDraws(draws);
- return createCache(latestBase,baselineRows,correctedRecent,calibration,blockCount,poolSize,budget,fingerprint,draws.length);
+ return createCache(latestBase,baselineRows,correctedRecent,calibration,blockCount,poolSize,budget,fingerprint,draws.length,sourceSha256);
 }
-self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number;cache?:unknown}>)=>{
+self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number;cache?:unknown;sourceSha256?:string}>)=>{
  try{
   const draws=[...event.data.draws].sort((a,b)=>a.drawId-b.drawId);
-  const poolSize=event.data.poolSize,budget=event.data.budget;
+  const poolSize=event.data.poolSize,budget=event.data.budget,sourceSha256=event.data.sourceSha256??null;
   const cached=event.data.cache;
   let cache:Cache,cacheStatus:"loaded"|"updated"|"initialized";
   if(validCache(cached,poolSize,budget)){
@@ -149,9 +149,9 @@ self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:num
    if(prefixMatches&&cachedIndex===draws.length-1){
     cache=cached;cacheStatus="loaded";
    }else if(prefixMatches){
-    cache=await updateCache(draws,cached,poolSize,budget);cacheStatus="updated";
+    cache=await updateCache(draws,cached,poolSize,budget,sourceSha256);cacheStatus="updated";
    }else{
-    cache=await buildInitialCache(draws,poolSize,budget);cacheStatus="initialized";
+    cache=await buildInitialCache(draws,poolSize,budget,sourceSha256);cacheStatus="initialized";
    }
   }else{
    cache=await buildInitialCache(draws,poolSize,budget);cacheStatus="initialized";
