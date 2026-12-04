@@ -104,7 +104,7 @@ async function buildInitialCache(draws:Draw[],poolSize:number,budget:number,sour
 }
 async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:number,sourceSha256:string|null):Promise<Cache>{
  const cachedIndex=draws.findIndex(draw=>draw.drawId===cache.latestDrawId);
- if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) return buildInitialCache(draws,poolSize,budget,sourceSha256);
+ if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) throw new Error("La caché V5 no coincide con el historial actual. Se canceló la reconstrucción histórica para proteger el navegador.");
  const prefixFingerprint=await fingerprintDraws(draws.slice(0,cachedIndex+1));
  if(prefixFingerprint!==cache.datasetFingerprint) return buildInitialCache(draws,poolSize,budget,sourceSha256);
  const pending=draws.slice(cachedIndex+1);
@@ -151,10 +151,10 @@ self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:num
    }else if(prefixMatches){
     cache=await updateCache(draws,cached,poolSize,budget,sourceSha256);cacheStatus="updated";
    }else{
-    cache=await buildInitialCache(draws,poolSize,budget,sourceSha256);cacheStatus="initialized";
+    throw new Error("La caché V5 no coincide con el historial actual. Se canceló la reconstrucción histórica para proteger el navegador.");
    }
   }else{
-   cache=await buildInitialCache(draws,poolSize,budget,sourceSha256);cacheStatus="initialized";
+   throw new Error("No existe una caché V5 compatible. La inicialización histórica debe prepararse fuera del navegador.");
   }
   self.postMessage({type:"success",report:reportFromCache(cache),cache,cacheStatus});
  }catch(error){
