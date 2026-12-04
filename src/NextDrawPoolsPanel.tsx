@@ -3,6 +3,15 @@ import HybridV5Panel from "./HybridV5Panel";
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
 
+class V5ErrorBoundary extends React.Component<{onClose:()=>void;children:React.ReactNode},{hasError:boolean}>{
+ constructor(props:{onClose:()=>void;children:React.ReactNode}){super(props);this.state={hasError:false};}
+ static getDerivedStateFromError(){return {hasError:true};}
+ render(){
+  if(this.state.hasError)return <div className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-950 p-4"><div className="w-full max-w-lg rounded-xl border border-rose-800/60 bg-slate-900 p-5"><h2 className="text-base font-bold text-rose-200">V5 se detuvo de forma segura</h2><p className="mt-2 text-sm text-slate-300">Se produjo un error al mostrar el módulo. El resto del dashboard permanece protegido; no se reconstruyó el histórico.</p><button onClick={this.props.onClose} className="mt-4 rounded-lg border border-slate-600 px-4 py-2 text-sm text-white">Cerrar V5</button></div></div>;
+  return this.props.children;
+ }
+}
+
 export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}:{draws:PoolDraw[];sourceVerified:boolean;snapshotSha256?:string}){
  const [showV5,setShowV5]=useState(false);
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
