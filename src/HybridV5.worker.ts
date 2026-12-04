@@ -106,7 +106,7 @@ async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:numbe
  const cachedIndex=draws.findIndex(draw=>draw.drawId===cache.latestDrawId);
  if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) return buildInitialCache(draws,poolSize,budget,sourceSha256);
  const prefixFingerprint=await fingerprintDraws(draws.slice(0,cachedIndex+1));
- if(prefixFingerprint!==cache.datasetFingerprint) return buildInitialCache(draws,poolSize,budget);
+ if(prefixFingerprint!==cache.datasetFingerprint) return buildInitialCache(draws,poolSize,budget,sourceSha256);
  const pending=draws.slice(cachedIndex+1);
  if(!pending.length)return cache;
  let baselineRows=cache.baselineRows.slice();
@@ -154,7 +154,7 @@ self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:num
     cache=await buildInitialCache(draws,poolSize,budget,sourceSha256);cacheStatus="initialized";
    }
   }else{
-   cache=await buildInitialCache(draws,poolSize,budget);cacheStatus="initialized";
+   cache=await buildInitialCache(draws,poolSize,budget,sourceSha256);cacheStatus="initialized";
   }
   self.postMessage({type:"success",report:reportFromCache(cache),cache,cacheStatus});
  }catch(error){
