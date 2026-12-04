@@ -4,7 +4,10 @@ on:
   push:
     branches: [research-core-v1]
     paths:
-      - 'src/**'
+      - 'src/research/**'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/MotorsStrategyPanel.tsx'
+      - 'src/research-core.ts'
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
