@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from "react";
-import HybridV5Panel,{HybridV5CacheUpdater} from "./HybridV5Panel";
+import HybridV5Panel from "./HybridV5Panel";
 
 type PoolDraw={drawId:number;date?:string;digits:number[]};
 
@@ -8,7 +8,6 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
  const sorted=useMemo(()=>[...draws].sort((a,b)=>a.drawId-b.drawId),[draws]);
  const latest=sorted.at(-1);
  return <>
-  <HybridV5CacheUpdater draws={draws} poolSize={3} budget={5} enabled={sourceVerified} snapshotSha256={snapshotSha256}/>
   <section className="flex h-full min-h-0 flex-col gap-3 overflow-hidden rounded-2xl border border-cyan-800/50 bg-slate-900/50 p-3 md:p-4">
   <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 pb-3">
    <div className="min-w-0">
