@@ -1,7 +1,13 @@
 import {buildV4Report} from "./HybridV4Panel";
 type Draw={drawId:number;date?:string;digits:number[]};
 type CorrectionConfig={window:number;priorStrength:number};
-type Row={drawId:number;result:string;actual:number[];rankings:number[][];candidates:number[][];hits:number};
+type BaseRow={drawId:number;result:string;actual:number[];rankings:number[][]};
+type Row=BaseRow&{candidates:number[][];hits:number};
+type Cache={
+ schemaVersion:2;poolSize:number;budget:number;latestDrawId:number;datasetCount:number;datasetFingerprint:string;
+ baselineRows:BaseRow[];correctedRecent:Row[];calibration:number[][][];blockCount:number;
+ latest:{drawId:number;digits:number[]};nextDraw:number;forecast:number[][];forecastRankings:number[][];
+};
 const POSITIONS=[0,1,2,3,4];
 const CONFIG:CorrectionConfig[]=[
  {window:100,priorStrength:20},
@@ -10,8 +16,14 @@ const CONFIG:CorrectionConfig[]=[
  {window:1000,priorStrength:20},
  {window:100,priorStrength:5}
 ];
+const TRAINING_WINDOW=1000;
+const RECENT_WINDOW=30;
 const BLOCK_SIZE=40;
-function calibrate(rows:Row[],position:number,config:CorrectionConfig){
+const options={includeR5Diagnostics:false,includeExtendedComparison:false};
+function compactRow(row:any):BaseRow{
+ return {drawId:row.drawId,result:row.result,actual:row.actual.slice(),rankings:row.rankings.map((ranking:number[])=>ranking.slice())};
+}
+function buildCalibration(rows:BaseRow[],position:number,config:CorrectionConfig):number[][]{
  const train=rows.slice(-config.window);
  if(train.length!==config.window)throw new Error("Historial insuficiente para calibrar R"+(position+1));
  const opportunities=Array.from({length:10},()=>Array(10).fill(0));
@@ -19,44 +31,129 @@ function calibrate(rows:Row[],position:number,config:CorrectionConfig){
  const base=Array(10).fill(0);
  for(const row of train){
   const actual=row.actual[position];base[actual]++;
-  for(let digit=0;digit<10;digit++){
-   const rank=row.rankings[position].indexOf(digit);
-   if(rank>=0){opportunities[digit][rank]++;if(actual===digit)hits[digit][rank]++;}
+  for(let rank=0;rank<10;rank++){
+   const digit=row.rankings[position][rank];
+   opportunities[digit][rank]++;
+   if(actual===digit)hits[digit][rank]++;
   }
  }
- return (ranking:number[])=>ranking.map((digit,index)=>({
-  digit,index,
-  score:(hits[digit][index]+config.priorStrength*(base[digit]/config.window))/(opportunities[digit][index]+config.priorStrength)
- })).sort((a,b)=>b.score-a.score||a.index-b.index||a.digit-b.digit).map(x=>x.digit);
+ return Array.from({length:10},(_,digit)=>Array.from({length:10},(_,rank)=>
+  (hits[digit][rank]+config.priorStrength*(base[digit]/config.window))/(opportunities[digit][rank]+config.priorStrength)
+ ));
 }
-function applyBlockCorrection(rows:Row[],start:number):number[][][]{
- const block=rows.slice(start,start+BLOCK_SIZE);
- return block.map(row=>POSITIONS.map(position=>calibrate(rows.slice(start-CONFIG[position].window,start),position,CONFIG[position])(row.rankings[position])));
+function buildAllCalibrations(rows:BaseRow[]):number[][][]{
+ return POSITIONS.map(position=>buildCalibration(rows,position,CONFIG[position]));
 }
-function buildV5Report(draws:Draw[],poolSize:number,budget:number){
- const base=buildV4Report(draws,poolSize,budget,1040,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
- if(!base||!base.forecastRankings||base.backtest.length<1040)return null;
- const rows=base.backtest as Row[];
- const corrected:Row[]=[];
- for(let start=1000;start+BLOCK_SIZE<=rows.length;start+=BLOCK_SIZE){
-  const ranked=applyBlockCorrection(rows,start);
-  for(let offset=0;offset<ranked.length;offset++){
-   const source=rows[start+offset]!,rankings=ranked[offset],candidates=ranked[offset].map(x=>x.slice(0,5));
-   corrected.push({...source,rankings,candidates,hits:candidates.filter((pool,p)=>pool.includes(source.actual[p])).length});
-  }
+function applyCalibration(ranking:number[],scores:number[][]):number[]{
+ return ranking.map((digit,index)=>({digit,index,score:scores[digit][index]}))
+  .sort((a,b)=>b.score-a.score||a.index-b.index||a.digit-b.digit).map(x=>x.digit);
+}
+function correctRow(source:BaseRow,calibration:number[][][]):Row{
+ const rankings=POSITIONS.map(position=>applyCalibration(source.rankings[position],calibration[position]));
+ const candidates=rankings.map(ranking=>ranking.slice(0,5));
+ return {...source,rankings,candidates,hits:candidates.filter((pool,p)=>pool.includes(source.actual[p])).length};
+}
+function reportFromCache(cache:Cache){
+ const recent=cache.correctedRecent;
+ return {
+  latest:cache.latest,nextDraw:cache.nextDraw,forecast:cache.forecast,forecastRankings:cache.forecastRankings,
+  correctedRecent:recent,evaluated:recent.length,firstDraw:recent[0]?.drawId,lastDraw:recent.at(-1)?.drawId,config:CONFIG
+ };
+}
+async function fingerprintDraws(draws:Draw[]):Promise<string>{
+ const canonical=draws.map(draw=>[draw.drawId,draw.digits.join(""),draw.date??""].join("|")).join("\n")+"\n";
+ const bytes=new TextEncoder().encode(canonical);
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest)).map(value=>value.toString(16).padStart(2,"0")).join("");
+}
+function validCache(cache:any,poolSize:number,budget:number):cache is Cache{
+ return !!cache&&cache.schemaVersion===2&&cache.poolSize===poolSize&&cache.budget===budget&&
+  Number.isInteger(cache.latestDrawId)&&Number.isInteger(cache.datasetCount)&&
+  Array.isArray(cache.baselineRows)&&cache.baselineRows.length===TRAINING_WINDOW&&
+  Array.isArray(cache.correctedRecent)&&cache.correctedRecent.length<=RECENT_WINDOW&&
+  Array.isArray(cache.calibration)&&cache.calibration.length===5&&
+  Number.isInteger(cache.blockCount)&&cache.blockCount>=0&&cache.blockCount<BLOCK_SIZE&&
+  Array.isArray(cache.forecast)&&cache.forecast.length===5&&
+  Array.isArray(cache.forecastRankings)&&cache.forecastRankings.length===5&&
+  typeof cache.datasetFingerprint==="string";
+}
+function createCache(base:any,baselineRows:BaseRow[],correctedRecent:Row[],calibration:number[][][],blockCount:number,poolSize:number,budget:number,datasetFingerprint:string, datasetCount:number):Cache{
+ const forecastRankings=POSITIONS.map(position=>applyCalibration(base.forecastRankings[position],calibration[position]));
+ return {
+  schemaVersion:2,poolSize,budget,latestDrawId:base.latest.drawId,datasetCount,datasetFingerprint,
+  baselineRows:baselineRows.slice(-TRAINING_WINDOW),correctedRecent:correctedRecent.slice(-RECENT_WINDOW),
+  calibration,blockCount,latest:base.latest,nextDraw:base.nextDraw,forecastRankings,
+  forecast:forecastRankings.map(ranking=>ranking.slice(0,5))
+ };
+}
+async function buildInitialCache(draws:Draw[],poolSize:number,budget:number):Promise<Cache>{
+ const base=buildV4Report(draws,poolSize,budget,TRAINING_WINDOW+RECENT_WINDOW,options) as any;
+ if(!base||!Array.isArray(base.backtest)||base.backtest.length<TRAINING_WINDOW+RECENT_WINDOW){
+  throw new Error("Se requieren al menos 1,030 sorteos evaluables para inicializar la ventana V5.");
  }
- const latestTrain=rows.slice(-1000);
- const forecastRankings=POSITIONS.map(position=>calibrate(latestTrain,position,CONFIG[position])(base.forecastRankings[position]));
- const forecast=forecastRankings.map(r=>r.slice(0,5));
- const baselineRecent=rows.slice(-30),correctedRecent=corrected.slice(-30);
- const countIntegral=(items:Row[])=>items.filter(row=>row.rankings.every((ranking,p)=>ranking.slice(0,5).includes(row.actual[p]))).length;
- const baselineByPosition=POSITIONS.map(p=>baselineRecent.filter(r=>r.candidates[p].includes(r.actual[p])).length);
- const correctedByPosition=POSITIONS.map(p=>correctedRecent.filter(r=>r.candidates[p].includes(r.actual[p])).length);
- return {latest:base.latest,nextDraw:base.nextDraw,forecast,forecastRankings,baselineRecent,correctedRecent,baselineByPosition,correctedByPosition,baselineHits:baselineByPosition.reduce((a,b)=>a+b,0),correctedHits:correctedByPosition.reduce((a,b)=>a+b,0),baselineIntegral:countIntegral(baselineRecent),correctedIntegral:countIntegral(correctedRecent),evaluated:corrected.length,firstDraw:corrected[0]?.drawId,lastDraw:corrected.at(-1)?.drawId,config:CONFIG};
+ const baselineRows:BaseRow[]=base.backtest.map(compactRow);
+ const training=baselineRows.slice(0,TRAINING_WINDOW);
+ const calibration=buildAllCalibrations(training);
+ const correctedRecent=baselineRows.slice(TRAINING_WINDOW).map(row=>correctRow(row,calibration));
+ const fingerprint=await fingerprintDraws(draws);
+ return createCache(base,baselineRows,correctedRecent,calibration,correctedRecent.length%BLOCK_SIZE,poolSize,budget,fingerprint,draws.length);
 }
-self.onmessage=(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number}>)=>{try{
- const quick=buildV4Report(event.data.draws,event.data.poolSize,event.data.budget,20,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
- if(quick && Array.isArray(quick.forecast) && quick.latest && typeof quick.nextDraw==="number") self.postMessage({type:"preview",preview:{latest:quick.latest,nextDraw:quick.nextDraw,forecast:quick.forecast}});
- const report=buildV5Report(event.data.draws,event.data.poolSize,event.data.budget);
- self.postMessage({type:"success",report});
-}catch(error){self.postMessage({type:"error",message:error instanceof Error?error.message:"Error al calcular V5"});}};
+async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:number):Promise<Cache>{
+ const cachedIndex=draws.findIndex(draw=>draw.drawId===cache.latestDrawId);
+ if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) return buildInitialCache(draws,poolSize,budget);
+ const prefixFingerprint=await fingerprintDraws(draws.slice(0,cachedIndex+1));
+ if(prefixFingerprint!==cache.datasetFingerprint) return buildInitialCache(draws,poolSize,budget);
+ const pending=draws.slice(cachedIndex+1);
+ if(!pending.length)return cache;
+ let baselineRows=cache.baselineRows.slice();
+ let correctedRecent=cache.correctedRecent.slice();
+ let calibration=cache.calibration.map(position=>position.map(row=>row.slice()));
+ let blockCount=cache.blockCount;
+ let latestBase:any=null;
+ for(const target of pending){
+  const prefix=draws.filter(draw=>draw.drawId<=target.drawId);
+  const base=buildV4Report(prefix,poolSize,budget,1,options) as any;
+  if(!base||!Array.isArray(base.backtest)||base.backtest.length!==1){
+   throw new Error("No se pudo generar el ranking base del nuevo concurso #"+target.drawId+".");
+  }
+  const baseline=compactRow(base.backtest[0]);
+  correctedRecent.push(correctRow(baseline,calibration));
+  if(correctedRecent.length>RECENT_WINDOW)correctedRecent=correctedRecent.slice(-RECENT_WINDOW);
+  baselineRows.push(baseline);
+  if(baselineRows.length>TRAINING_WINDOW)baselineRows=baselineRows.slice(-TRAINING_WINDOW);
+  blockCount++;
+  if(blockCount===BLOCK_SIZE){
+   calibration=buildAllCalibrations(baselineRows);
+   blockCount=0;
+  }
+  latestBase=base;
+ }
+ if(!latestBase)throw new Error("No se detectaron sorteos nuevos para actualizar V5.");
+ const fingerprint=await fingerprintDraws(draws);
+ return createCache(latestBase,baselineRows,correctedRecent,calibration,blockCount,poolSize,budget,fingerprint,draws.length);
+}
+self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:number;cache?:unknown}>)=>{
+ try{
+  const draws=[...event.data.draws].sort((a,b)=>a.drawId-b.drawId);
+  const poolSize=event.data.poolSize,budget=event.data.budget;
+  const cached=event.data.cache;
+  let cache:Cache,cacheStatus:"loaded"|"updated"|"initialized";
+  if(validCache(cached,poolSize,budget)){
+   const cachedIndex=draws.findIndex(draw=>draw.drawId===cached.latestDrawId);
+   const prefixMatches=cachedIndex>=0&&cachedIndex+1===cached.datasetCount&&
+    await fingerprintDraws(draws.slice(0,cachedIndex+1))===cached.datasetFingerprint;
+   if(prefixMatches&&cachedIndex===draws.length-1){
+    cache=cached;cacheStatus="loaded";
+   }else if(prefixMatches){
+    cache=await updateCache(draws,cached,poolSize,budget);cacheStatus="updated";
+   }else{
+    cache=await buildInitialCache(draws,poolSize,budget);cacheStatus="initialized";
+   }
+  }else{
+   cache=await buildInitialCache(draws,poolSize,budget);cacheStatus="initialized";
+  }
+  self.postMessage({type:"success",report:reportFromCache(cache),cache,cacheStatus});
+ }catch(error){
+  self.postMessage({type:"error",message:error instanceof Error?error.message:"Error al actualizar la ventana V5"});
+ }
+};
