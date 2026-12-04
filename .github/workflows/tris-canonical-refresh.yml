@@ -1,4 +1,5 @@
 name: TRIS canonical refresh
+# Lightweight data-only job; deliberately separate from historical research and site deployment.
 
 on:
   push:
