@@ -3,8 +3,19 @@ name: Deploy TRIS main and research preview
 on:
   push:
     branches: ["main", "research-core-v1"]
-  schedule:
-    - cron: '0 */6 * * *'
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'assets/**'
+      - 'public/data/canonical/**'
+      - 'data/canonical/**'
+      - 'public/assets/**'
+      - 'public/favicon*'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.*'
+      - 'tsconfig.json'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,55 +26,9 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  pair-triple-stability:
-    if: github.ref == 'refs/heads/research-core-v1' && github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout research branch
-        uses: actions/checkout@v4
-        with:
-          ref: research-core-v1
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install research dependencies
-        run: npm install
-      - name: Evaluate rolling-origin positional stability
-        run: npm run research:pair-triple-stability -- data/canonical/Tris.csv
-      - name: Upload stability report
-        uses: actions/upload-artifact@v4
-        with:
-          name: tris-pair-triple-stability
-          path: reports/pair-triple-stability/
-          if-no-files-found: error
-
-  rank-position-correction:
-    if: github.ref == 'refs/heads/research-core-v1' && github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout research branch
-        uses: actions/checkout@v4
-        with:
-          ref: research-core-v1
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install research dependencies
-        run: npm install
-      - name: Evaluate V4 rank-position efficacy and correction
-        run: npm run research:rank-position-correction -- data/canonical/Tris.csv
-      - name: Upload rank-position correction report
-        uses: actions/upload-artifact@v4
-        with:
-          name: tris-rank-position-correction
-          path: reports/rank-position-correction/
-          if-no-files-found: error
-
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
