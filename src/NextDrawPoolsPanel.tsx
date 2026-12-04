@@ -37,6 +37,6 @@ export default function NextDrawPoolsPanel({draws,sourceVerified,snapshotSha256}
    <span>Algoritmo V5 · acceso único</span>
   </footer>
  </section>
-  {showV5&&<HybridV5Panel draws={sorted} poolSize={3} budget={5} snapshotSha256={snapshotSha256} onClose={()=>setShowV5(false)}/>}
+  {showV5&&<V5ErrorBoundary onClose={()=>setShowV5(false)}><HybridV5Panel draws={sorted} poolSize={3} budget={5} snapshotSha256={snapshotSha256} onClose={()=>setShowV5(false)}/></V5ErrorBoundary>}
  </>;
 }
