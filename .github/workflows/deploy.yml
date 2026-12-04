@@ -83,10 +83,27 @@ jobs:
         working-directory: research-preview-source
         run: npm run build
 
-      - name: Assemble Pages site without replacing production root
+      - name: Assemble research preview with root-level entry point
         run: |
+          set -euo pipefail
           mkdir -p main-source/dist/research-preview
           cp -a research-preview-source/dist/. main-source/dist/research-preview/
+          # Keep the conventional subdirectory URL and add a root-level entry
+          # point so Pages can serve the preview independently of directory routing.
+          rm -rf main-source/dist/research-preview-static
+          mkdir -p main-source/dist/research-preview-static
+          cp -a research-preview-source/dist/. main-source/dist/research-preview-static/
+          cp research-preview-source/dist/index.html main-source/dist/research-preview.html
+          sed -i 's#<head>#<head>\n    <base href="./research-preview-static/">#' main-source/dist/research-preview.html
+          touch main-source/dist/.nojekyll
+          test -s main-source/dist/index.html
+          test -s main-source/dist/research-preview/index.html
+          test -s main-source/dist/research-preview.html
+          test -d main-source/dist/research-preview-static/assets
+          echo "Verified Pages entries:"
+          find main-source/dist -maxdepth 2 -name 'index.html' -o -name 'research-preview.html' | sort
+          echo "Research preview root entry:"
+          grep -E '<base href=|<script|stylesheet' main-source/dist/research-preview.html | head -10
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
