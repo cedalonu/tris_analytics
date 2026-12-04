@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-03T23:37:52.746Z",
+  "generatedAt": "2026-12-04T01:43:40.925Z",
   "source": "Tris.csv",
-  "sourceSha256": "5aa60af980d523c9191e6008dd17f77f3b9c4457de3ca7480938c140a6aba303",
+  "sourceSha256": "1bd7b9fa95d1a771ab9b408b883b18df953d844deedd60102d61b046df5be0cb",
   "method": "tris-joint-positional-interactions-independent-circular-shift-v1",
   "parameters": {
     "firstTargetDrawId": 36998,
