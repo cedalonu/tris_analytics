@@ -106,7 +106,7 @@ async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:numbe
  const cachedIndex=draws.findIndex(draw=>draw.drawId===cache.latestDrawId);
  if(cachedIndex<0||cachedIndex+1!==cache.datasetCount) throw new Error("La caché V5 no coincide con el historial actual. Se canceló la reconstrucción histórica para proteger el navegador.");
  const prefixFingerprint=await fingerprintDraws(draws.slice(0,cachedIndex+1));
- if(prefixFingerprint!==cache.datasetFingerprint) return buildInitialCache(draws,poolSize,budget,sourceSha256);
+ if(prefixFingerprint!==cache.datasetFingerprint) throw new Error("El historial previo a la caché cambió. Se canceló la reconstrucción histórica para proteger el navegador.");
  const pending=draws.slice(cachedIndex+1);
  if(!pending.length)return cache;
  let baselineRows=cache.baselineRows.slice();
