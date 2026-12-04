@@ -1,8 +1,6 @@
 name: TRIS live prospective cycle
 
 on:
-  push:
-    branches: [research-core-v1]
   schedule:
     # Revisa Pakin cada hora; captura las cinco actualizaciones diarias sin depender de commits.
     - cron: '25 * * * *'
