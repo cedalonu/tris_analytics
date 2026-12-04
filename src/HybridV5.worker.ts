@@ -87,16 +87,20 @@ function createCache(base:any,baselineRows:BaseRow[],correctedRecent:Row[],calib
  };
 }
 async function buildInitialCache(draws:Draw[],poolSize:number,budget:number):Promise<Cache>{
- const base=buildV4Report(draws,poolSize,budget,TRAINING_WINDOW+RECENT_WINDOW,options) as any;
- if(!base||!Array.isArray(base.backtest)||base.backtest.length<TRAINING_WINDOW+RECENT_WINDOW){
-  throw new Error("Se requieren al menos 1,030 sorteos evaluables para inicializar la ventana V5.");
+ const bootstrapWindow=TRAINING_WINDOW+BLOCK_SIZE;
+ const base=buildV4Report(draws,poolSize,budget,bootstrapWindow,options) as any;
+ if(!base||!Array.isArray(base.backtest)||base.backtest.length<bootstrapWindow){
+  throw new Error("Se requieren al menos 1,040 sorteos evaluables para inicializar la ventana V5.");
  }
- const baselineRows:BaseRow[]=base.backtest.map(compactRow);
- const training=baselineRows.slice(0,TRAINING_WINDOW);
- const calibration=buildAllCalibrations(training);
- const correctedRecent=baselineRows.slice(TRAINING_WINDOW).map(row=>correctRow(row,calibration));
+ const allBaselineRows:BaseRow[]=base.backtest.map(compactRow);
+ const firstBlockTraining=allBaselineRows.slice(0,TRAINING_WINDOW);
+ const firstBlockCalibration=buildAllCalibrations(firstBlockTraining);
+ const correctedBlock=allBaselineRows.slice(TRAINING_WINDOW).map(row=>correctRow(row,firstBlockCalibration));
+ const correctedRecent=correctedBlock.slice(-RECENT_WINDOW);
+ const baselineRows=allBaselineRows.slice(-TRAINING_WINDOW);
+ const nextBlockCalibration=buildAllCalibrations(baselineRows);
  const fingerprint=await fingerprintDraws(draws);
- return createCache(base,baselineRows,correctedRecent,calibration,correctedRecent.length%BLOCK_SIZE,poolSize,budget,fingerprint,draws.length);
+ return createCache(base,baselineRows,correctedRecent,nextBlockCalibration,0,poolSize,budget,fingerprint,draws.length);
 }
 async function updateCache(draws:Draw[],cache:Cache,poolSize:number,budget:number):Promise<Cache>{
  const cachedIndex=draws.findIndex(draw=>draw.drawId===cache.latestDrawId);
