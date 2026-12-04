@@ -147,7 +147,7 @@ self.onmessage=async(event:MessageEvent<{draws:Draw[];poolSize:number;budget:num
    const prefixMatches=cachedIndex>=0&&cachedIndex+1===cached.datasetCount&&
     await fingerprintDraws(draws.slice(0,cachedIndex+1))===cached.datasetFingerprint;
    if(prefixMatches&&cachedIndex===draws.length-1){
-    cache=cached;cacheStatus="loaded";
+    cache={...cached,sourceSha256};cacheStatus="loaded";
    }else if(prefixMatches){
     cache=await updateCache(draws,cached,poolSize,budget,sourceSha256);cacheStatus="updated";
    }else{
