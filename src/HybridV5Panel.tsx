@@ -65,6 +65,10 @@ function ensureV5Cache(draws:Draw[],poolSize:number,budget:number,sourceSha256?:
 export function HybridV5CacheUpdater({draws,poolSize=3,budget=5,enabled=false,snapshotSha256}:{draws:Draw[];poolSize?:number;budget?:number;enabled?:boolean;snapshotSha256?:string}){
  useEffect(()=>{
   if(!enabled||!draws.length)return;
+  // Nunca inicializar los 1,040 rankings históricos durante el arranque de la app.
+  // En segundo plano solo se actualiza una ventana que ya fue creada desde V5.
+  const existing=readCache();
+  if(!existing||existing.schemaVersion!==2)return;
   void ensureV5Cache(draws,poolSize,budget,snapshotSha256).catch(()=>{});
  },[draws,poolSize,budget,enabled,snapshotSha256]);
  return null;
