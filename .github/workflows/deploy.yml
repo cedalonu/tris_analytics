@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   pair-triple-stability:
-    if: github.ref == 'refs/heads/research-core-v1'
+    if: github.ref == 'refs/heads/research-core-v1' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout research branch
@@ -42,7 +42,7 @@ jobs:
           if-no-files-found: error
 
   rank-position-correction:
-    if: github.ref == 'refs/heads/research-core-v1'
+    if: github.ref == 'refs/heads/research-core-v1' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout research branch
