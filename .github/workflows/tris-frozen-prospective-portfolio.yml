@@ -3,6 +3,15 @@ name: TRIS frozen prospective portfolio
 on:
   push:
     branches: [research-core-v1]
+    paths:
+      - 'src/research/**'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/MotorsStrategyPanel.tsx'
+      - 'scripts/**'
+      - 'data/canonical/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/tris-frozen-prospective-portfolio.yml'
   workflow_dispatch:
 
 permissions:
