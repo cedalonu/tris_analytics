@@ -448,6 +448,7 @@ import { mapCanonicalDrawsToApp } from './research/canonical-tris-app-adapter';
 import ResearchDashboard from './ResearchDashboard';
 import IntuitionDashboard from './IntuitionDashboard';
 import NextDrawPoolsPanel from './NextDrawPoolsPanel';
+import { HybridV5CacheUpdater } from './HybridV5Panel';
 import { buildResearchPool, type Digit, type ResearchPoolMethod } from './research-core';
 import { calculateLegacyPools } from './research/legacy-pool-engine';
 
@@ -1466,6 +1467,7 @@ export default function App() {
     const [showIntuitionDashboard, setShowIntuitionDashboard] = useState(false);
     const [showNextDrawDashboard, setShowNextDrawDashboard] = useState(false);
     const [allDraws, setAllDraws] = useState<Draw[]>([]);
+    const v5Draws = useMemo(() => allDraws.map(d => ({ drawId: d.num, date: d.date, digits: d.win })), [allDraws]);
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [sorteos, setSorteos] = useState<Draw[]>([]);
     const [pools, setPools] = useState<any[]>([]);
@@ -1930,9 +1932,10 @@ export default function App() {
 
     return (
         <div className="bg-[#0a0a0a] text-[#e8e8e8] min-h-screen font-sans selection:bg-[#7c4dff] selection:text-white pb-12">
+            <HybridV5CacheUpdater draws={v5Draws} poolSize={3} budget={5} enabled={!!canonicalInfo} snapshotSha256={canonicalInfo?.sha256}/>
             {showResearchDashboard && <ResearchDashboard onBack={() => setShowResearchDashboard(false)} onOpenIntuition={() => { setShowResearchDashboard(false); setShowIntuitionDashboard(true); }} />}
             {showIntuitionDashboard && <IntuitionDashboard draws={allDraws} onBack={() => setShowIntuitionDashboard(false)} onOpenResearch={() => { setShowIntuitionDashboard(false); setShowResearchDashboard(true); }} />}
-            {showNextDrawDashboard && <div className="min-h-screen bg-[#0a0a0a] p-3 md:p-6"><div className="mx-auto max-w-[1200px]"><button onClick={() => setShowNextDrawDashboard(false)} className="mb-4 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20">← Volver a la página principal</button><NextDrawPoolsPanel draws={allDraws.map(d => ({drawId:d.num,date:d.date,digits:d.win}))} sourceVerified={!!canonicalInfo} snapshotSha256={canonicalInfo?.sha256}/></div></div>}
+            {showNextDrawDashboard && <div className="min-h-screen bg-[#0a0a0a] p-3 md:p-6"><div className="mx-auto max-w-[1200px]"><button onClick={() => setShowNextDrawDashboard(false)} className="mb-4 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20">← Volver a la página principal</button><NextDrawPoolsPanel draws={v5Draws} sourceVerified={!!canonicalInfo} snapshotSha256={canonicalInfo?.sha256}/></div></div>}
 
             {!showNextDrawDashboard && <>
             {loading ? (
