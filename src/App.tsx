@@ -157,7 +157,7 @@ function ComparativaPopoutModal({
         return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
     });
     const rowNumbers = filteredRows.map(row => {
-        let candidates = getComparativaCellNumbers(row, drawNum, allDraws).candidates;
+        let candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
         if ((row.family === 'opt1' || row.family === 'opt2') && !isNext && !isOptDiagonal(row, drawIdx)) {
             const sourceDraw = comparativaDraws[row.optIdx ?? -1];
             const targetSize = row.family === 'opt1' ? 1 : 2;
@@ -282,6 +282,18 @@ function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraw
     }
     const top1 = getComparativaRowSet(row, drawNum, allDraws);
     return { pred5: top1, candidates: top1.map(d => [d]) };
+}
+
+const comparativaCellNumbersCache = new WeakMap<Draw[], Map<string, { pred5: number[]; candidates: number[][] }>>();
+function getCachedComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraws: Draw[]): { pred5: number[]; candidates: number[][] } {
+    let cache = comparativaCellNumbersCache.get(allDraws);
+    if (!cache) { cache = new Map(); comparativaCellNumbersCache.set(allDraws, cache); }
+    const key = `${row.label}:${row.optIdx ?? ''}:${drawNum}`;
+    const found = cache.get(key);
+    if (found) return found;
+    const value = getComparativaCellNumbers(row, drawNum, allDraws);
+    cache.set(key, value);
+    return value;
 }
 
 // Predicción de una fila Opt. en un sorteo concreto: recomputa la
@@ -4010,6 +4022,17 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
     }
     return rows;
 }
+const comparativaRowsCache = new WeakMap<Draw[], Map<string, ComparativaRow[]>>();
+function getCachedComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[] {
+    let cache = comparativaRowsCache.get(allDraws);
+    if (!cache) { cache = new Map(); comparativaRowsCache.set(allDraws, cache); }
+    const key = draws.join(',');
+    const found = cache.get(key);
+    if (found) return found;
+    const rows = getComparativaRows(draws, allDraws);
+    cache.set(key, rows);
+    return rows;
+}
 type ComparativaSort = { key: string; dir: 'asc' | 'desc' } | null;
 function toggleComparativaSort(prev: ComparativaSort, key: string, defaultDir: 'asc' | 'desc'): ComparativaSort {
     if (prev && prev.key === key) return { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' };
@@ -4283,7 +4306,12 @@ function getOptimalPredictiveNumbers(drawNum: number, allDraws: Draw[], targetSi
     const preds = getPoolsForDrawAllPos(allDraws, drawNum, 6);
     return preds.map(pr => (pr.final || [])[0] ?? -1).slice(0, 5);
 }
+const guruScoreCache = new WeakMap<Draw[], Map<string, number>>();
 function getGuruScore(r: ComparativaRow, allDraws: Draw[], draws: number[]): number {
+    let cache = guruScoreCache.get(allDraws);
+    if (!cache) { cache = new Map(); guruScoreCache.set(allDraws, cache); }
+    const cached = cache.get(r.label);
+    if (cached !== undefined) return cached;
     let score = 0;
     draws.forEach(dNum => {
         const drawObj = allDraws.find(d => d.num === dNum);
@@ -4298,6 +4326,7 @@ function getGuruScore(r: ComparativaRow, allDraws: Draw[], draws: number[]): num
         score += hits * 2;
         score += (hits / Math.max(1, r.avgNums)) * 20;
     });
+    cache.set(r.label, score);
     return score;
 }
 // Resumen: [k, promBase, promPm1, coberturaPm1, pct>=3 (±1), pct>=4 (±1)]
@@ -7303,7 +7332,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         });
     };
-    const baseComparativaRows = useMemo(() => getComparativaRows(COMPARATIVA_DRAWS, allDraws), [allDraws]);
+    const baseComparativaRows = useMemo(() => activeTab === 'comparativa' ? getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws) : [], [activeTab, allDraws, COMPARATIVA_DRAWS]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
