@@ -372,7 +372,7 @@ function ComparativaCellModal({
         setGeminiPred(null);
         setGeminiError(null);
         if (!cell || !row || row.family !== 'gemini') { setGeminiComputing(false); return; }
-        const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
+        const mm = row.label.match(/Gemini (\d+)(['\u2032])?/);
         if (!mm) { setGeminiComputing(false); return; }
         const k = Number(mm[1]);
         const isPm1 = !!mm[2];
@@ -4035,7 +4035,7 @@ function getComparativaRowSetForDraw(label: string, drawNum: number, allDraws: D
     if (label.startsWith('Gemini')) {
         const cached = getCachedGeminiGroups(allDraws, drawNum);
         if (cached) {
-            const mm = label.match(/Gemini (\d+)(')?/);
+            const mm = label.match(/Gemini (\d+)(['\u2032])?/);
             if (!mm) return [];
             const groups = cached[Number(mm[1])];
             return groups ? groups.map(group => group[0] ?? -1) : [];
@@ -7396,7 +7396,7 @@ ${breakdownRows30.slice(20).join('\n')}
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
         const cached = getCachedGeminiGroups(allDraws, nextDrawNum);
-        const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
+        const mm = row.label.match(/Gemini (\d+)(['\u2032])?/);
         const k = mm ? Number(mm[1]) : 0;
         const groups = cached?.[k];
         const candidates = groups ? (mm?.[2] ? geminiExpandPm1(groups) : groups) : null;
@@ -8953,13 +8953,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {false ? (
-                                                <tr>
-                                                    <td colSpan={35} className="py-12 text-center text-[#00e5ff] text-[11px] font-bold">
-                                                        ⏳ Cargando visualizaciones y datos comparativos...
-                                                    </td>
-                                                </tr>
-                                            ) : (() => {
+                                            {(() => {
                                                 let rows = comparativaFilter === 'all' ? allComparativaRows : comparativaFilter === 'guru' ? allComparativaRows.filter(r => guruActiveRows[r.label] === true) : allComparativaRows.filter(r => r.family === comparativaFilter);
                                                 if (guruFilterOnly) {
                                                     rows = rows.filter(r => guruActiveRows[r.label] === true);
@@ -9019,7 +9013,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                 setComparativaPopout={setComparativaPopout} 
                                 comparativaDraws={COMPARATIVA_DRAWS} 
                                 allDraws={allDraws} 
-                                getComparativaRows={getComparativaRows} 
+                                comparativaRows={allComparativaRows} 
                                 comparativaFilter={comparativaFilter} 
                                 guruActiveRows={guruActiveRows}
                                 guruFilterOnly={guruFilterOnly}
