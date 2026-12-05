@@ -134,8 +134,8 @@ function ComparativaPopoutModal({
     allDraws,
     getComparativaRows,
     comparativaFilter,
-    comparativaSort,
-    comparativaTop14Freq
+    guruActiveRows,
+    guruFilterOnly
 }: {
     comparativaPopout: number | null;
     setComparativaPopout: (val: number | null) => void;
@@ -143,83 +143,85 @@ function ComparativaPopoutModal({
     allDraws: Draw[];
     getComparativaRows: (draws: number[], allDraws: Draw[]) => ComparativaRow[];
     comparativaFilter: string;
-    comparativaSort: ComparativaSort;
-    comparativaTop14Freq: (topRows: ComparativaRow[], drawNum: number, allDraws: Draw[], draws: number[]) => number[];
+    guruActiveRows: Record<string, boolean>;
+    guruFilterOnly: boolean;
 }) {
     if (comparativaPopout === null) return null;
     const drawNum = comparativaPopout;
-    const drawIdx = comparativaDraws.indexOf(drawNum) !== -1 ? comparativaDraws.indexOf(drawNum) : Math.max(0, comparativaDraws.length - 1);
+    const drawIdx = comparativaDraws.indexOf(drawNum);
     const isNext = drawIdx === comparativaDraws.length - 1 || !allDraws.some(d => d.num === drawNum);
-    const draw = allDraws.find(d => d.num === drawNum);
-    const digits: number[] = draw ? [...draw.digits] : [];
-    // Por posición: dígitos ordenados por score ML (historial de esa posición
-    // antes del sorteo). El top-1 por posición es la predicción "Tesis".
-    const perPosRanked = useMemo(() => {
-        const histIdx = indexOfNum(allDraws, drawNum);
-        const histDraws = histIdx > 0 ? allDraws.slice(0, histIdx) : allDraws;
-        return [0, 1, 2, 3, 4].map(pos => {
-            const pHist = posDraws(histDraws, pos);
-            const scored = Array.from({ length: 10 }, (_, d) => ({ d, sc: getNumberScore(d, pHist) }));
-            scored.sort((a, b) => b.sc - a.sc);
-            return scored;
-        });
-    }, [drawNum, allDraws]);
-    const top1 = perPosRanked.map(r => r[0]?.d ?? -1);
-    const top1Hits = isNext ? null : positionsCorrect(top1, draw!);
-
+    const filteredRows = getComparativaRows(comparativaDraws, allDraws).filter(row => {
+        const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
+            ? guruActiveRows[row.label] === true
+            : row.family === comparativaFilter);
+        return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
+    });
+    const rowNumbers = filteredRows.map(row => {
+        let candidates = getComparativaCellNumbers(row, drawNum, allDraws).candidates;
+        if ((row.family === 'opt1' || row.family === 'opt2') && !isNext && !isOptDiagonal(row, drawIdx)) {
+            const sourceDraw = comparativaDraws[row.optIdx ?? -1];
+            const targetSize = row.family === 'opt1' ? 1 : 2;
+            candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum).map(d => [d]);
+        }
+        return { label: row.label, candidates: candidates.filter(group => group.length > 0) };
+    }).filter(row => row.candidates.length > 0);
+    const positionDigits = Array.from({ length: 5 }, (_, pos) => [...new Set(rowNumbers.flatMap(row => row.candidates[pos] ?? []))].sort((a, b) => a - b));
     return (
         <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] flex items-center justify-center z-50 p-3 overflow-hidden" onClick={() => setComparativaPopout(null)}>
-            <div className="bg-[#121212] border border-[#333] rounded-xl w-full max-w-[560px] max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="bg-[#121212] border border-[#333] rounded-xl w-full max-w-[620px] max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
                 <div className="p-3 bg-[#1a1a1a] border-b border-[#2a2a2a] flex justify-between items-center">
                     <div>
-                        <div className="text-[12px] font-black text-[#ffeb3b]">{isNext ? `Sorteo #${drawNum} — Próximo sorteo` : `Sorteo #${drawNum} — Dígitos por posición (score ML)`}</div>
-                        <div className="text-[9px] text-[#888]">{isNext ? 'Aún sin realizarse' : `Fecha: ${draw?.date ?? ''}`}</div>
+                        <div className="text-[12px] font-black text-[#ffeb3b]">Sorteo #{drawNum} — Números del filtro</div>
+                        <div className="text-[9px] text-[#888]">{isNext ? 'Próximo sorteo · predicciones disponibles' : 'Solo números generados por los métodos actualmente filtrados'} · {rowNumbers.length} métodos con datos</div>
                     </div>
                     <button onClick={() => setComparativaPopout(null)} className="bg-[#2a2a2a] border border-[#555] text-white rounded-full w-7 h-7 flex items-center justify-center cursor-pointer hover:bg-[#333]">×</button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-3 space-y-3">
-                    {isNext ? (
-                        <div className="bg-[#00e5ff] text-black rounded-xl p-2.5 text-center">
-                            <div className="text-[9px] font-black tracking-wide">⏳ PRÓXIMO SORTEO #{drawNum} — AÚN SIN REALIZARSE</div>
-                            <div className="text-[11px] font-bold my-0.5">Sin ganadores todavía. Abajo, los dígitos por posición ordenados por score ML.</div>
+                    {rowNumbers.length === 0 ? (
+                        <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[11px] text-amber-200">
+                            No hay números disponibles para este sorteo dentro del filtro seleccionado.
                         </div>
                     ) : (
                         <>
-                            <div className="bg-[#ffeb3b] text-black rounded-xl p-2.5 text-center">
-                                <div className="text-[9px] font-black tracking-wide">● NÚMERO GANADOR REAL</div>
-                                <div className="flex justify-center gap-1.5 my-1">{digits.map((d, idx) => (
-                                    <span key={idx} className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-black text-[#ffeb3b] font-black text-[16px]">{d}</span>
-                                ))}</div>
+                            <div className="rounded-lg border border-[#333] bg-[#1a1a1a] p-2">
+                                <div className="text-[10px] font-black text-[#00e5ff] mb-2">Unión de números del filtro por posición</div>
+                                <div className="grid grid-cols-5 gap-1">
+                                    {positionDigits.map((digits, pos) => (
+                                        <div key={pos} className="min-w-0">
+                                            <div className="text-[9px] text-[#888] text-center mb-1">R{pos + 1}</div>
+                                            <div className="flex flex-wrap justify-center gap-1">
+                                                {digits.map(d => <span key={d} className="inline-flex items-center justify-center w-6 h-7 rounded bg-[#222] text-[#ffeb3b] text-[13px] font-black">{d}</span>)}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                            <div className="text-[10px] text-[#aaa]">Top-1 por score (Tesis) por posición: <b className="text-[#ffeb3b]">{top1.join('')}</b> → <b className="text-[#ffeb3b]">{top1Hits} de 5</b> posiciones correctas (azar: 0.5)</div>
+                            <div className="space-y-2">
+                                {rowNumbers.map(row => (
+                                    <div key={row.label} className="rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] p-2">
+                                        <div className="text-[10px] font-black text-white mb-1">{row.label}</div>
+                                        <div className="grid grid-cols-5 gap-1">
+                                            {Array.from({ length: 5 }, (_, pos) => (
+                                                <div key={pos} className="min-w-0">
+                                                    <div className="text-[8px] text-[#777] text-center">R{pos + 1}</div>
+                                                    <div className="flex flex-wrap justify-center gap-0.5">
+                                                        {(row.candidates[pos] ?? []).map(d => <span key={d} className="inline-flex items-center justify-center w-5 h-6 rounded bg-[#252525] text-[#ffeb3b] text-[11px] font-black">{d}</span>)}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </>
                     )}
-                    <div>
-                        <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Dígitos por posición ordenados por score ML (de mayor a menor)</div>
-                        <div className="space-y-2">
-                            {perPosRanked.map((ranked, pos) => (
-                                <div key={pos} className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg p-2">
-                                    <div className="text-[10px] font-black text-[#00e5ff] mb-1">Pos {pos + 1}{!isNext ? ` · ganador ${digits[pos]}` : ''}</div>
-                                    <div className="flex flex-wrap gap-1">
-                                        {ranked.map(({ d, sc }) => {
-                                            const isWin = !isNext && digits[pos] === d;
-                                            return (
-                                                <span key={d} className={`inline-flex flex-col items-center justify-center min-w-[44px] min-h-[36px] rounded px-2 py-1 ${isWin ? 'bg-[#ffeb3b] text-black ring-2 ring-white' : 'bg-[#222] text-[#aaa]'}`} title={`Dígito ${d}: Score ${sc.toFixed(1)}${isWin ? ' · GANADOR' : ''}`}>
-                                                    <span className="text-[16px] font-black leading-none">{d}</span>
-                                                    <span className="text-[7.5px] font-bold leading-none opacity-80">{sc.toFixed(0)}</span>
-                                                </span>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="text-[9px] text-[#888] mt-1">Resaltados en amarillo = dígitos ganadores de este sorteo en esa posición. Cada tarjeta muestra el score ML.</div>
-                    </div>
                 </div>
             </div>
         </div>
     );
+}
+function isOptDiagonal(row: ComparativaRow, drawIdx: number): boolean {
+    return row.optIdx !== undefined && row.optIdx === drawIdx;
 }
 
 // Números de una celda de la Comparativa: la predicción Directa 5 (top-1 por
@@ -8876,7 +8878,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                         </tbody>
                                     </table>
                                 </div>
-                                <div className="text-[9px] text-[#888] mt-2">Leyenda: <span className="text-[#69f0ae] font-bold">verde fuerte = 4–5 posiciones correctas</span> · <span className="text-[#ffeb3b] font-bold">amarillo = 2–3 posiciones correctas</span> · gris = 0–1 posición correcta · <span className="text-[#00e5ff] font-bold">borde celeste = el propio sorteo de esa optimización</span>. Prom. = promedio de posiciones correctas por sorteo (azar 0.5); Eficiencia = Prom. / 5 (azar 0.10 por posición). Clic en cualquier encabezado de columna para ordenar las filas por esa columna (segundo clic invierte el orden). Clic en la casilla 🔍 arriba de un sorteo para ver sus ganadores y las frecuencias del top 5 (el encabezado del sorteo sigue ordenando la columna). <b className="text-[#00e5ff]">Clic en una celda para ver los números de esa predicción: candidatos por posición, ganador, posiciones correctas y modalidades.</b> La última columna (⏳) es el próximo sorteo: aún sin posiciones correctas ni orden; su popout muestra las frecuencias del top 5 desplegado para ese sorteo. Los botones de arriba filtran por familia: Recetas, Gemini, Opt. 10, Opt. 14 o Pools. Las filas poolX#N son el pool X con tamaño N, evaluado en cada sorteo con los pools guardados.</div>
+                                <div className="text-[9px] text-[#888] mt-2">Leyenda: <span className="text-[#69f0ae] font-bold">verde fuerte = 4–5 posiciones correctas</span> · <span className="text-[#ffeb3b] font-bold">amarillo = 2–3 posiciones correctas</span> · gris = 0–1 posición correcta · <span className="text-[#00e5ff] font-bold">borde celeste = el propio sorteo de esa optimización</span>. Prom. = promedio de posiciones correctas por sorteo (azar 0.5); Eficiencia = Prom. / 5 (azar 0.10 por posición). Clic en cualquier encabezado de columna para ordenar las filas por esa columna (segundo clic invierte el orden). Clic en la lupa para ver exclusivamente los números de los métodos incluidos en el filtro activo, agrupados por posición. <b className="text-[#00e5ff]">Clic en una celda para ver los números de esa predicción: candidatos por posición, ganador, posiciones correctas y modalidades.</b> La última columna (⏳) es el próximo sorteo: aún sin posiciones correctas ni orden; su popout muestra las frecuencias del top 5 desplegado para ese sorteo. Los botones de arriba filtran por familia: Recetas, Gemini, Opt. 10, Opt. 14 o Pools. Las filas poolX#N son el pool X con tamaño N, evaluado en cada sorteo con los pools guardados.</div>
                             </div>
                             <ComparativaPopoutModal 
                                 comparativaPopout={comparativaPopout} 
@@ -8886,7 +8888,8 @@ ${breakdownRows30.slice(20).join('\n')}
                                 getComparativaRows={getComparativaRows} 
                                 comparativaFilter={comparativaFilter} 
                                 comparativaSort={comparativaSort} 
-                                comparativaTop14Freq={comparativaTop14Freq} 
+                                guruActiveRows={guruActiveRows}
+                                guruFilterOnly={guruFilterOnly}
                             />
                             <ComparativaCellModal
                                 cell={comparativaCell}
