@@ -63,7 +63,7 @@ await writeFile("tris-v5-frozen-input.json",JSON.stringify(v5FrozenInput,null,2)
 const frozenV5=JSON.parse(await readFile("tris-v5-frozen-input.json","utf8")) as typeof v5FrozenInput;
 v5Pred.splice(0,v5Pred.length,...frozenV5.rows.map(row=>row.rankings));
 const poolFrozenInput={schema:"tris-v6-13-pool-input-v1",sourceSha256,snapshotDrawCutoff:draws.at(-1)!.drawId,poolIds:CONSENSUS_POOL_IDS,drawIds:rows.slice(TRAIN,TRAIN+2*BLOCK).map(row=>row.drawId),pools:poolPred,frequency:frequencyPred};
-await writeFile("tris-v6-13-pool-input.json",JSON.stringify(poolFrozenInput,null,2)+"\\n");
+await writeFile("tris-v6-13-pool-input.json",JSON.stringify(poolFrozenInput,null,2)+"\n");
 const frozenPools=JSON.parse(await readFile("tris-v6-13-pool-input.json","utf8")) as typeof poolFrozenInput;
 for(const id of CONSENSUS_POOL_IDS)poolPred[id].splice(0,poolPred[id].length,...frozenPools.pools[id]);
 frequencyPred.splice(0,frequencyPred.length,...frozenPools.frequency);
