@@ -132,7 +132,7 @@ function ComparativaPopoutModal({
     setComparativaPopout,
     comparativaDraws,
     allDraws,
-    getComparativaRows,
+    comparativaRows,
     comparativaFilter,
     guruActiveRows,
     guruFilterOnly
@@ -141,7 +141,7 @@ function ComparativaPopoutModal({
     setComparativaPopout: (val: number | null) => void;
     comparativaDraws: number[];
     allDraws: Draw[];
-    getComparativaRows: (draws: number[], allDraws: Draw[]) => ComparativaRow[];
+    comparativaRows: ComparativaRow[];
     comparativaFilter: string;
     guruActiveRows: Record<string, boolean>;
     guruFilterOnly: boolean;
@@ -150,7 +150,7 @@ function ComparativaPopoutModal({
     const drawNum = comparativaPopout;
     const drawIdx = comparativaDraws.indexOf(drawNum);
     const isNext = drawIdx === comparativaDraws.length - 1 || !allDraws.some(d => d.num === drawNum);
-    const filteredRows = getComparativaRows(comparativaDraws, allDraws).filter(row => {
+    const filteredRows = comparativaRows.filter(row => {
         const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
             ? guruActiveRows[row.label] === true
             : row.family === comparativaFilter);
@@ -3916,7 +3916,7 @@ const COMPARATIVA_POOL_SIZES: number[] = [3,4,5,6,7,8,9];
 const COMPARATIVA_RECIPE_AVG_NUMS: number[] = [5.00,5.00,5.00,5.00,5.00,5.00]; // Tris: 1 dígito por posición = 5 dígitos
 const COMPARATIVA_GEMINI_PM1_AVG: Record<number, number> = { 1: 13.9, 2: 25.0, 3: 34.0 };
 type ComparativaFamily = 'recetas' | 'gemini' | 'opt10' | 'opt14' | 'opt1' | 'opt2' | 'pools' | 'guru' | 'thesis';
-type ComparativaRow = { label: string; hits: number[]; avgNums: number; family: ComparativaFamily; optIdx?: number; optNums?: number[] };
+type ComparativaRow = { label: string; hits: number[]; avgNums: number; family: ComparativaFamily; optIdx?: number; optNums?: number[]; prediction?: number[] };
 function getComparativaDraws(allDraws: Draw[]): number[] {
     if (!allDraws || allDraws.length === 0) {
         return [36938,36939,36940,36941,36942,36943,36944,36945,36946,36947,36948,36949,36950,36951,36952,36953,36954,36955,36956,36957,36958,36959,36960,36961,36962,36963,36964,36965,36966,36967,36968];
@@ -7383,17 +7383,26 @@ ${breakdownRows30.slice(20).join('\n')}
     const [guruFilterOnly, setGuruFilterOnly] = useState(false);
 
     const toggleGuruRow = (label: string) => {
-        setGuruActiveRows(prev => {
-            const next = { ...prev, [label]: !prev[label] };
-            try { safeLSSet('tris_guru_active_rows', JSON.stringify(next)); } catch(e) {}
-            return next;
+        React.startTransition(() => {
+            setGuruActiveRows(prev => {
+                const next = { ...prev, [label]: !prev[label] };
+                try { safeLSSet('tris_guru_active_rows', JSON.stringify(next)); } catch(e) {}
+                return next;
+            });
         });
     };
     const baseComparativaRows = useMemo(() => getComparativaRows(COMPARATIVA_DRAWS, allDraws), [allDraws]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
-        return { ...row, hits: COMPARATIVA_DRAWS.map((drawNum, i) => geminiComparativaHits[drawNum]?.[row.label] ?? row.hits[i] ?? -1) };
-    }), [baseComparativaRows, geminiComparativaHits]);
+        const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
+        const cached = getCachedGeminiGroups(allDraws, nextDrawNum);
+        const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
+        const k = mm ? Number(mm[1]) : 0;
+        const groups = cached?.[k];
+        const candidates = groups ? (mm?.[2] ? geminiExpandPm1(groups) : groups) : null;
+        const prediction = candidates ? candidates.map(group => group[0] ?? -1) : undefined;
+        return { ...row, prediction, hits: COMPARATIVA_DRAWS.map((drawNum, i) => geminiComparativaHits[drawNum]?.[row.label] ?? row.hits[i] ?? -1) };
+    }), [baseComparativaRows, geminiComparativaHits, allDraws, COMPARATIVA_DRAWS]);
 
     async function runGemini(nEst?: number) {
         if (geminiTraining) return;
@@ -8980,7 +8989,9 @@ ${breakdownRows30.slice(20).join('\n')}
                                                         {row.hits.map((h, i) => {
                                                             const isDiag = row.optIdx !== undefined && i === row.optIdx;
                                                             const cls = h >= 4 ? 'bg-[#1b5e20] text-[#69f0ae] font-black' : h >= 2 ? 'bg-[#5d4037] text-[#ffeb3b] font-bold' : 'bg-[#1a1a1a] text-[#777]';
-                                                            return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[10px] px-1 py-1 border cursor-pointer hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${cls}`} title={h < 0 ? 'Clic para entrenar Gemini con la historia previa a este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{h < 0 ? '—' : h}</td>;
+                                                            const isNextColumn = i === row.hits.length - 1;
+                                                             const predictionText = isNextColumn && row.family === 'gemini' && row.prediction?.length === 5 ? row.prediction.join('') : null;
+                                                             return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[10px] px-1 py-1 border cursor-pointer hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${predictionText ? 'text-[#00e5ff] font-black' : cls}`} title={predictionText ? 'Predicción Gemini congelada para el próximo sorteo. Clic para ver candidatos por posición.' : h < 0 ? 'Clic para ver o calcular los números de este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{predictionText ?? (h < 0 ? '—' : h)}</td>;
                                                         })}
                                                         <td className="text-[10px] font-black text-[#00e5ff] px-2 py-1 border border-[#333]">{avg < 0 ? '—' : avg.toFixed(2)}</td>
                                                         <td className="text-[10px] px-2 py-1 border border-[#333] bg-[#141414] text-center whitespace-nowrap">
