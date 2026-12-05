@@ -408,8 +408,6 @@ function ComparativaCellModal({
         if (!cell || !row || row.family !== 'gemini') { setGeminiComputing(false); return; }
         const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
         if (!mm) { setGeminiComputing(false); return; }
-        const k = Number(mm[1]);
-        const isPm1 = !!mm[2];
         // La celda solo consulta el resultado precalculado; nunca inicia entrenamiento.
         // Resolver desde caché persistida o desde la referencia histórica congelada;
         // esta ruta es estrictamente de lectura y nunca ejecuta el Worker.
