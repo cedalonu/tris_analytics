@@ -232,10 +232,15 @@ function isOptDiagonal(row: ComparativaRow, drawIdx: number): boolean {
 // Python, no la de los bloques ±1 guardados).
 function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraws: Draw[]): { pred5: number[]; candidates: number[][] } {
     if (row.family === 'gemini') {
+        const cached = getCachedGeminiGroups(allDraws, drawNum);
         const mm = row.label.match(/Gemini (\d+)(['\u2032])?/);
         if (mm) {
             const k = parseInt(mm[1], 10);
             const isPm1 = !!mm[2];
+            if (cached?.[k]) {
+                const groups = cached[k];
+                return { pred5: groups.map(group => group[0] ?? -1), candidates: isPm1 ? geminiExpandPm1(groups) : groups.map(group => [...group]) };
+            }
             const firstDraw = 36938;
             const histIdx = drawNum - firstDraw;
             let baseFlat: number[] | null = null;
@@ -360,8 +365,7 @@ function ComparativaCellModal({
         if (!mm) { setGeminiComputing(false); return; }
         const k = Number(mm[1]);
         const isPm1 = !!mm[2];
-        const targetIdx = allDraws.findIndex(d => d.num === drawNum);
-        const history = targetIdx >= 0 ? allDraws.slice(0, targetIdx) : allDraws;
+        const history = geminiHistoryForDraw(allDraws, drawNum!);
         if (history.length < 26) {
             setGeminiComputing(false);
             setGeminiError('Historial insuficiente para entrenar Gemini en modo walk-forward.');
@@ -370,15 +374,10 @@ function ComparativaCellModal({
         setGeminiComputing(true);
         (async () => {
             try {
-                const { X, y } = geminiBuildMatrices(history);
-                const ranking = await geminiTrainAndRank(X, y, geminiFutureFeatures(y), 100, () => {});
-                const groups = geminiGroupsByPos(ranking, k);
+                const allGroups = await getGeminiGroupsForDraw(allDraws, drawNum!);
+                const groups = allGroups[k] ?? [];
                 const pred5 = groups.map(group => group[0] ?? -1);
-                const candidates = isPm1 ? groups.map(group => {
-                    const expanded = new Set<number>();
-                    for (const digit of group) { expanded.add(digit); if (digit > 0) expanded.add(digit - 1); if (digit < 9) expanded.add(digit + 1); }
-                    return [...expanded].sort((a, b) => a - b);
-                }) : groups.map(group => [...group]);
+                const candidates = isPm1 ? geminiExpandPm1(groups) : groups.map(group => [...group]);
                 if (!cancelled) setGeminiPred({ drawNum: drawNum!, label: row.label, pred5, candidates });
             } catch (error: any) {
                 if (!cancelled) setGeminiError(error?.message || 'No se pudo entrenar Gemini para este sorteo.');
@@ -3479,6 +3478,51 @@ function geminiGroupsByPos(ranking: { pos: number; digit: number; prob: number }
     return groups;
 }
 
+type GeminiDrawGroups = Record<number, number[][]>;
+const geminiDrawPromises = new Map<string, Promise<GeminiDrawGroups>>();
+const geminiDrawResolved = new Map<string, GeminiDrawGroups>();
+function geminiHistoryForDraw(allDraws: Draw[], drawNum: number): Draw[] {
+    const targetIdx = allDraws.findIndex(d => d.num === drawNum);
+    return targetIdx >= 0 ? allDraws.slice(0, targetIdx) : allDraws;
+}
+function geminiDrawCacheKey(history: Draw[], drawNum: number): string {
+    let hash = 2166136261;
+    for (const d of history) {
+        hash ^= d.num; hash = Math.imul(hash, 16777619);
+        for (const digit of d.digits) { hash ^= digit; hash = Math.imul(hash, 16777619); }
+    }
+    return `${drawNum}:${history.length}:${(hash >>> 0).toString(16)}`;
+}
+function getCachedGeminiGroups(allDraws: Draw[], drawNum: number): GeminiDrawGroups | null {
+    const history = geminiHistoryForDraw(allDraws, drawNum);
+    return geminiDrawResolved.get(geminiDrawCacheKey(history, drawNum)) ?? null;
+}
+async function getGeminiGroupsForDraw(allDraws: Draw[], drawNum: number): Promise<GeminiDrawGroups> {
+    const history = geminiHistoryForDraw(allDraws, drawNum);
+    if (history.length < 26) throw new Error('Historial insuficiente para entrenar Gemini en modo walk-forward.');
+    const key = geminiDrawCacheKey(history, drawNum);
+    const cached = geminiDrawResolved.get(key);
+    if (cached) return cached;
+    const pending = geminiDrawPromises.get(key);
+    if (pending) return pending;
+    const task = (async () => {
+        const { X, y } = geminiBuildMatrices(history);
+        const ranking = await geminiTrainAndRank(X, y, geminiFutureFeatures(y), 100, () => {});
+        const groups: GeminiDrawGroups = { 1: geminiGroupsByPos(ranking, 1), 2: geminiGroupsByPos(ranking, 2), 3: geminiGroupsByPos(ranking, 3) };
+        geminiDrawResolved.set(key, groups);
+        return groups;
+    })();
+    geminiDrawPromises.set(key, task);
+    try { return await task; } finally { geminiDrawPromises.delete(key); }
+}
+function geminiExpandPm1(groups: number[][]): number[][] {
+    return groups.map(group => {
+        const expanded = new Set<number>();
+        for (const digit of group) { expanded.add(digit); if (digit > 0) expanded.add(digit - 1); if (digit < 9) expanded.add(digit + 1); }
+        return [...expanded].sort((a, b) => a - b);
+    });
+}
+
 // --- Referencia del script Python (scikit-learn), histórico cerrado al sorteo 36967 ---
 // Backtest walk-forward, últimos 30 sorteos (36938-36967).
 // Cada fila GEMINI_REF_ROWS: [sorteo, [dígitos], g1, g1pm1, g2, g2pm1, g3, g3pm1]
@@ -3907,6 +3951,13 @@ function getComparativaRowSetForDraw(label: string, drawNum: number, allDraws: D
     const firstDraw = 36938;
     const histIdx = drawNum - firstDraw;
     if (label.startsWith('Gemini')) {
+        const cached = getCachedGeminiGroups(allDraws, drawNum);
+        if (cached) {
+            const mm = label.match(/Gemini (\d+)(')?/);
+            if (!mm) return [];
+            const groups = cached[Number(mm[1])];
+            return groups ? groups.map(group => group[0] ?? -1) : [];
+        }
         const mm = label.match(/Gemini (\d+)(')?/);
         if (!mm) return [];
         const baseIdx = { '1': 0, '2': 1, '3': 2 }[mm[1]] ?? 0;
@@ -7270,9 +7321,46 @@ ${breakdownRows30.slice(20).join('\n')}
         };
     }, [comparativaFilter, comparativaSort, activeTab]);
 
-    const allComparativaRows = useMemo(() => {
-        return getComparativaRows(COMPARATIVA_DRAWS, allDraws);
-    }, [allDraws]);
+    const [geminiComparativaHits, setGeminiComparativaHits] = useState<Record<number, Record<string, number>>>({});
+    const [geminiComparativaProgress, setGeminiComparativaProgress] = useState({ done: 0, total: COMPARATIVA_DRAWS.length });
+    const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
+    const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
+    useEffect(() => {
+        if (activeTab !== 'comparativa' || allDraws.length < 26) return;
+        let cancelled = false;
+        setGeminiComparativaComputing(true);
+        setGeminiComparativaError(null);
+        const draws = [...COMPARATIVA_DRAWS];
+        setGeminiComparativaProgress({ done: 0, total: draws.length });
+        (async () => {
+            for (let i = 0; i < draws.length; i++) {
+                if (cancelled) return;
+                const drawNum = draws[i];
+                try {
+                    const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
+                    const target = allDraws.find(d => d.num === drawNum);
+                    const hitMap: Record<string, number> = {};
+                    for (const k of [1, 2, 3]) {
+                        const groups = groupsByK[k];
+                        const expanded = geminiExpandPm1(groups);
+                        hitMap[`Gemini ${k}`] = target ? groups.filter((g, pos) => g.includes(target.digits[pos])).length : -1;
+                        hitMap[`Gemini ${k}′`] = target ? expanded.filter((g, pos) => g.includes(target.digits[pos])).length : -1;
+                    }
+                    if (!cancelled) setGeminiComparativaHits(prev => ({ ...prev, [drawNum]: hitMap }));
+                } catch (error: any) {
+                    if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
+                }
+                if (!cancelled) setGeminiComparativaProgress({ done: i + 1, total: draws.length });
+            }
+            if (!cancelled) setGeminiComparativaComputing(false);
+        })();
+        return () => { cancelled = true; };
+    }, [activeTab, allDraws]);
+    const baseComparativaRows = useMemo(() => getComparativaRows(COMPARATIVA_DRAWS, allDraws), [allDraws]);
+    const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
+        if (row.family !== 'gemini') return row;
+        return { ...row, hits: COMPARATIVA_DRAWS.map((drawNum, i) => geminiComparativaHits[drawNum]?.[row.label] ?? row.hits[i] ?? -1) };
+    }), [baseComparativaRows, geminiComparativaHits]);
 
     async function runGemini(nEst?: number) {
         if (geminiTraining) return;
@@ -8755,7 +8843,9 @@ ${breakdownRows30.slice(20).join('\n')}
                                 <div className="flex justify-between items-center flex-wrap gap-2">
                                     <div>
                                         <div className="text-[11px] font-black text-[#ffeb3b]">📊 Posiciones correctas por sorteo — últimos 30 sorteos (#{COMPARATIVA_DRAWS[0]} a #{COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 2]}) + próximo #{COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1]}</div>
-                                        <div className="text-[9px] text-[#888]">Cada celda muestra las posiciones correctas (0–5) de esa fila en ese sorteo. Recetas usan los pools guardados en la tabla de resultados; Gemini es el backtest de referencia (Python). Las filas Opt. son las optimizaciones de cada sorteo, evaluadas en los 30 sorteos: la celda con borde celeste es su propio sorteo (en muestra) y el resto es fuera de muestra. Pasa el cursor sobre una fila Opt. para ver sus dígitos.</div>
+                                        <div className="text-[9px] text-[#888]">Cada celda muestra las posiciones correctas (0–5) de esa fila en ese sorteo. Gemini se recalcula en walk-forward con el historial anterior a cada concurso; G1/G2/G3 y ±1 se comparten con el visualizador. Las filas Opt. son las optimizaciones de cada sorteo.</div>
+                                        {geminiComparativaComputing && <div className="text-[9px] text-[#00e5ff] mt-1">Calculando Gemini por sorteo: {geminiComparativaProgress.done}/{geminiComparativaProgress.total}. Las filas se completan progresivamente.</div>}
+                                        {geminiComparativaError && <div className="text-[9px] text-amber-300 mt-1">{geminiComparativaError}</div>}
                                     </div>
                                     <div className="flex items-center gap-1.5 flex-wrap">
                                         <button 
