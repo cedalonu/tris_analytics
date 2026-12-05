@@ -16,6 +16,7 @@ const MODES = [{ id: "T4", label: "Últimos 4 (R2–R5)", positions: [1,2,3,4] }
   { id: "T3", label: "Últimos 3 (R3–R5)", positions: [2,3,4] },
   { id: "T2", label: "Últimos 2 (R4–R5)", positions: [3,4] }];
 const BUDGETS = [1,3,5,10,20];
+const PRIZES: Record<string,number> = { T4:5000, T3:500, T2:50 };
 
 function parseCsv(raw: string): Draw[] {
   const lines = raw.trim().split(/\r?\n/), headers = lines[0].split(",");
@@ -67,7 +68,9 @@ function evaluate(rows: FrozenRow[], actual: number[][]) {
         hits+=Number(won); total++;
         folds[Math.floor(t/30)].n++; folds[Math.floor(t/30)].hits+=Number(won);
       });
-      return {ticketsPerDraw:k,costPerDraw:k,hits,total,hitRate:hits/total,folds};
+      const gross=hits*PRIZES[mode.id], cost=k*total, net=gross-cost;
+      return {ticketsPerDraw:k,costPerDraw:k,hits,total,hitRate:hits/total,
+        grossPrize:gross,netProfit:net,roi:net/cost,folds};
     });
     const perPosition=mode.positions.map(p=>{
       const hits=rows.reduce((n,row,t)=>n+Number(row.rankings[p].slice(0,5).includes(actual[t][p])),0);
@@ -79,7 +82,31 @@ function evaluate(rows: FrozenRow[], actual: number[][]) {
       observedJointTop5Rate:byBudget.find(x=>x.ticketsPerDraw===5)!.hitRate,
       budgetResults:byBudget});
   }
-  return out;
+  const mixed:any[]=[];
+  for (const totalBudget of BUDGETS) {
+    for (let t4=0;t4<=totalBudget;t4++) for (let t3=0;t3<=totalBudget-t4;t3++) {
+      const t2=totalBudget-t4-t3, allocation={T4:t4,T3:t3,T2:t2};
+      let gross=0, wins={T4:0,T3:0,T2:0};
+      const folds=Array.from({length:10},(_,fold)=>({fold:fold+1,n:0,gross:0}));
+      rows.forEach((row,t)=>{
+        for (const mode of MODES) {
+          const k=allocation[mode.id as keyof typeof allocation];
+          if (!k) continue;
+          const list=combos(row.rankings,mode.positions).slice(0,k);
+          const target=mode.positions.map(p=>actual[t][p]).join("");
+          if (list.some(x=>x.code===target)) {
+            gross+=PRIZES[mode.id]; wins[mode.id as keyof typeof wins]++;
+            folds[Math.floor(t/30)].gross+=PRIZES[mode.id];
+          }
+        }
+        folds[Math.floor(t/30)].n++;
+      });
+      const cost=totalBudget*rows.length, net=gross-cost;
+      mixed.push({totalTicketsPerDraw:totalBudget,allocation,grossPrize:gross,cost,netProfit:net,roi:net/cost,wins,folds});
+    }
+  }
+  const bestByBudget=BUDGETS.map(b=>mixed.filter(x=>x.totalTicketsPerDraw===b).sort((a,b)=>b.netProfit-a.netProfit||b.roi-a.roi).slice(0,5));
+  return {modes:out,mixedPortfolios:mixed,bestMixedAllocations:bestByBudget};
 }
 async function main() {
   const response=await fetch(SOURCE,{cache:"no-store"});
@@ -113,19 +140,23 @@ async function main() {
   await writeFile("tris-v5-terminal-frozen-input.json",JSON.stringify(frozenInput,null,2)+"\n");
   const frozenRead=JSON.parse(await (await import("node:fs/promises")).readFile("tris-v5-terminal-frozen-input.json","utf8"));
   const actual=targetDraws.map(d=>d.digits);
-  const results=evaluate(frozenRead.rows,actual);
+  const evaluation=evaluate(frozenRead.rows,actual);
+  const results=evaluation.modes;
   const report={study:"V5-Terminal · cobertura conjunta de sufijos",
     sourceSha256,frozenInputSha256:createHash("sha256").update(JSON.stringify(frozenInput)).digest("hex"),
     frozenInputSchema:frozenInput.schema,firstDrawId:targetDraws[0].drawId,lastDrawId:targetDraws.at(-1)!.drawId,
     evaluatedDraws:TEST,folds:10,foldSize:30,initialCalibrationDraws:TRAIN,
     calibrationRefreshEvery:REFRESH,rankings:"V5 congelado; 5 candidatos por posición; combinaciones exhaustivas dentro del espacio 5^L, ordenadas por suma Borda V5; desempate lexicográfico.",
-    ticketCostAssumption:"1 MXN por combinación exacta; se informa gasto por separado para cada modalidad. No se calcula ROI ni premio porque la tabla oficial de pagos/condiciones de T2, T3 y T4 debe quedar verificada antes.",
-    results};
+    ticketCostAssumption:"1 MXN por combinación exacta. Premios brutos oficiales publicados: Directa 4=$5,000; Directa 3=$500; Par Final=$50 por peso. No se aplican retenciones fiscales.",
+    prizeSource:"https://www.loterianacional.gob.mx/Tris/Tris",
+    results,mixedPortfolios:evaluation.mixedPortfolios,bestMixedAllocations:evaluation.bestMixedAllocations};
   await writeFile("tris-v5-terminal-report.json",JSON.stringify(report,null,2)+"\n");
   const lines=["# V5-Terminal · cobertura conjunta de sufijos","","Evaluación congelada: concursos #"+report.firstDrawId+"–#"+report.lastDrawId+" ("+TEST+" sorteos, 10 bloques de 30). V5: calibración inicial de 1,000 rankings y renovación cada 40 salidas.","",
     "**Regla:** para cada modalidad se generan todas las combinaciones del Top 5 V5 por posición (T4=625, T3=125, T2=25) y se ordenan por suma Borda. La cobertura se mide sobre el sufijo real completo; no se multiplican aciertos marginales.",
     "","| Modalidad | Candidatos | Tickets/sorteo | Aciertos conjuntos | Cobertura | Gasto por sorteo |","|---|---:|---:|---:|---:|---:|",
-    ...results.flatMap((r:any)=>r.budgetResults.map((b:any)=>"| "+r.id+" | "+r.candidateSpace+" | "+b.ticketsPerDraw+" | "+b.hits+"/"+b.total+" | "+(100*b.hitRate).toFixed(1)+"% | $"+b.costPerDraw.toFixed(2)+" |")),
+    ...results.flatMap((r:any)=>r.budgetResults.map((b:any)=>"| "+r.id+" | "+r.candidateSpace+" | "+b.ticketsPerDraw+" | "+b.hits+"/"+b.total+" | "+(100*b.hitRate).toFixed(1)+"% | $"+b.costPerDraw.toFixed(2)+" | Premio $"+b.grossPrize.toFixed(2)+" | Neto $"+b.netProfit.toFixed(2)+" | ROI "+(100*b.roi).toFixed(1)+"% |")),
+    "","## Mejores carteras mixtas por presupuesto","| Presupuesto tickets/sorteo | Distribución T4/T3/T2 | Premio bruto | Gasto | Neto | ROI |",
+    ...evaluation.bestMixedAllocations.flatMap((group:any[])=>group.map((x:any)=>"| "+x.totalTicketsPerDraw+" | "+x.allocation.T4+"/"+x.allocation.T3+"/"+x.allocation.T2+" | $"+x.grossPrize+" | $"+x.cost+" | $"+x.netProfit+" | "+(100*x.roi).toFixed(1)+"% |")),
     "","## Acierto marginal vs conjunto","| Modalidad | Posiciones | Producto marginal Top 5 | Cobertura conjunta Top 5 combinaciones |","|---|---|---:|---:|",
     ...results.map((r:any)=>"| "+r.id+" | "+r.positions.join(", ")+" | "+(100*r.independenceProduct).toFixed(2)+"% | "+(100*r.observedJointTop5Rate).toFixed(2)+"% |"),
     "","## Estabilidad por bloques de 30","| Modalidad | Tickets | Bloques (aciertos/30) |","|---|---:|---|",
