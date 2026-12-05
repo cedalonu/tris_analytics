@@ -1582,7 +1582,12 @@ export default function App() {
     const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
     const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
     useEffect(() => {
-        if (allDraws.length < 27) return;
+        // Comparativa no debe disparar ni continuar entrenamientos de Gemini.
+        // El cálculo walk-forward queda en segundo plano mientras se está en otra vista.
+        if (activeTab === 'comparativa' || allDraws.length < 27) {
+            setGeminiComparativaComputing(false);
+            return;
+        }
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const latest = allDraws[allDraws.length - 1];
@@ -1650,7 +1655,7 @@ export default function App() {
             })();
         }, 1800);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws]);
+    }, [allDraws, activeTab]);
     const v5Draws = useMemo(() => allDraws.map(d => ({ drawId: d.num, date: d.date, digits: d.win })), [allDraws]);
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [sorteos, setSorteos] = useState<Draw[]>([]);
