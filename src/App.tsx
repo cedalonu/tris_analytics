@@ -163,9 +163,20 @@ function ComparativaPopoutModal({
             const targetSize = row.family === 'opt1' ? 1 : 2;
             candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum).map(d => [d]);
         }
-        return { label: row.label, candidates: candidates.filter(group => group.length > 0) };
-    }).filter(row => row.candidates.length > 0);
-    const positionDigits = Array.from({ length: 5 }, (_, pos) => [...new Set(rowNumbers.flatMap(row => row.candidates[pos] ?? []))].sort((a, b) => a - b));
+        // Mantener las cinco posiciones: nunca comprimir grupos vacíos,
+        // porque desplazaría los dígitos a una posición incorrecta.
+        const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
+        return { label: row.label, candidates: byPosition };
+    }).filter(row => row.candidates.some(group => group.length > 0));
+    // Frecuencia = número de métodos incluidos en el filtro activo que proponen
+    // cada dígito en cada posición. No se consulta ningún ranking externo.
+    const positionFrequencies = Array.from({ length: 5 }, (_, pos) => {
+        const counts = new Map<number, number>();
+        for (const row of rowNumbers) {
+            for (const digit of new Set(row.candidates[pos] ?? [])) counts.set(digit, (counts.get(digit) ?? 0) + 1);
+        }
+        return [...counts.entries()].sort((a, b) => a[0] - b[0]);
+    });
     return (
         <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] flex items-center justify-center z-50 p-3 overflow-hidden" onClick={() => setComparativaPopout(null)}>
             <div className="bg-[#121212] border border-[#333] rounded-xl w-full max-w-[620px] max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
@@ -184,13 +195,13 @@ function ComparativaPopoutModal({
                     ) : (
                         <>
                             <div className="rounded-lg border border-[#333] bg-[#1a1a1a] p-2">
-                                <div className="text-[10px] font-black text-[#00e5ff] mb-2">Unión de números del filtro por posición</div>
+                                <div className="text-[10px] font-black text-[#00e5ff] mb-2">Frecuencia por posición · solo métodos del filtro activo</div>
                                 <div className="grid grid-cols-5 gap-1">
                                     {positionDigits.map((digits, pos) => (
                                         <div key={pos} className="min-w-0">
                                             <div className="text-[9px] text-[#888] text-center mb-1">R{pos + 1}</div>
                                             <div className="flex flex-wrap justify-center gap-1">
-                                                {digits.map(d => <span key={d} className="inline-flex items-center justify-center w-6 h-7 rounded bg-[#222] text-[#ffeb3b] text-[13px] font-black">{d}</span>)}
+                                                {positionFrequencies[pos].map(([digit, count]) => <span key={digit} className="inline-flex flex-col items-center justify-center min-w-7 h-9 px-1 rounded bg-[#222] text-[#ffeb3b]"><b className="text-[13px] leading-4">{digit}</b><small className="text-[8px] leading-3 text-[#00e5ff]">×{count}</small></span>)}
                                             </div>
                                         </div>
                                     ))}
