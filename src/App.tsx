@@ -1547,23 +1547,28 @@ export default function App() {
         setGeminiComparativaError(null);
         setGeminiComparativaProgress({ done: 0, total: targets.length });
         (async () => {
-            let latestHitMap: Record<string, number> | null = null;
+            const hitsByDraw: Record<number, Record<string, number>> = {};
+            const scoreCachedDraw = (drawNum: number, groupsByK: GeminiDrawGroups, target: Draw) => {
+                const hitMap: Record<string, number> = {};
+                for (const k of [1, 2, 3]) {
+                    const groups = groupsByK[k];
+                    const expanded = geminiExpandPm1(groups);
+                    hitMap[`Gemini ${k}`] = groups.filter((g, pos) => g.includes(target.digits[pos])).length;
+                    hitMap[`Gemini ${k}′`] = expanded.filter((g, pos) => g.includes(target.digits[pos])).length;
+                }
+                hitsByDraw[drawNum] = hitMap;
+            };
+            for (const draw of allDraws.slice(-30)) {
+                const cached = getCachedGeminiGroups(allDraws, draw.num);
+                if (cached) scoreCachedDraw(draw.num, cached, draw);
+            }
             for (let i = 0; i < targets.length; i++) {
                 if (cancelled) return;
                 const drawNum = targets[i];
                 try {
                     const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
                     const target = allDraws.find(d => d.num === drawNum);
-                    if (target) {
-                        const hitMap: Record<string, number> = {};
-                        for (const k of [1, 2, 3]) {
-                            const groups = groupsByK[k];
-                            const expanded = geminiExpandPm1(groups);
-                            hitMap[`Gemini ${k}`] = groups.filter((g, pos) => g.includes(target.digits[pos])).length;
-                            hitMap[`Gemini ${k}′`] = expanded.filter((g, pos) => g.includes(target.digits[pos])).length;
-                        }
-                        latestHitMap = hitMap;
-                    }
+                    if (target) scoreCachedDraw(drawNum, groupsByK, target);
                 } catch (error: any) {
                     if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
                 }
@@ -1572,7 +1577,7 @@ export default function App() {
             if (!cancelled) {
                 setGeminiComparativaHits(prev => ({
                     ...prev,
-                    ...(latestHitMap ? { [latest.num]: latestHitMap } : {}),
+                    ...hitsByDraw,
                     [latest.num + 1]: prev[latest.num + 1] ?? {}
                 }));
                 setGeminiComparativaComputing(false);
@@ -7341,7 +7346,7 @@ ${breakdownRows30.slice(20).join('\n')}
         const k = mm ? Number(mm[1]) : 0;
         const groups = cached?.[k];
         const candidates = groups ? (mm?.[2] ? geminiExpandPm1(groups) : groups) : null;
-        const prediction = candidates ? candidates.map(group => group[0] ?? -1) : undefined;
+        const prediction = groups ? groups.map(group => group[0] ?? -1) : undefined;
         return { ...row, prediction, hits: COMPARATIVA_DRAWS.map((drawNum, i) => geminiComparativaHits[drawNum]?.[row.label] ?? row.hits[i] ?? -1) };
     }), [baseComparativaRows, geminiComparativaHits, allDraws, COMPARATIVA_DRAWS]);
 
@@ -8847,7 +8852,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                             📥 Exportar Excel (Soluciones por sorteo)
                                         </button>
                                         {([['all', 'Todas (121)'], ['recetas', 'Recetas (6)'], ['gemini', 'Gemini (6)'], ['opt1', 'Opt. 1 (30)'], ['opt2', 'Opt. 2 (30)'], ['pools', 'Pools (49)'], ['guru', '⭐ GURU']] as const).map(([k, label]) => (
-                                            <button key={k} onClick={() => setComparativaFilter(k)} className={`px-2 py-0.5 rounded text-[10px] font-black cursor-pointer ${comparativaFilter === k ? 'bg-[#7c4dff] text-white' : 'bg-[#222] text-[#aaa] hover:text-white'}`}>{label}</button>
+                                            <button key={k} onClick={() => React.startTransition(() => setComparativaFilter(k))} className={`px-2 py-0.5 rounded text-[10px] font-black cursor-pointer ${comparativaFilter === k ? 'bg-[#7c4dff] text-white' : 'bg-[#222] text-[#aaa] hover:text-white'}`}>{label}</button>
                                         ))}
                                     </div>
                                 </div>
@@ -8877,7 +8882,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                                     return (
                                                         <th className="text-[9px] font-black text-[#ffeb3b] px-2 py-1 border border-[#333] bg-[#181818]" title="Columna GURU: Filtra métodos ordenados por score y posiciones correctas en top 5, botón GURU y gráfico sparkline tendencia últimos 10 sorteos">
                                                             <div className="flex items-center gap-1.5 justify-center">
-                                                                <button onClick={() => setGuruFilterOnly(!guruFilterOnly)} className={`px-1.5 py-0.5 rounded text-[9px] font-black cursor-pointer ${guruFilterOnly ? 'bg-[#ffeb3b] text-black' : 'bg-[#222] text-[#ffeb3b] hover:bg-[#333]'}`} title="Filtrar solo filas con GURU activo">
+                                                                <button onClick={() => React.startTransition(() => setGuruFilterOnly(v => !v))} className={`px-1.5 py-0.5 rounded text-[9px] font-black cursor-pointer ${guruFilterOnly ? 'bg-[#ffeb3b] text-black' : 'bg-[#222] text-[#ffeb3b] hover:bg-[#333]'}`} title="Filtrar solo filas con GURU activo">
                                                                     ⭐ GURU ({activeGuruCount}/{allComparativaRows.length})
                                                                 </button>
                                                             </div>
