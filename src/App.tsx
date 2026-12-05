@@ -1569,6 +1569,7 @@ function hitClass(c: number): string {
 // --- Main App Component ---
 export default function App() {
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState<'simulatorC' | 'optimizar' | 'thesis' | 'comparativa'>('optimizar');
     const [showResearchDashboard, setShowResearchDashboard] = useState(false);
     const [showIntuitionDashboard, setShowIntuitionDashboard] = useState(false);
     const [showNextDrawDashboard, setShowNextDrawDashboard] = useState(false);
@@ -5919,7 +5920,6 @@ function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaP
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [showEfficiencyReportModal, setShowEfficiencyReportModal] = useState(false);
     const [showFocusGraphModal, setShowFocusGraphModal] = useState(false);
-    const [activeTab, setActiveTab] = useState<'simulatorC' | 'optimizar' | 'thesis' | 'comparativa'>('optimizar');
     const [labCalculationsReady, setLabCalculationsReady] = useState(false);
     useEffect(() => {
         const timer = window.setTimeout(() => setLabCalculationsReady(true), 120);
