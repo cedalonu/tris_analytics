@@ -441,7 +441,7 @@ function ComparativaCellModal({
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { parseTrisCSV as parseCSV, type Draw } from './tris-csv';
-import { loadCanonicalTrisDataset, CANONICAL_TRIS_MANIFEST_URL } from './research/load-canonical-tris';
+import { loadCanonicalTrisDataset } from './research/load-canonical-tris';
 import { mapCanonicalDrawsToApp } from './research/canonical-tris-app-adapter';
 // Dependencias pesadas (Excel y Random Forest) se cargan solo cuando el usuario las necesita.
 // Sin soluciones.ts (datos del motor original): el export de Comparativa usa [] en Tris.
@@ -1637,10 +1637,8 @@ export default function App() {
             if (cancelled || polling) return;
             polling = true;
             try {
-                const manifestResponse = await fetch(`${CANONICAL_TRIS_MANIFEST_URL}?_=${Date.now()}`, { cache: 'no-store' });
-                if (!manifestResponse.ok) throw new Error(`Manifiesto canónico HTTP ${manifestResponse.status}`);
-                const manifest = await manifestResponse.json() as { sha256?: string };
-                if (!manifest.sha256 || manifest.sha256 === lastCanonicalSha) return;
+                // Consultar la fuente oficial igual que Main; el loader valida CSV,
+                // continuidad, SHA-256 e INA antes de aplicar cambios.
                 const dataset = await loadCanonicalTrisDataset();
                 if (cancelled || dataset.manifest.sha256 === lastCanonicalSha) return;
                 const canonicalRows = mapCanonicalDrawsToApp(dataset.draws);
