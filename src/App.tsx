@@ -1521,6 +1521,53 @@ export default function App() {
     const [showIntuitionDashboard, setShowIntuitionDashboard] = useState(false);
     const [showNextDrawDashboard, setShowNextDrawDashboard] = useState(false);
     const [allDraws, setAllDraws] = useState<Draw[]>([]);
+    // Gemini pertenece al ciclo de actualización del histórico, no al montaje del LAB.
+    const [geminiComparativaHits, setGeminiComparativaHits] = useState<Record<number, Record<string, number>>>({});
+    const [geminiComparativaProgress, setGeminiComparativaProgress] = useState({ done: 0, total: 1 });
+    const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
+    const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
+    useEffect(() => {
+        if (allDraws.length < 27) return;
+        let cancelled = false;
+        const latest = allDraws[allDraws.length - 1];
+        const targets = [latest.num, latest.num + 1];
+        setGeminiComparativaComputing(true);
+        setGeminiComparativaError(null);
+        setGeminiComparativaProgress({ done: 0, total: targets.length });
+        (async () => {
+            let latestHitMap: Record<string, number> | null = null;
+            for (let i = 0; i < targets.length; i++) {
+                if (cancelled) return;
+                const drawNum = targets[i];
+                try {
+                    const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
+                    const target = allDraws.find(d => d.num === drawNum);
+                    if (target) {
+                        const hitMap: Record<string, number> = {};
+                        for (const k of [1, 2, 3]) {
+                            const groups = groupsByK[k];
+                            const expanded = geminiExpandPm1(groups);
+                            hitMap[`Gemini ${k}`] = groups.filter((g, pos) => g.includes(target.digits[pos])).length;
+                            hitMap[`Gemini ${k}′`] = expanded.filter((g, pos) => g.includes(target.digits[pos])).length;
+                        }
+                        latestHitMap = hitMap;
+                    }
+                } catch (error: any) {
+                    if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
+                }
+                if (!cancelled) setGeminiComparativaProgress({ done: i + 1, total: targets.length });
+            }
+            if (!cancelled) {
+                setGeminiComparativaHits(prev => ({
+                    ...prev,
+                    ...(latestHitMap ? { [latest.num]: latestHitMap } : {}),
+                    [latest.num + 1]: prev[latest.num + 1] ?? {}
+                }));
+                setGeminiComparativaComputing(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [allDraws]);
     const v5Draws = useMemo(() => allDraws.map(d => ({ drawId: d.num, date: d.date, digits: d.win })), [allDraws]);
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [sorteos, setSorteos] = useState<Draw[]>([]);
@@ -2448,7 +2495,7 @@ export default function App() {
             )}
 
             {showLabModal && (
-                <LabModal allDraws={allDraws} onClose={() => setShowLabModal(false)} />
+                <LabModal allDraws={allDraws} onClose={() => setShowLabModal(false)} geminiComparativaHits={geminiComparativaHits} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />
             )}
             </>}
         </div>
@@ -5692,7 +5739,7 @@ function ScoreMethodologyModal({ num, allDraws, selectedTargetDrawNum, onClose }
 }
 
 
-function LabModal({ allDraws, onClose }: { allDraws: Draw[]; onClose: () => void }) {
+function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaProgress, geminiComparativaComputing, geminiComparativaError }: { allDraws: Draw[]; onClose: () => void; geminiComparativaHits: Record<number, Record<string, number>>; geminiComparativaProgress: { done: number; total: number }; geminiComparativaComputing: boolean; geminiComparativaError: string | null }) {
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [showEfficiencyReportModal, setShowEfficiencyReportModal] = useState(false);
     const [showFocusGraphModal, setShowFocusGraphModal] = useState(false);
@@ -7342,62 +7389,6 @@ ${breakdownRows30.slice(20).join('\n')}
             return next;
         });
     };
-    const [isComparativaLoading, setIsComparativaLoading] = useState(false);
-
-    useEffect(() => {
-        let isMounted = true;
-        setIsComparativaLoading(true);
-        const timer = setTimeout(() => {
-            if (isMounted) setIsComparativaLoading(false);
-        }, 100);
-        return () => {
-            isMounted = false;
-            clearTimeout(timer);
-        };
-    }, [comparativaFilter, comparativaSort, activeTab]);
-
-    const [geminiComparativaHits, setGeminiComparativaHits] = useState<Record<number, Record<string, number>>>({});
-    const [geminiComparativaProgress, setGeminiComparativaProgress] = useState({ done: 0, total: COMPARATIVA_DRAWS.length });
-    const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
-    const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
-    // Gemini se actualiza al incorporar un corte nuevo, no al abrir la pestaña.
-    // Solo se resuelve el último sorteo y el siguiente; el entrenamiento cede el
-    // hilo entre clasificadores y guarda los grupos para que la comparativa los lea
-    // sin volver a entrenar ni recorrer los 30 sorteos cada vez que se abre.
-    useEffect(() => {
-        if (allDraws.length < 27) return;
-        let cancelled = false;
-        const latest = allDraws[allDraws.length - 1];
-        const targets = [latest.num, latest.num + 1];
-        setGeminiComparativaComputing(true);
-        setGeminiComparativaError(null);
-        setGeminiComparativaProgress({ done: 0, total: targets.length });
-        (async () => {
-            for (let i = 0; i < targets.length; i++) {
-                if (cancelled) return;
-                const drawNum = targets[i];
-                try {
-                    const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
-                    const target = allDraws.find(d => d.num === drawNum);
-                    if (target) {
-                        const hitMap: Record<string, number> = {};
-                        for (const k of [1, 2, 3]) {
-                            const groups = groupsByK[k];
-                            const expanded = geminiExpandPm1(groups);
-                            hitMap[`Gemini ${k}`] = groups.filter((g, pos) => g.includes(target.digits[pos])).length;
-                            hitMap[`Gemini ${k}′`] = expanded.filter((g, pos) => g.includes(target.digits[pos])).length;
-                        }
-                        if (!cancelled) setGeminiComparativaHits(prev => ({ ...prev, [drawNum]: hitMap }));
-                    }
-                } catch (error: any) {
-                    if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
-                }
-                if (!cancelled) setGeminiComparativaProgress({ done: i + 1, total: targets.length });
-            }
-            if (!cancelled) setGeminiComparativaComputing(false);
-        })();
-        return () => { cancelled = true; };
-    }, [allDraws]);
     const baseComparativaRows = useMemo(() => getComparativaRows(COMPARATIVA_DRAWS, allDraws), [allDraws]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
@@ -8953,7 +8944,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {isComparativaLoading ? (
+                                            {false ? (
                                                 <tr>
                                                     <td colSpan={35} className="py-12 text-center text-[#00e5ff] text-[11px] font-bold">
                                                         ⏳ Cargando visualizaciones y datos comparativos...
