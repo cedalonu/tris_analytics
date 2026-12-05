@@ -1,0 +1,37 @@
+name: MaxiCombo 30-draw profitability study
+
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - "scripts/run-maxicombo-30.ts"
+      - "package.json"
+      - ".github/workflows/maxicombo-30-study.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maxicombo-30:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run walk-forward MaxiCombo study
+        run: npm run research:maxicombo-30
+      - name: Upload full results
+        uses: actions/upload-artifact@v4
+        with:
+          name: maxicombo-30-profitability-report
+          path: maxicombo-30-report.json
+          if-no-files-found: error
+          retention-days: 30
