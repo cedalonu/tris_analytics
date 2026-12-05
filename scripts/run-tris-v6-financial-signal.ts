@@ -67,7 +67,7 @@ function order(scores:number[]):number[] {
   return Array.from({length:10},(_,digit)=>({digit,score:scores[digit]}))
     .sort((a,b)=>b.score-a.score||a.digit-b.digit).map(x=>x.digit);
 }
-function summarize(actual:number[][], models:Record<string,number[][][][]>) {
+function summarize(actual:number[][], models:Record<string,number[][][]>) {
   const out:Record<string,any>={};
   for(const [id,byDraw] of Object.entries(models)){
     const byPosition=Array.from({length:5},()=>({top1:0,top3:0,top5:0}));
