@@ -4295,7 +4295,7 @@ function buildComparativaExportSheets(draws: number[], rows: ComparativaRow[], a
     };
 
     draws.forEach((dNum, di) => {
-        const drawObj = drawByNum.get(dNum);
+        const drawObj = allDraws.find(d => d.num === dNum);
         const winners = drawObj ? [...drawObj.win].sort((a, b) => a - b) : [];
         const numCols = 28;
         const colValues: number[][] = Array.from({ length: numCols }, () => []);
@@ -4444,7 +4444,7 @@ function getGuruScore(r: ComparativaRow, allDraws: Draw[], draws: number[]): num
     if (cached !== undefined) return cached;
     let score = 0;
     draws.forEach(dNum => {
-        const drawObj = drawByNum.get(dNum);
+        const drawObj = allDraws.find(d => d.num === dNum);
         if (!drawObj) return;
         const rNums = getComparativaRowSet(r, dNum, allDraws);
         if (r.family === 'gemini' && (rNums.length !== 5 || rNums.some(n => n < 0))) return;
