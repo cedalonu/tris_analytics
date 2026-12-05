@@ -1557,6 +1557,9 @@ export default function App() {
     const [allDraws, setAllDraws] = useState<Draw[]>([]);
     // Gemini pertenece al ciclo de actualización del histórico, no al montaje del LAB.
     const [geminiComparativaHits, setGeminiComparativaHits] = useState<Record<number, Record<string, number>>>({});
+    // Los grupos se exponen directamente al render: la tabla no depende de releer
+    // localStorage ni de reconstruir la clave de caché al terminar el Worker.
+    const [geminiComparativaPredictions, setGeminiComparativaPredictions] = useState<Record<number, GeminiDrawGroups>>({});
     const [geminiComparativaProgress, setGeminiComparativaProgress] = useState({ done: 0, total: 1 });
     const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
     const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
@@ -1585,9 +1588,16 @@ export default function App() {
                     }
                     hitsByDraw[drawNum] = hitMap;
                 };
+                const predictionsByDraw: Record<number, GeminiDrawGroups> = {};
                 for (const draw of allDraws.slice(-30)) {
                     const cached = getCachedGeminiGroups(allDraws, draw.num);
-                    if (cached) scoreDraw(draw.num, cached, draw);
+                    if (cached) {
+                        predictionsByDraw[draw.num] = cached;
+                        scoreDraw(draw.num, cached, draw);
+                    }
+                }
+                if (!cancelled && Object.keys(predictionsByDraw).length) {
+                    setGeminiComparativaPredictions(prev => ({ ...prev, ...predictionsByDraw }));
                 }
                 const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
                 const targets = orderedTargets.filter(drawNum => {
@@ -1600,6 +1610,11 @@ export default function App() {
                     const drawNum = targets[i];
                     try {
                         const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
+                        if (!groupsByK || ![1, 2, 3].every(k => Array.isArray(groupsByK[k]) && groupsByK[k].length === 5 && groupsByK[k].every(group => Array.isArray(group) && group.length > 0))) {
+                            throw new Error(`Gemini devolvió grupos incompletos para el sorteo #${drawNum}.`);
+                        }
+                        predictionsByDraw[drawNum] = groupsByK;
+                        setGeminiComparativaPredictions(prev => ({ ...prev, [drawNum]: groupsByK }));
                         const target = allDraws.find(draw => draw.num === drawNum);
                         if (target) scoreDraw(drawNum, groupsByK, target);
                     } catch (error: any) {
@@ -3634,7 +3649,7 @@ function geminiProbsInWorker(digits: number[][], nEstimators = 100): Promise<num
     return new Promise((resolve, reject) => {
         try {
             if (!geminiWorkerInstance) {
-                geminiWorkerInstance = new Worker(new URL('./geminiWorker.ts', import.meta.url), { type: 'module' });
+                geminiWorkerInstance = new Worker(new URL('./geminiWorker_tris.ts', import.meta.url), { type: 'module' });
             }
             const worker = geminiWorkerInstance;
             const id = ++geminiWorkerRequestId;
@@ -7417,14 +7432,14 @@ ${breakdownRows30.slice(20).join('\n')}
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
-        const cached = getCachedGeminiGroups(allDraws, nextDrawNum);
+        const cached = geminiComparativaPredictions[nextDrawNum] ?? getCachedGeminiGroups(allDraws, nextDrawNum);
         const mm = row.label.match(/Gemini (\d+)(['\u2032])?/);
         const k = mm ? Number(mm[1]) : 0;
         const groups = cached?.[k];
         const candidates = groups ? (mm?.[2] ? geminiExpandPm1(groups) : groups) : null;
         const prediction = groups ? groups.map(group => group[0] ?? -1) : undefined;
         return { ...row, prediction, hits: COMPARATIVA_DRAWS.map((drawNum, i) => geminiComparativaHits[drawNum]?.[row.label] ?? row.hits[i] ?? -1) };
-    }), [baseComparativaRows, geminiComparativaHits, allDraws, COMPARATIVA_DRAWS]);
+    }), [baseComparativaRows, geminiComparativaHits, geminiComparativaPredictions, allDraws, COMPARATIVA_DRAWS]);
 
     async function runGemini(nEst?: number) {
         if (geminiTraining) return;
