@@ -2560,7 +2560,7 @@ export default function App() {
             )}
 
             {showLabModal && (
-                <LabModal allDraws={allDraws} onClose={() => setShowLabModal(false)} geminiComparativaHits={geminiComparativaHits} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />
+                <LabModal allDraws={allDraws} onClose={() => setShowLabModal(false)} geminiComparativaHits={geminiComparativaHits} geminiComparativaPredictions={geminiComparativaPredictions} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />
             )}
             </>}
         </div>
@@ -5864,7 +5864,7 @@ function ScoreMethodologyModal({ num, allDraws, selectedTargetDrawNum, onClose }
 }
 
 
-function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaProgress, geminiComparativaComputing, geminiComparativaError }: { allDraws: Draw[]; onClose: () => void; geminiComparativaHits: Record<number, Record<string, number>>; geminiComparativaProgress: { done: number; total: number }; geminiComparativaComputing: boolean; geminiComparativaError: string | null }) {
+function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaPredictions, geminiComparativaProgress, geminiComparativaComputing, geminiComparativaError }: { allDraws: Draw[]; onClose: () => void; geminiComparativaHits: Record<number, Record<string, number>>; geminiComparativaPredictions: Record<number, GeminiDrawGroups>; geminiComparativaProgress: { done: number; total: number }; geminiComparativaComputing: boolean; geminiComparativaError: string | null }) {
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [showEfficiencyReportModal, setShowEfficiencyReportModal] = useState(false);
     const [showFocusGraphModal, setShowFocusGraphModal] = useState(false);
