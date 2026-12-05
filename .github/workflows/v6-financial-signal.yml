@@ -36,6 +36,7 @@ jobs:
           path: |
             tris-v6-financial-signal-report.json
             tris-v5-frozen-input.json
+            tris-v6-13-pool-input.json
           if-no-files-found: error
           retention-days: 30
 
