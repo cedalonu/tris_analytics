@@ -69,8 +69,10 @@ function evaluate(rows: FrozenRow[], actual: number[][]) {
         folds[Math.floor(t/30)].n++; folds[Math.floor(t/30)].hits+=Number(won);
       });
       const gross=hits*PRIZES[mode.id], cost=k*total, net=gross-cost;
+      const randomExpectedGross=k*total*PRIZES[mode.id]/(10**mode.positions.length);
       return {ticketsPerDraw:k,costPerDraw:k,hits,total,hitRate:hits/total,
-        grossPrize:gross,netProfit:net,roi:net/cost,folds};
+        grossPrize:gross,netProfit:net,roi:net/cost,
+        randomExpectedGross,randomExpectedNet:randomExpectedGross-cost,folds};
     });
     const perPosition=mode.positions.map(p=>{
       const hits=rows.reduce((n,row,t)=>n+Number(row.rankings[p].slice(0,5).includes(actual[t][p])),0);
@@ -102,7 +104,9 @@ function evaluate(rows: FrozenRow[], actual: number[][]) {
         folds[Math.floor(t/30)].n++;
       });
       const cost=totalBudget*rows.length, net=gross-cost;
-      mixed.push({totalTicketsPerDraw:totalBudget,allocation,grossPrize:gross,cost,netProfit:net,roi:net/cost,wins,folds});
+      const randomExpectedGross=totalBudget*rows.length*0.5;
+      mixed.push({totalTicketsPerDraw:totalBudget,allocation,grossPrize:gross,cost,netProfit:net,roi:net/cost,
+        randomExpectedGross,randomExpectedNet:randomExpectedGross-cost,excessVsRandom:gross-randomExpectedGross,wins,folds});
     }
   }
   const bestByBudget=BUDGETS.map(b=>mixed.filter(x=>x.totalTicketsPerDraw===b).sort((a,b)=>b.netProfit-a.netProfit||b.roi-a.roi).slice(0,5));
@@ -153,10 +157,10 @@ async function main() {
   await writeFile("tris-v5-terminal-report.json",JSON.stringify(report,null,2)+"\n");
   const lines=["# V5-Terminal · cobertura conjunta de sufijos","","Evaluación congelada: concursos #"+report.firstDrawId+"–#"+report.lastDrawId+" ("+TEST+" sorteos, 10 bloques de 30). V5: calibración inicial de 1,000 rankings y renovación cada 40 salidas.","",
     "**Regla:** para cada modalidad se generan todas las combinaciones del Top 5 V5 por posición (T4=625, T3=125, T2=25) y se ordenan por suma Borda. La cobertura se mide sobre el sufijo real completo; no se multiplican aciertos marginales.",
-    "","| Modalidad | Candidatos | Tickets/sorteo | Aciertos conjuntos | Cobertura | Gasto por sorteo |","|---|---:|---:|---:|---:|---:|",
+    "","| Modalidad | Candidatos | Tickets/sorteo | Aciertos conjuntos | Cobertura | Gasto acumulado | Premio bruto | Neto | ROI |","|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ...results.flatMap((r:any)=>r.budgetResults.map((b:any)=>"| "+r.id+" | "+r.candidateSpace+" | "+b.ticketsPerDraw+" | "+b.hits+"/"+b.total+" | "+(100*b.hitRate).toFixed(1)+"% | $"+b.costPerDraw.toFixed(2)+" | Premio $"+b.grossPrize.toFixed(2)+" | Neto $"+b.netProfit.toFixed(2)+" | ROI "+(100*b.roi).toFixed(1)+"% |")),
-    "","## Mejores carteras mixtas por presupuesto","| Presupuesto tickets/sorteo | Distribución T4/T3/T2 | Premio bruto | Gasto | Neto | ROI |",
-    ...evaluation.bestMixedAllocations.flatMap((group:any[])=>group.map((x:any)=>"| "+x.totalTicketsPerDraw+" | "+x.allocation.T4+"/"+x.allocation.T3+"/"+x.allocation.T2+" | $"+x.grossPrize+" | $"+x.cost+" | $"+x.netProfit+" | "+(100*x.roi).toFixed(1)+"% |")),
+    "","## Mejores carteras mixtas por presupuesto","| Presupuesto tickets/sorteo | Distribución T4/T3/T2 | Premio bruto | Gasto | Neto | ROI | Diferencia vs azar |",
+    ...evaluation.bestMixedAllocations.flatMap((group:any[])=>group.map((x:any)=>"| "+x.totalTicketsPerDraw+" | "+x.allocation.T4+"/"+x.allocation.T3+"/"+x.allocation.T2+" | $"+x.grossPrize+" | $"+x.cost+" | $"+x.netProfit+" | "+(100*x.roi).toFixed(1)+"% | $"+x.excessVsRandom.toFixed(2)+" |")),
     "","## Acierto marginal vs conjunto","| Modalidad | Posiciones | Producto marginal Top 5 | Cobertura conjunta Top 5 combinaciones |","|---|---|---:|---:|",
     ...results.map((r:any)=>"| "+r.id+" | "+r.positions.join(", ")+" | "+(100*r.independenceProduct).toFixed(2)+"% | "+(100*r.observedJointTop5Rate).toFixed(2)+"% |"),
     "","## Estabilidad por bloques de 30","| Modalidad | Tickets | Bloques (aciertos/30) |","|---|---:|---|",
