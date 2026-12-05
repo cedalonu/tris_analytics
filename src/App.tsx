@@ -1580,7 +1580,7 @@ export default function App() {
         const latest = allDraws[allDraws.length - 1];
         const nextDrawNum = latest.num + 1;
         const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
-        const backfillKey = 'tris_gemini_comparativa_backfill_v2';
+        const backfillKey = 'tris_gemini_comparativa_backfill_v3';
         let backfillComplete = false;
         try { backfillComplete = localStorage.getItem(backfillKey) === 'complete'; } catch {}
         // Migración única: reconstruir una vez las predicciones históricas de la tabla.
@@ -4060,9 +4060,17 @@ async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
         rows.push({ label: `Receta ${r + 1}`, hits, avgNums: COMPARATIVA_RECIPE_AVG_NUMS[r], family: 'recetas' });
     }
     const g = (idx: number, label: string, avgNums: number) => {
+        const mm = label.match(/Gemini (\\d+)(['\\u2032])?/);
+        const k = mm ? Number(mm[1]) : 1;
+        const isPm1 = !!mm?.[2];
         const hits = draws.map(dNum => {
             const histIdx = dNum - baseDraw;
-            return histIdx >= 0 && histIdx < 30 && GEMINI_REF_ROWS[histIdx]?.[idx] !== undefined ? GEMINI_REF_ROWS[histIdx][idx] : -1;
+            if (histIdx >= 0 && histIdx < 30 && GEMINI_REF_ROWS[histIdx]?.[idx] !== undefined) return GEMINI_REF_ROWS[histIdx][idx];
+            const actual = drawByNum.get(dNum);
+            const groups = getCachedGeminiGroups(allDraws, dNum)?.[k];
+            if (!actual || !groups || groups.length !== 5) return -1;
+            const candidates = isPm1 ? geminiExpandPm1(groups) : groups;
+            return candidates.reduce((count, group, pos) => count + (group.includes(actual.digits[pos]) ? 1 : 0), 0);
         });
         rows.push({ label, hits, avgNums, family: 'gemini' });
     };
@@ -4133,6 +4141,7 @@ function getComparativaDrawByNum(allDraws: Draw[], drawNum: number): Draw | unde
 // Caché compartida por huella del histórico: sobrevive a renders que crean
 // otro array allDraws con exactamente los mismos sorteos.
 const comparativaRowsByHistoryCache = new Map<string, Promise<ComparativaRow[]>>();
+const COMPARATIVA_PERSIST_KEY = 'tris_comparativa_rows_v2';
 function getComparativaHistoryKey(allDraws: Draw[]): string {
     let hash = 2166136261;
     for (const draw of allDraws) {
@@ -4144,9 +4153,32 @@ function getComparativaHistoryKey(allDraws: Draw[]): string {
 }
 function getCachedComparativaRows(draws: number[], allDraws: Draw[]): Promise<ComparativaRow[]> {
     const key = `${getComparativaHistoryKey(allDraws)}:${draws.join(',')}`;
+    const storageKey = `${COMPARATIVA_PERSIST_KEY}:${key}`;
     const found = comparativaRowsByHistoryCache.get(key);
     if (found) return found;
-    const task = getComparativaRows(draws, allDraws);
+    try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(row => row && typeof row.label === 'string' && Array.isArray(row.hits))) {
+                const ready = Promise.resolve(parsed as ComparativaRow[]);
+                comparativaRowsByHistoryCache.set(key, ready);
+                return ready;
+            }
+        }
+    } catch {}
+    const task = getComparativaRows(draws, allDraws).then(rows => {
+        const dynamicGeminiReady = draws.filter(n => n > 36967).every(n => !!getCachedGeminiGroups(allDraws, n));
+        if (dynamicGeminiReady) {
+            try { localStorage.setItem(storageKey, JSON.stringify(rows)); } catch {}
+            return rows;
+        }
+        comparativaRowsByHistoryCache.delete(key);
+        return rows;
+    }).catch(error => {
+        comparativaRowsByHistoryCache.delete(key);
+        throw error;
+    });
     comparativaRowsByHistoryCache.set(key, task);
     if (comparativaRowsByHistoryCache.size > 2) comparativaRowsByHistoryCache.delete(comparativaRowsByHistoryCache.keys().next().value!);
     return task;
@@ -7471,7 +7503,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [activeTab, allDraws, COMPARATIVA_DRAWS]);
+    }, [activeTab, allDraws, COMPARATIVA_DRAWS, geminiComparativaComputing, geminiComparativaProgress.done]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
