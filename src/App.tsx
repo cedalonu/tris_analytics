@@ -1476,16 +1476,33 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
 // prospectivo congelado. Ese registro prospectivo vive en output-ledger.
 // Para el próximo sorteo (drawNum null), la composición se calcula en vivo.
 // `draws` aquí es la historia de una posición: cada sorteo aporta un dígito 0–9.
+// Caché compartida por histórico: LAB, comparativa y lupa consultan repetidamente
+// el mismo sorteo/tamaño/posición. La referencia del arreglo invalida automáticamente
+// los resultados cuando llega un nuevo CSV, sin recalcular al abrir cada modal.
+const poolResultCache = new WeakMap<Draw[], Map<string, PoolResult>>();
 function getPoolsForDraw(allDraws: Draw[], drawNum: number | null, poolSize: number, pos: number = 0): PoolResult {
+    let cache = poolResultCache.get(allDraws);
+    if (!cache) { cache = new Map<string, PoolResult>(); poolResultCache.set(allDraws, cache); }
+    const cacheKey = `${drawNum === null ? 'next' : drawNum}:${poolSize}:${pos}`;
+    const cached = cache.get(cacheKey);
+    if (cached) return cached;
+
     const pDraws = posDraws(allDraws, pos);
+    let result: PoolResult;
     if (drawNum != null && drawNum > 0) {
         const stored = getPrediction(drawNum, pDraws, poolSize, pos);
-        if (stored) return stored;
-        const idx = indexOfNum(pDraws, drawNum);
-        const prior = idx >= 0 ? pDraws.slice(0, idx) : pDraws;
-        return calculateMLPools(prior, poolSize);
+        if (stored) result = stored;
+        else {
+            const idx = indexOfNum(pDraws, drawNum);
+            const prior = idx >= 0 ? pDraws.slice(0, idx) : pDraws;
+            result = calculateMLPools(prior, poolSize);
+        }
+    } else {
+        result = calculateMLPools(pDraws, poolSize);
     }
-    return calculateMLPools(pDraws, poolSize);
+    cache.set(cacheKey, result);
+    if (cache.size > 1200) cache.delete(cache.keys().next().value as string);
+    return result;
 }
 
 // Pools de las 5 posiciones para un sorteo (o el próximo si drawNum es null).
