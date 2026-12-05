@@ -1,0 +1,38 @@
+name: TRIS - V5 Terminal suffix portfolio
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-v5-terminal.ts'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/HybridV5.worker.ts'
+      - '.github/workflows/v5-terminal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  v5-terminal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Run V5-Terminal walk-forward
+        run: npx tsx scripts/run-tris-v5-terminal.ts
+      - name: Upload frozen inputs and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: tris-v5-terminal-study
+          path: |
+            tris-v5-terminal-report.json
+            tris-v5-terminal-frozen-input.json
+          if-no-files-found: error
+          retention-days: 30
