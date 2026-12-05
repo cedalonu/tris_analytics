@@ -324,6 +324,9 @@ function ComparativaCellModal({
 }) {
     const [optPred, setOptPred] = useState<number[] | null>(null);
     const [optComputing, setOptComputing] = useState(false);
+    const [geminiPred, setGeminiPred] = useState<{ drawNum: number; label: string; pred5: number[]; candidates: number[][] } | null>(null);
+    const [geminiComputing, setGeminiComputing] = useState(false);
+    const [geminiError, setGeminiError] = useState<string | null>(null);
     const row = cell ? cell.row : null;
     const drawNum = cell ? cell.drawNum : null;
     const isOptRow = !!row && (row.family === 'opt1' || row.family === 'opt2');
@@ -346,16 +349,54 @@ function ComparativaCellModal({
         }, 30);
         return () => clearTimeout(t);
     }, [cell]);
+    useEffect(() => {
+        let cancelled = false;
+        setGeminiPred(null);
+        setGeminiError(null);
+        if (!cell || !row || row.family !== 'gemini') { setGeminiComputing(false); return; }
+        const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
+        if (!mm) { setGeminiComputing(false); return; }
+        const k = Number(mm[1]);
+        const isPm1 = !!mm[2];
+        const targetIdx = allDraws.findIndex(d => d.num === drawNum);
+        const history = targetIdx >= 0 ? allDraws.slice(0, targetIdx) : allDraws;
+        if (history.length < 26) {
+            setGeminiComputing(false);
+            setGeminiError('Historial insuficiente para entrenar Gemini en modo walk-forward.');
+            return;
+        }
+        setGeminiComputing(true);
+        (async () => {
+            try {
+                const { X, y } = geminiBuildMatrices(history);
+                const ranking = await geminiTrainAndRank(X, y, geminiFutureFeatures(y), 100, () => {});
+                const groups = geminiGroupsByPos(ranking, k);
+                const pred5 = groups.map(group => group[0] ?? -1);
+                const candidates = isPm1 ? groups.map(group => {
+                    const expanded = new Set<number>();
+                    for (const digit of group) { expanded.add(digit); if (digit > 0) expanded.add(digit - 1); if (digit < 9) expanded.add(digit + 1); }
+                    return [...expanded].sort((a, b) => a - b);
+                }) : groups.map(group => [...group]);
+                if (!cancelled) setGeminiPred({ drawNum: drawNum!, label: row.label, pred5, candidates });
+            } catch (error: any) {
+                if (!cancelled) setGeminiError(error?.message || 'No se pudo entrenar Gemini para este sorteo.');
+            } finally {
+                if (!cancelled) setGeminiComputing(false);
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [cell, allDraws]);
     if (cell === null || row === null || drawNum === null) return null;
     const draw = allDraws.find(d => d.num === drawNum);
     // Predicción de la celda: Opt. fuera de diagonal = recomputada (o
     // cargando); resto de filas = getComparativaCellNumbers.
     const base = getComparativaCellNumbers(row, drawNum, allDraws);
-    const pred5 = isOptRow && !isDiag && !isNext ? (optPred ?? base.pred5) : base.pred5;
-    const candidates = isOptRow && !isDiag && !isNext ? (optPred ? optPred.map(d => [d]) : base.candidates) : base.candidates;
+    const hasGeminiPrediction = row.family === 'gemini' && geminiPred?.drawNum === drawNum && geminiPred.label === row.label;
+    const pred5 = isOptRow && !isDiag && !isNext ? (optPred ?? base.pred5) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
+    const candidates = isOptRow && !isDiag && !isNext ? (optPred ? optPred.map(d => [d]) : base.candidates) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
     const perPosHit = draw ? candidates.map((cands, pos) => cands.includes(draw.digits[pos])) : [];
     const totalHits = perPosHit.filter(Boolean).length;
-    const mods = draw ? modalityHits(pred5, draw) : null;
+    const mods = draw && pred5.length === 5 ? modalityHits(pred5, draw) : null;
     const modList: { name: string; hit: boolean; chance: string }[] = mods ? [
         { name: 'Directa 5', hit: mods.d5, chance: '1/100,000' },
         { name: 'Directa 4', hit: mods.d4, chance: '1/10,000' },
@@ -395,7 +436,9 @@ function ComparativaCellModal({
                         {optComputing && (
                             <div className="text-[10px] font-bold text-[#00e5ff] mb-2">⏳ Actualizando esta fila; se muestran los datos de referencia sin ocultar el detalle…</div>
                         )}
-                        {row.family === 'gemini' && candidates.length === 0 && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">No hay una predicción Gemini individual guardada para este sorteo. Se evita reutilizar la predicción de otro concurso.</div>}
+                        {row.family === 'gemini' && geminiComputing && <div className="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 text-[10px] text-cyan-200">Entrenando Gemini con el historial anterior al sorteo #{drawNum}. La predicción se calcula de forma individual, sin usar el resultado de ese sorteo.</div>}
+                        {row.family === 'gemini' && geminiError && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">{geminiError}</div>}
+                        {row.family === 'gemini' && !geminiComputing && !geminiError && candidates.length === 0 && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">Calculando o sin predicción Gemini disponible para este sorteo. No se reutiliza la predicción de otro concurso.</div>}
                         <div className="space-y-2">
                             {candidates.map((cands, pos) => {
                                 const win = !isNext && draw ? draw.digits[pos] : null;
@@ -8812,7 +8855,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                                         {row.hits.map((h, i) => {
                                                             const isDiag = row.optIdx !== undefined && i === row.optIdx;
                                                             const cls = h >= 4 ? 'bg-[#1b5e20] text-[#69f0ae] font-black' : h >= 2 ? 'bg-[#5d4037] text-[#ffeb3b] font-bold' : 'bg-[#1a1a1a] text-[#777]';
-                                                            return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[10px] px-1 py-1 border cursor-pointer hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${cls}`} title={isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{h < 0 ? '—' : h}</td>;
+                                                            return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[10px] px-1 py-1 border cursor-pointer hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${cls}`} title={h < 0 ? 'Clic para entrenar Gemini con la historia previa a este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{h < 0 ? '—' : h}</td>;
                                                         })}
                                                         <td className="text-[10px] font-black text-[#00e5ff] px-2 py-1 border border-[#333]">{avg < 0 ? '—' : avg.toFixed(2)}</td>
                                                         <td className="text-[10px] px-2 py-1 border border-[#333] bg-[#141414] text-center whitespace-nowrap">
