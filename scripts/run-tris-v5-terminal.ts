@@ -121,7 +121,11 @@ async function main() {
   const targetDraws=draws.slice(-TEST);
   for(let i=1;i<targetDraws.length;i++) if(targetDraws[i].drawId!==targetDraws[i-1].drawId+1)
     throw Error("Los 300 concursos de evaluación no son consecutivos.");
-  const base=buildV4Report(draws,V4_POOL_SIZE,BUDGET,needed,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
+  // V4 only emits the final evaluationWindow rows and needs 82 warm-up draws.
+  // Passing the full 26k+ history makes each of 1,300 walk-forward steps rescan
+  // the entire archive; retain only the exact warm-up + evaluation slice.
+  const modelDraws=draws.slice(-(needed+82));
+  const base=buildV4Report(modelDraws,V4_POOL_SIZE,BUDGET,needed,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
   if(!base||!Array.isArray(base.backtest)||base.backtest.length!==needed)
     throw Error("V4 no devolvió los 1,300 rankings base requeridos.");
   const baseRows=base.backtest as BaseRow[];
@@ -149,7 +153,7 @@ async function main() {
   const report={study:"V5-Terminal · cobertura conjunta de sufijos",
     sourceSha256,frozenInputSha256:createHash("sha256").update(JSON.stringify(frozenInput)).digest("hex"),
     frozenInputSchema:frozenInput.schema,firstDrawId:targetDraws[0].drawId,lastDrawId:targetDraws.at(-1)!.drawId,
-    evaluatedDraws:TEST,folds:10,foldSize:30,initialCalibrationDraws:TRAIN,
+    evaluatedDraws:TEST,folds:10,foldSize:30,modelWarmupDraws:82,modelHistoryRows:modelDraws.length,initialCalibrationDraws:TRAIN,
     calibrationRefreshEvery:REFRESH,rankings:"V5 congelado; 5 candidatos por posición; combinaciones exhaustivas dentro del espacio 5^L, ordenadas por suma Borda V5; desempate lexicográfico.",
     ticketCostAssumption:"1 MXN por combinación exacta. Premios brutos oficiales publicados: Directa 4=$5,000; Directa 3=$500; Par Final=$50 por peso. No se aplican retenciones fiscales.",
     prizeSource:"https://www.loterianacional.gob.mx/Tris/Tris",
