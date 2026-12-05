@@ -36,3 +36,5 @@ jobs:
           path: tris-v6-financial-signal-report.json
           if-no-files-found: error
           retention-days: 30
+
+# Re-run corrected walk-forward after leakage fix.
