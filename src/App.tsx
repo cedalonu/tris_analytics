@@ -7485,7 +7485,8 @@ ${breakdownRows30.slice(20).join('\n')}
     const [baseComparativaRows, setBaseComparativaRows] = useState<ComparativaRow[]>([]);
     const [comparativaRowsLoading, setComparativaRowsLoading] = useState(false);
     useEffect(() => {
-        if (activeTab !== 'comparativa') return;
+        // Precalentar la matriz en segundo plano al disponer del histórico,
+        // no al abrir Comparativa. Así el panel solo consulta el resultado.
         let cancelled = false;
         setComparativaRowsLoading(true);
         // Permitir que el panel y su indicador aparezcan antes del cálculo histórico.
@@ -7503,7 +7504,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [activeTab, allDraws, COMPARATIVA_DRAWS, geminiComparativaComputing, geminiComparativaProgress.done]);
+    }, [allDraws, COMPARATIVA_DRAWS, geminiComparativaComputing, geminiComparativaProgress.done]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
