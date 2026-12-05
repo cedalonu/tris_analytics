@@ -4040,7 +4040,7 @@ function getComparativaRowSetForDraw(label: string, drawNum: number, allDraws: D
             const groups = cached[Number(mm[1])];
             return groups ? groups.map(group => group[0] ?? -1) : [];
         }
-        const mm = label.match(/Gemini (\d+)(')?/);
+        const mm = label.match(/Gemini (\d+)(['\u2032])?/);
         if (!mm) return [];
         const baseIdx = { '1': 0, '2': 1, '3': 2 }[mm[1]] ?? 0;
         const gi = baseIdx + (mm[2] ? 3 : 0);
@@ -5744,6 +5744,11 @@ function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaP
     const [showEfficiencyReportModal, setShowEfficiencyReportModal] = useState(false);
     const [showFocusGraphModal, setShowFocusGraphModal] = useState(false);
     const [activeTab, setActiveTab] = useState<'simulatorC' | 'optimizar' | 'thesis' | 'comparativa'>('optimizar');
+    const [labCalculationsReady, setLabCalculationsReady] = useState(false);
+    useEffect(() => {
+        const timer = window.setTimeout(() => setLabCalculationsReady(true), 120);
+        return () => window.clearTimeout(timer);
+    }, []);
     const [thesisSubTab, setThesisSubTab] = useState<'document' | 'optimize' | 'adendum'>('document');
     const [selectedScoreModalNum, setSelectedScoreModalNum] = useState<number | null>(null);
     const [isOptimizingThesis, setIsOptimizingThesis] = useState(false);
@@ -7131,100 +7136,7 @@ ${breakdownRows30.slice(20).join('\n')}
     // de esa posición y el pick de esa posición. Cada etapa da un top-1
     // por posición (predicción de 5 dígitos) y sus posiciones correctas
     // (0–5) contra el sorteo objetivo.
-    const liveTargetResult = React.useMemo(() => {
-        let histDraws = allDraws;
-        let targetDrawObj: Draw | null = null;
-        if (selectedTargetDrawNum > 0) {
-            const idx = indexOfNum(allDraws, selectedTargetDrawNum);
-            if (idx >= 0) {
-                targetDrawObj = allDraws[idx];
-                histDraws = allDraws.slice(0, idx);
-            }
-        }
 
-        const poolSizesList = [3, 4, 5, 6, 7, 8, 9];
-        const anyActive = madreActive || sub1Active || sub2Active || sub3Active || sub4Active || sub5Active;
-        const emptyRes = {
-            motherFiltered: [[], [], [], [], []] as number[][],
-            subFiltered: [[], [], [], [], []] as number[][],
-            sub2Filtered: [[], [], [], [], []] as number[][],
-            sub3Filtered: [[], [], [], [], []] as number[][],
-            sub4Filtered: [[], [], [], [], []] as number[][],
-            sub5Filtered: [[], [], [], [], []] as number[][],
-            predMadre: [null, null, null, null, null] as (number | null)[],
-            predSub1: [null, null, null, null, null] as (number | null)[],
-            predSub2: [null, null, null, null, null] as (number | null)[],
-            predSub3: [null, null, null, null, null] as (number | null)[],
-            predSub4: [null, null, null, null, null] as (number | null)[],
-            predSub5: [null, null, null, null, null] as (number | null)[],
-            targetDrawObj,
-            hitsMadre: null as number | null,
-            hitsSub1: null as number | null,
-            hitsSub2: null as number | null,
-            hitsSub3: null as number | null,
-            hitsSub4: null as number | null,
-            hitsSub5: null as number | null,
-            redPct: 0,
-            red2Pct: 0,
-            red3Pct: 0,
-            red4Pct: 0,
-            red5Pct: 0
-        };
-        if (!anyActive && !hasUserPicks) {
-            return emptyRes;
-        }
-
-        const perPos = { mother: [] as number[][], sub1: [] as number[][], sub2: [] as number[][], sub3: [] as number[][], sub4: [] as number[][], sub5: [] as number[][] };
-        for (let pos = 0; pos < 5; pos++) {
-            const mlPoolsMap: Record<number, PoolResult> = {};
-            poolSizesList.forEach(sz => {
-                mlPoolsMap[sz] = getPoolsForDraw(allDraws, targetDrawObj ? targetDrawObj.num : null, sz, pos);
-            });
-            const pickDigit = userPicks[pos] !== undefined && userPicks[pos] >= 0 ? userPicks[pos] : undefined;
-            const r = iterChainForPos(pos, mlPoolsMap, posDraws(histDraws, pos), pickDigit);
-            perPos.mother.push(r.motherFiltered);
-            perPos.sub1.push(r.subFiltered);
-            perPos.sub2.push(r.sub2Filtered);
-            perPos.sub3.push(r.sub3Filtered);
-            perPos.sub4.push(r.sub4Filtered);
-            perPos.sub5.push(r.sub5Filtered);
-        }
-        const predFor = (lists: number[][]): (number | null)[] => lists.map((list, pos) => topDigitForPos(list, posDraws(histDraws, pos)));
-        const predMadre = predFor(perPos.mother);
-        const predSub1 = predFor(perPos.sub1);
-        const predSub2 = predFor(perPos.sub2);
-        const predSub3 = predFor(perPos.sub3);
-        const predSub4 = predFor(perPos.sub4);
-        const predSub5 = predFor(perPos.sub5);
-        const totalCount = (lists: number[][]) => lists.reduce((a, l) => a + l.length, 0);
-
-        return {
-            motherFiltered: perPos.mother,
-            subFiltered: perPos.sub1,
-            sub2Filtered: perPos.sub2,
-            sub3Filtered: perPos.sub3,
-            sub4Filtered: perPos.sub4,
-            sub5Filtered: perPos.sub5,
-            predMadre,
-            predSub1,
-            predSub2,
-            predSub3,
-            predSub4,
-            predSub5,
-            targetDrawObj,
-            hitsMadre: targetDrawObj ? positionsCorrectPred5(predMadre, targetDrawObj) : null,
-            hitsSub1: targetDrawObj ? positionsCorrectPred5(predSub1, targetDrawObj) : null,
-            hitsSub2: targetDrawObj ? positionsCorrectPred5(predSub2, targetDrawObj) : null,
-            hitsSub3: targetDrawObj ? positionsCorrectPred5(predSub3, targetDrawObj) : null,
-            hitsSub4: targetDrawObj ? positionsCorrectPred5(predSub4, targetDrawObj) : null,
-            hitsSub5: targetDrawObj ? positionsCorrectPred5(predSub5, targetDrawObj) : null,
-            redPct: Math.round((1 - totalCount(perPos.sub1) / Math.max(1, totalCount(perPos.mother))) * 100),
-            red2Pct: Math.round((1 - totalCount(perPos.sub2) / Math.max(1, totalCount(perPos.sub1))) * 100),
-            red3Pct: Math.round((1 - totalCount(perPos.sub3) / Math.max(1, totalCount(perPos.sub2))) * 100),
-            red4Pct: Math.round((1 - totalCount(perPos.sub4) / Math.max(1, totalCount(perPos.sub3))) * 100),
-            red5Pct: Math.round((1 - totalCount(perPos.sub5) / Math.max(1, totalCount(perPos.sub4))) * 100)
-        };
-    }, [allDraws, selectedTargetDrawNum, madreConfigs, sub1Configs, sub2Configs, sub3Configs, sub4Configs, sub5Configs, sub5SecondaryConfigs, madreActive, sub1Active, sub2Active, sub3Active, sub4Active, sub5Active, madreFinalFreqs, sub1FinalFreqs, sub2FinalFreqs, sub3FinalFreqs, sub4FinalFreqs, sub5FinalFreqs, userPicks]);
     function getSafeSimBConfig(configs: any, sz: number) {
         const raw = (configs && configs[sz]) || {};
         return {
@@ -7346,7 +7258,7 @@ ${breakdownRows30.slice(20).join('\n')}
     // Interruptor de la solución óptima: apagada, no se calcula ni se aplica
     // sola y no recorta los dígitos de ninguna hoja (⚡ Optimizar manual
     // trabaja solo con los ajustes del usuario).
-    const [optSolOn, setOptSolOn] = useState<boolean>(true);
+    const [optSolOn, setOptSolOn] = useState<boolean>(false);
     const [optSol, setOptSol] = useState<OptSol | null>(null);
     const [optSolRows, setOptSolRows] = useState<OptSolRow[]>([]);
     const [optSolRunning, setOptSolRunning] = useState(false);
@@ -7611,6 +7523,15 @@ ${breakdownRows30.slice(20).join('\n')}
     }
 
     const liveSimCResult = React.useMemo(() => {
+        if (!labCalculationsReady) {
+            return {
+                perPos: [[], [], [], [], []] as number[][],
+                pred5: [null, null, null, null, null] as (number | null)[],
+                predText: '–––––', totalCount: 0, targetDrawObj: null, hits: null,
+                mlPoolsMaps: [{}, {}, {}, {}, {}] as Record<number, PoolResult>[],
+                masterFreqMaps: [{}, {}, {}, {}, {}] as Record<number, number>[]
+            };
+        }
         const poolSizesList = [3, 4, 5, 6, 7, 8, 9];
         let histDraws = allDraws;
         let targetDrawObj: Draw | null = null;
@@ -7653,35 +7574,12 @@ ${breakdownRows30.slice(20).join('\n')}
 
         let hits = targetDrawObj ? positionsCorrectPred5(pred5, targetDrawObj) : null;
         return { perPos, pred5, predText: pred5Text(pred5), totalCount, targetDrawObj, hits, mlPoolsMaps, masterFreqMaps };
-    }, [allDraws, selectedTargetDrawNum, effSheets, userPicks, simCPicksInFreq]);
+    }, [labCalculationsReady, allDraws, selectedTargetDrawNum, effSheets, userPicks, simCPicksInFreq]);
 
-    const optimalAdendumNumbers = React.useMemo(() => {
-        const optFreqs = { 7: false, 6: false, 5: true, 4: true, 3: true, 2: true, 1: true, 0: false };
-        const optFinalFreqs = { 7: false, 6: false, 5: false, 4: true, 3: true, 2: true, 1: false, 0: false };
-        const profileMaps = [pCore, pStandard, pMatrix, pReversion, pStandard, pCore, pMatrix];
-        const profileConfigs: Record<number, any> = {};
-        [3, 4, 5, 6, 7, 8, 9].forEach((sz, i) => {
-            profileConfigs[sz] = makeCfg(true, profileMaps[i], optFreqs);
-        });
-        // Pools en vivo por posición (sin sorteo objetivo: todo el historial).
-        const perPos: number[][] = [];
-        const pred5: (number | null)[] = [];
-        for (let pos = 0; pos < 5; pos++) {
-            const histPos = posDraws(allDraws, pos);
-            const mlPoolsMap: Record<number, PoolResult> = {};
-            [3, 4, 5, 6, 7, 8, 9].forEach(sz => {
-                mlPoolsMap[sz] = calculateMLPools(histPos, sz);
-            });
-            let baseFiltered = calculateMultipoolConsensus(profileConfigs, optFinalFreqs, mlPoolsMap, [3, 4, 5, 6, 7, 8, 9]);
-            const master = getMultipoolMasterFreqMap(profileConfigs, mlPoolsMap, [3, 4, 5, 6, 7, 8, 9]);
-            baseFiltered.sort((a, b) => ((master[b] || 0) - (master[a] || 0)) || (getNumberScore(b, histPos) - getNumberScore(a, histPos)));
-            perPos.push(baseFiltered);
-            pred5.push(baseFiltered.length > 0 ? baseFiltered[0] : null);
-        }
-        return { perPos, pred5 };
-    }, [allDraws]);
+
 
     const adendumStep4AllScores = React.useMemo(() => {
+        if (!labCalculationsReady || activeTab !== 'thesis') return [];
         let histDraws = allDraws;
         if (selectedTargetDrawNum > 0) {
             const idx = indexOfNum(allDraws, selectedTargetDrawNum);
@@ -7702,7 +7600,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }
         return out;
-    }, [allDraws, selectedTargetDrawNum, liveSimCResult]);
+    }, [labCalculationsReady, activeTab, allDraws, selectedTargetDrawNum, liveSimCResult]);
 
     function runSimulation() {
         const poolSizesList = [3, 4, 5, 6, 7, 8, 9];
@@ -7789,6 +7687,7 @@ ${breakdownRows30.slice(20).join('\n')}
     // la simulación: el auto-update se salta si nada cambió (p. ej. al
     // solo cambiar de hoja o tras aplicar Optimizar).
     const simCLastRunSigRef = useRef<string | null>(null);
+    const simCAutoStartedRef = useRef(false);
     function sheetsSignature(sh: PosSheet[], picks: number[], pf: boolean): string {
         return JSON.stringify({ s: sh.map(x => ({ e: x.enabled, c: x.configs, f: x.finalFreqs, k: x.fixedK })), p: picks, pf });
     }
@@ -7803,6 +7702,12 @@ ${breakdownRows30.slice(20).join('\n')}
     // corridas.
     useEffect(() => {
         if (allDraws.length === 0) return;
+        const initialSig = sheetsSignature(effSheets, userPicks, simCPicksInFreq);
+        if (!simCAutoStartedRef.current) {
+            simCAutoStartedRef.current = true;
+            simCLastRunSigRef.current = initialSig;
+            return;
+        }
         let timer: ReturnType<typeof setTimeout> | undefined;
         if (activeTab === 'simulatorC' || activeTab === 'optimizar') {
             timer = setTimeout(() => {
@@ -8253,8 +8158,8 @@ ${breakdownRows30.slice(20).join('\n')}
         }
     }
 
-    // Al abrir el LAB (Optimizar es la vista por defecto) se calcula y
-    // aplica la solución óptima una sola vez.
+    // La solución óptima no se ejecuta al abrir el LAB; se calcula solo
+    // cuando el usuario la activa explícitamente.
     useEffect(() => {
         if (activeTab === 'optimizar' && optSolOn && !optSolAutoRef.current && allDraws.length >= 15) {
             optSolAutoRef.current = true;
