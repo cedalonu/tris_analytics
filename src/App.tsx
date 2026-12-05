@@ -239,8 +239,6 @@ function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraw
             let baseFlat: number[] | null = null;
             if (histIdx >= 0 && histIdx < GEMINI_GROUPS.length) {
                 baseFlat = GEMINI_GROUPS[histIdx]?.[k - 1] ?? null;
-            } else if ((GEMINI_REF_GROUPS as any)[String(k)]) {
-                baseFlat = (GEMINI_REF_GROUPS as any)[String(k)][0];
             }
             if (baseFlat) {
                 const pred5: number[] = [];
@@ -397,6 +395,7 @@ function ComparativaCellModal({
                         {optComputing && (
                             <div className="text-[10px] font-bold text-[#00e5ff] mb-2">⏳ Actualizando esta fila; se muestran los datos de referencia sin ocultar el detalle…</div>
                         )}
+                        {row.family === 'gemini' && candidates.length === 0 && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">No hay una predicción Gemini individual guardada para este sorteo. Se evita reutilizar la predicción de otro concurso.</div>}
                         <div className="space-y-2">
                             {candidates.map((cands, pos) => {
                                 const win = !isNext && draw ? draw.digits[pos] : null;
@@ -3780,7 +3779,8 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
             if (histIdx >= 0 && histIdx < 30 && GEMINI_REF_ROWS[histIdx]?.[idx] !== undefined) {
                 return GEMINI_REF_ROWS[histIdx][idx];
             }
-            return 0;
+            // Sin dato individual: no inventar aciertos ni copiar otro sorteo.
+            return -1;
         });
         rows.push({ label, hits, avgNums, family: 'gemini' });
     };
@@ -3874,6 +3874,7 @@ function getComparativaRowSetForDraw(label: string, drawNum: number, allDraws: D
             for (let pos = 0; pos < 5; pos++) top1.push(flat[pos * k] ?? -1);
             return top1;
         }
+        // No reutilizar el grupo de referencia de otro sorteo.
         return [];
     }
     return [];
@@ -4110,6 +4111,7 @@ function getGuruScore(r: ComparativaRow, allDraws: Draw[], draws: number[]): num
         const drawObj = allDraws.find(d => d.num === dNum);
         if (!drawObj) return;
         const rNums = getComparativaRowSet(r, dNum, allDraws);
+        if (r.family === 'gemini' && (rNums.length !== 5 || rNums.some(n => n < 0))) return;
         const hits = positionsCorrect(rNums, drawObj);
         if (hits === 5) score += 100;
         else if (hits === 4) score += 40;
@@ -8781,11 +8783,11 @@ ${breakdownRows30.slice(20).join('\n')}
                                                     </td>
                                                 </tr>
                                             ) : (() => {
-                                                let rows = comparativaFilter === 'all' ? allComparativaRows : comparativaFilter === 'guru' ? allComparativaRows.filter(r => guruActiveRows[r.label] || getGuruScore(r, allDraws, COMPARATIVA_DRAWS) > 50) : allComparativaRows.filter(r => r.family === comparativaFilter);
+                                                let rows = comparativaFilter === 'all' ? allComparativaRows : comparativaFilter === 'guru' ? allComparativaRows.filter(r => guruActiveRows[r.label] === true) : allComparativaRows.filter(r => r.family === comparativaFilter);
                                                 if (guruFilterOnly) {
-                                                    rows = rows.filter(r => guruActiveRows[r.label] || getGuruScore(r, allDraws, COMPARATIVA_DRAWS) > 50);
+                                                    rows = rows.filter(r => guruActiveRows[r.label] === true);
                                                 }
-                                                const avgOf = (r: ComparativaRow) => r.hits.reduce((a, b) => a + b, 0) / r.hits.length;
+                                                const avgOf = (r: ComparativaRow) => { const valid = r.hits.filter(h => h >= 0); return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : -1; };
                                                 const sortVal = (r: ComparativaRow): number | string => {
                                                     if (!comparativaSort) return 0;
                                                     const k = comparativaSort.key;
@@ -8801,7 +8803,8 @@ ${breakdownRows30.slice(20).join('\n')}
                                                     return comparativaSort!.dir === 'desc' ? -cmp : cmp;
                                                 }) : rows;
                                                 return sorted.map(row => {
-                                                const avg = row.hits.reduce((a, b) => a + b, 0) / row.hits.length;
+                                                const validHits = row.hits.filter(h => h >= 0);
+                                                const avg = validHits.length ? validHits.reduce((a, b) => a + b, 0) / validHits.length : -1;
                                                 const isGuruActive = !!guruActiveRows[row.label];
                                                 return (
                                                     <tr key={row.label} className={isGuruActive ? 'bg-[rgba(255,235,59,0.04)]' : ''}>
@@ -8809,9 +8812,9 @@ ${breakdownRows30.slice(20).join('\n')}
                                                         {row.hits.map((h, i) => {
                                                             const isDiag = row.optIdx !== undefined && i === row.optIdx;
                                                             const cls = h >= 4 ? 'bg-[#1b5e20] text-[#69f0ae] font-black' : h >= 2 ? 'bg-[#5d4037] text-[#ffeb3b] font-bold' : 'bg-[#1a1a1a] text-[#777]';
-                                                            return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[10px] px-1 py-1 border cursor-pointer hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${cls}`} title={isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{h}</td>;
+                                                            return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[10px] px-1 py-1 border cursor-pointer hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${cls}`} title={isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{h < 0 ? '—' : h}</td>;
                                                         })}
-                                                        <td className="text-[10px] font-black text-[#00e5ff] px-2 py-1 border border-[#333]">{avg.toFixed(2)}</td>
+                                                        <td className="text-[10px] font-black text-[#00e5ff] px-2 py-1 border border-[#333]">{avg < 0 ? '—' : avg.toFixed(2)}</td>
                                                         <td className="text-[10px] px-2 py-1 border border-[#333] bg-[#141414] text-center whitespace-nowrap">
                                                             <div className="flex items-center gap-2 justify-center">
                                                                 <button 
