@@ -1647,7 +1647,7 @@ export default function App() {
                 if (!canonicalRows.length) throw new Error('El histórico canónico actualizado no contiene sorteos válidos.');
                 const canonicalCsv = [
                     'CONCURSO,ID,R1,R2,R3,R4,R5,FECHA',
-                    ...canonicalRows.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
+                ].join('\n');
                 ].join('\\n');
                 try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
                 lastCanonicalSha = dataset.manifest.sha256;
