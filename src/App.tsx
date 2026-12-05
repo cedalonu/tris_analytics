@@ -1575,11 +1575,10 @@ export default function App() {
                 if (!cancelled) setGeminiComparativaProgress({ done: i + 1, total: targets.length });
             }
             if (!cancelled) {
-                setGeminiComparativaHits(prev => ({
-                    ...prev,
+                setGeminiComparativaHits({
                     ...hitsByDraw,
-                    [latest.num + 1]: prev[latest.num + 1] ?? {}
-                }));
+                    [latest.num + 1]: {}
+                });
                 setGeminiComparativaComputing(false);
             }
         })();
