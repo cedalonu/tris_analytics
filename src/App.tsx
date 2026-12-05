@@ -1546,48 +1546,60 @@ export default function App() {
     useEffect(() => {
         if (allDraws.length < 27) return;
         let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
         const latest = allDraws[allDraws.length - 1];
-        const targets = [latest.num, latest.num + 1];
-        setGeminiComparativaComputing(true);
-        setGeminiComparativaError(null);
-        setGeminiComparativaProgress({ done: 0, total: targets.length });
-        (async () => {
-            const hitsByDraw: Record<number, Record<string, number>> = {};
-            const scoreCachedDraw = (drawNum: number, groupsByK: GeminiDrawGroups, target: Draw) => {
-                const hitMap: Record<string, number> = {};
-                for (const k of [1, 2, 3]) {
-                    const groups = groupsByK[k];
-                    const expanded = geminiExpandPm1(groups);
-                    hitMap[`Gemini ${k}`] = groups.filter((g, pos) => g.includes(target.digits[pos])).length;
-                    hitMap[`Gemini ${k}′`] = expanded.filter((g, pos) => g.includes(target.digits[pos])).length;
+        const nextDrawNum = latest.num + 1;
+        const orderedTargets = [...new Set([nextDrawNum, latest.num, ...allDraws.slice(-30).map(draw => draw.num).reverse()])];
+        // La actualización es diferida para que el dashboard y la primera apertura del LAB
+        // tengan prioridad. Todo el entrenamiento corre dentro de Gemini Worker.
+        timer = setTimeout(() => {
+            if (cancelled) return;
+            setGeminiComparativaComputing(true);
+            setGeminiComparativaError(null);
+            (async () => {
+                const hitsByDraw: Record<number, Record<string, number>> = {};
+                const scoreDraw = (drawNum: number, groupsByK: GeminiDrawGroups, target: Draw) => {
+                    const hitMap: Record<string, number> = {};
+                    for (const k of [1, 2, 3]) {
+                        const groups = groupsByK[k];
+                        const expanded = geminiExpandPm1(groups);
+                        hitMap[`Gemini ${k}`] = groups.filter((group, pos) => group.includes(target.digits[pos])).length;
+                        hitMap[`Gemini ${k}′`] = expanded.filter((group, pos) => group.includes(target.digits[pos])).length;
+                    }
+                    hitsByDraw[drawNum] = hitMap;
+                };
+                for (const draw of allDraws.slice(-30)) {
+                    const cached = getCachedGeminiGroups(allDraws, draw.num);
+                    if (cached) scoreDraw(draw.num, cached, draw);
                 }
-                hitsByDraw[drawNum] = hitMap;
-            };
-            for (const draw of allDraws.slice(-30)) {
-                const cached = getCachedGeminiGroups(allDraws, draw.num);
-                if (cached) scoreCachedDraw(draw.num, cached, draw);
-            }
-            for (let i = 0; i < targets.length; i++) {
-                if (cancelled) return;
-                const drawNum = targets[i];
-                try {
-                    const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
-                    const target = allDraws.find(d => d.num === drawNum);
-                    if (target) scoreCachedDraw(drawNum, groupsByK, target);
-                } catch (error: any) {
-                    if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
-                }
-                if (!cancelled) setGeminiComparativaProgress({ done: i + 1, total: targets.length });
-            }
-            if (!cancelled) {
-                setGeminiComparativaHits({
-                    ...hitsByDraw,
-                    [latest.num + 1]: {}
+                const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
+                const targets = orderedTargets.filter(drawNum => {
+                    if (drawNum <= staticEnd && drawNum >= 36938) return false;
+                    return !getCachedGeminiGroups(allDraws, drawNum);
                 });
-                setGeminiComparativaComputing(false);
-            }
-        })();
-        return () => { cancelled = true; };
+                setGeminiComparativaProgress({ done: 0, total: targets.length });
+                for (let i = 0; i < targets.length; i++) {
+                    if (cancelled) return;
+                    const drawNum = targets[i];
+                    try {
+                        const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
+                        const target = allDraws.find(draw => draw.num === drawNum);
+                        if (target) scoreDraw(drawNum, groupsByK, target);
+                    } catch (error: any) {
+                        if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
+                    }
+                    if (!cancelled) {
+                        setGeminiComparativaProgress({ done: i + 1, total: targets.length });
+                        setGeminiComparativaHits({ ...hitsByDraw, [nextDrawNum]: {} });
+                    }
+                }
+                if (!cancelled) {
+                    setGeminiComparativaHits({ ...hitsByDraw, [nextDrawNum]: {} });
+                    setGeminiComparativaComputing(false);
+                }
+            })();
+        }, 1800);
+        return () => { cancelled = true; if (timer) clearTimeout(timer); };
     }, [allDraws]);
     const v5Draws = useMemo(() => allDraws.map(d => ({ drawId: d.num, date: d.date, digits: d.win })), [allDraws]);
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
@@ -3599,6 +3611,41 @@ function getCachedGeminiGroups(allDraws: Draw[], drawNum: number): GeminiDrawGro
     const history = geminiHistoryForDraw(allDraws, drawNum);
     return geminiDrawResolved.get(geminiDrawCacheKey(history, drawNum)) ?? null;
 }
+let geminiWorkerInstance: Worker | null = null;
+let geminiWorkerRequestId = 0;
+function geminiProbsInWorker(digits: number[][], nEstimators = 100): Promise<number[]> {
+    return new Promise((resolve, reject) => {
+        try {
+            if (!geminiWorkerInstance) {
+                geminiWorkerInstance = new Worker(new URL('./geminiWorker.ts', import.meta.url), { type: 'module' });
+            }
+            const worker = geminiWorkerInstance;
+            const id = ++geminiWorkerRequestId;
+            const onMessage = (event: MessageEvent) => {
+                if (event.data?.id !== id) return;
+                worker.removeEventListener('message', onMessage);
+                worker.removeEventListener('error', onError);
+                if (event.data.error) reject(new Error(event.data.error));
+                else if (!Array.isArray(event.data.probs) || event.data.probs.length !== 50) reject(new Error('Gemini Worker devolvió una salida incompleta.'));
+                else resolve(event.data.probs);
+            };
+            const onError = (event: ErrorEvent) => {
+                worker.removeEventListener('message', onMessage);
+                worker.removeEventListener('error', onError);
+                if (geminiWorkerInstance === worker) {
+                    worker.terminate();
+                    geminiWorkerInstance = null;
+                }
+                reject(new Error(event.message || 'No fue posible ejecutar Gemini Worker.'));
+            };
+            worker.addEventListener('message', onMessage);
+            worker.addEventListener('error', onError);
+            worker.postMessage({ id, digits, nEstimators });
+        } catch (error) {
+            reject(error);
+        }
+    });
+}
 async function getGeminiGroupsForDraw(allDraws: Draw[], drawNum: number): Promise<GeminiDrawGroups> {
     const history = geminiHistoryForDraw(allDraws, drawNum);
     if (history.length < 26) throw new Error('Historial insuficiente para entrenar Gemini en modo walk-forward.');
@@ -3608,8 +3655,9 @@ async function getGeminiGroupsForDraw(allDraws: Draw[], drawNum: number): Promis
     const pending = geminiDrawPromises.get(key);
     if (pending) return pending;
     const task = (async () => {
-        const { X, y } = geminiBuildMatrices(history);
-        const ranking = await geminiTrainAndRank(X, y, geminiFutureFeatures(y), 100, () => {});
+        const probs = await geminiProbsInWorker(history.map(draw => draw.digits), 100);
+        const ranking = probs.map((prob, index) => ({ pos: Math.floor(index / 10), digit: index % 10, prob }))
+            .sort((a, b) => b.prob - a.prob);
         const groups: GeminiDrawGroups = { 1: geminiGroupsByPos(ranking, 1), 2: geminiGroupsByPos(ranking, 2), 3: geminiGroupsByPos(ranking, 3) };
         geminiDrawResolved.set(key, groups);
         persistGeminiGroups(key, groups);
@@ -4013,6 +4061,8 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
     });
 
     // --- Pools (49 filas): top-1 por posición, posiciones correctas ---
+    // Una misma combinación sorteo/tamaño alimenta los siete pools; evitar recalcularla 7 veces.
+    const poolPredictionsCache = new Map<string, PoolResult[]>();
     for (const pool of COMPARATIVA_POOLS) {
         for (const sz of COMPARATIVA_POOL_SIZES) {
             const hits = draws.map(dNum => {
@@ -4022,7 +4072,12 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
                 }
                 const drawObj = allDraws.find(d => d.num === dNum);
                 if (!drawObj) return 0;
-                const preds = getPoolsForDrawAllPos(allDraws, dNum, sz);
+                const cacheKey = `${dNum}:${sz}`;
+                let preds = poolPredictionsCache.get(cacheKey);
+                if (!preds) {
+                    preds = getPoolsForDrawAllPos(allDraws, dNum, sz);
+                    poolPredictionsCache.set(cacheKey, preds);
+                }
                 const top1 = preds.map(pr => ((pr as any)[pool] || [])[0] ?? -1);
                 return positionsCorrect(top1, drawObj);
             });
@@ -7361,9 +7416,10 @@ ${breakdownRows30.slice(20).join('\n')}
         setGeminiError(null);
         setGeminiProgress({ done: 0, total: 50 });
         try {
-            const { X, y } = geminiBuildMatrices(allDraws);
-            const Xfut = geminiFutureFeatures(y);
-            const ranking = await geminiTrainAndRank(X, y, Xfut, est, (done, total) => setGeminiProgress({ done, total }));
+            const probs = await geminiProbsInWorker(allDraws.map(draw => draw.digits), est);
+            const ranking = probs.map((prob, index) => ({ pos: Math.floor(index / 10), digit: index % 10, prob }))
+                .sort((a, b) => b.prob - a.prob);
+            setGeminiProgress({ done: 50, total: 50 });
             setGeminiRanking(ranking);
         } catch (e: any) {
             setGeminiError(e?.message || 'Error al entrenar el modelo Gemini.');
