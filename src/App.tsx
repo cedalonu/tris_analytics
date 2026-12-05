@@ -291,6 +291,11 @@ function getCachedComparativaCellNumbers(row: ComparativaRow, drawNum: number, a
     const key = `${row.label}:${row.optIdx ?? ''}:${drawNum}`;
     const found = cache.get(key);
     if (found) return found;
+    // No guardar un resultado vacío de Gemini mientras su entrenamiento del
+    // nuevo corte sigue en curso: la siguiente apertura debe leer la predicción.
+    if (row.family === 'gemini' && !getCachedGeminiGroups(allDraws, drawNum)) {
+        return getComparativaCellNumbers(row, drawNum, allDraws);
+    }
     const value = getComparativaCellNumbers(row, drawNum, allDraws);
     cache.set(key, value);
     return value;
