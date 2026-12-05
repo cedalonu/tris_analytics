@@ -4040,96 +4040,79 @@ function getComparativaDraws(allDraws: Draw[]): number[] {
     const lastNum = last30[last30.length - 1]?.num || 36967;
     return [...last30.map(d => d.num), lastNum + 1];
 }
-function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[] {
+async function yieldComparativaThread(): Promise<void> {
+    // Ceder el hilo principal entre unidades de trabajo para que Firefox siga
+    // respondiendo mientras se construye la matriz histórica.
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+}
+async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<ComparativaRow[]> {
     const rows: ComparativaRow[] = [];
-    // Índice O(1): evita recorrer el histórico completo miles de veces al
-    // construir las 121 filas de la comparativa.
     const drawByNum = new Map<number, Draw>(allDraws.map(draw => [draw.num, draw]));
-    const baseDraw = 36938; // primer sorteo de la ventana de 30 (36938–36967)
-    // --- Recetas 1–6: posiciones correctas (0–5, azar 0.5) ---
+    const baseDraw = 36938;
     for (let r = 0; r < 6; r++) {
+        await yieldComparativaThread();
         const hits = draws.map(dNum => {
             const histIdx = dNum - baseDraw;
-            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_RECIPE_HITS[r]?.[histIdx] !== undefined) {
-                return COMPARATIVA_RECIPE_HITS[r][histIdx];
-            }
+            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_RECIPE_HITS[r]?.[histIdx] !== undefined) return COMPARATIVA_RECIPE_HITS[r][histIdx];
             const drawObj = drawByNum.get(dNum);
-            if (!drawObj) return 0;
-            return evaluateRecipeOnDraw(drawObj, allDraws, r + 1).hits;
+            return drawObj ? evaluateRecipeOnDraw(drawObj, allDraws, r + 1).hits : 0;
         });
         rows.push({ label: `Receta ${r + 1}`, hits, avgNums: COMPARATIVA_RECIPE_AVG_NUMS[r], family: 'recetas' });
     }
-
-    // --- Gemini G1/G2/G3 (+ ±1): posiciones correctas ---
-    // GEMINI_REF_ROWS[i] = [sorteo, dígitos, g1, g1', g2, g2', g3, g3']
     const g = (idx: number, label: string, avgNums: number) => {
         const hits = draws.map(dNum => {
             const histIdx = dNum - baseDraw;
-            if (histIdx >= 0 && histIdx < 30 && GEMINI_REF_ROWS[histIdx]?.[idx] !== undefined) {
-                return GEMINI_REF_ROWS[histIdx][idx];
-            }
-            // Sin dato individual: no inventar aciertos ni copiar otro sorteo.
-            return -1;
+            return histIdx >= 0 && histIdx < 30 && GEMINI_REF_ROWS[histIdx]?.[idx] !== undefined ? GEMINI_REF_ROWS[histIdx][idx] : -1;
         });
         rows.push({ label, hits, avgNums, family: 'gemini' });
     };
     g(2, 'Gemini 1', 5); g(4, 'Gemini 2', 10); g(6, 'Gemini 3', 15);
-    g(3, 'Gemini 1\u2032', 13.9); g(5, 'Gemini 2\u2032', 25.0); g(7, 'Gemini 3\u2032', 34.0);
+    g(3, 'Gemini 1′', 13.9); g(5, 'Gemini 2′', 25.0); g(7, 'Gemini 3′', 34.0);
 
-    // --- Opt 1 (target 1 por posición): cada fila es la config óptima
-    // compartida de un sorteo, aplicada a los 30. La diagonal es in-sample.
-    draws.forEach((dNum, i) => {
-        if (i === draws.length - 1) return;
-        const histIdx = dNum - baseDraw;
-        const optNums = (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_NUMS[histIdx]) ? COMPARATIVA_OPT_NUMS[histIdx] : getOptimalPredictiveNumbers(dNum, allDraws, 1);
+    for (let i = 0; i < draws.length - 1; i++) {
+        await yieldComparativaThread();
+        const dNum = draws[i], histIdx = dNum - baseDraw;
+        const optNums = histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_NUMS[histIdx] ? COMPARATIVA_OPT_NUMS[histIdx] : getOptimalPredictiveNumbers(dNum, allDraws, 1);
         const hits = draws.map((targetDNum, j) => {
-            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_MATRIX[histIdx]?.[j] !== undefined) {
-                return COMPARATIVA_OPT_MATRIX[histIdx][j];
-            }
+            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_MATRIX[histIdx]?.[j] !== undefined) return COMPARATIVA_OPT_MATRIX[histIdx][j];
             const targetDraw = drawByNum.get(targetDNum);
-            if (!targetDraw) return 0;
-            return positionsCorrect(optNums, targetDraw);
+            return targetDraw ? positionsCorrect(optNums, targetDraw) : 0;
         });
         rows.push({ label: `Opt. 1 #${dNum}`, hits, avgNums: optNums.length, family: 'opt1', optIdx: i, optNums });
-    });
-
-    // --- Opt 2 (target 2 por posición) ---
-    draws.forEach((dNum, i) => {
-        if (i === draws.length - 1) return;
-        const histIdx = dNum - baseDraw;
-        const optNums = (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_NUMS[histIdx]) ? COMPARATIVA_OPT14_NUMS[histIdx] : getOptimalPredictiveNumbers(dNum, allDraws, 2);
+    }
+    for (let i = 0; i < draws.length - 1; i++) {
+        await yieldComparativaThread();
+        const dNum = draws[i], histIdx = dNum - baseDraw;
+        const optNums = histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_NUMS[histIdx] ? COMPARATIVA_OPT14_NUMS[histIdx] : getOptimalPredictiveNumbers(dNum, allDraws, 2);
         const hits = draws.map((targetDNum, j) => {
-            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_MATRIX[histIdx]?.[j] !== undefined) {
-                return COMPARATIVA_OPT14_MATRIX[histIdx][j];
-            }
+            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_MATRIX[histIdx]?.[j] !== undefined) return COMPARATIVA_OPT14_MATRIX[histIdx][j];
             const targetDraw = drawByNum.get(targetDNum);
-            if (!targetDraw) return 0;
-            return positionsCorrect(optNums, targetDraw);
+            return targetDraw ? positionsCorrect(optNums, targetDraw) : 0;
         });
         rows.push({ label: `Opt. 2 #${dNum}`, hits, avgNums: optNums.length, family: 'opt2', optIdx: i, optNums });
-    });
-
-    // --- Pools (49 filas): top-1 por posición, posiciones correctas ---
-    // Una misma combinación sorteo/tamaño alimenta los siete pools; evitar recalcularla 7 veces.
+    }
     const poolPredictionsCache = new Map<string, PoolResult[]>();
     for (const pool of COMPARATIVA_POOLS) {
         for (const sz of COMPARATIVA_POOL_SIZES) {
-            const hits = draws.map(dNum => {
+            const hits: number[] = [];
+            for (const dNum of draws) {
                 const histIdx = dNum - baseDraw;
                 if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_POOL_HITS[`${pool}#${sz}`]?.[histIdx] !== undefined) {
-                    return COMPARATIVA_POOL_HITS[`${pool}#${sz}`][histIdx];
+                    hits.push(COMPARATIVA_POOL_HITS[`${pool}#${sz}`][histIdx]);
+                    continue;
                 }
                 const drawObj = drawByNum.get(dNum);
-                if (!drawObj) return 0;
+                if (!drawObj) { hits.push(0); continue; }
                 const cacheKey = `${dNum}:${sz}`;
                 let preds = poolPredictionsCache.get(cacheKey);
                 if (!preds) {
+                    await yieldComparativaThread();
                     preds = getPoolsForDrawAllPos(allDraws, dNum, sz);
                     poolPredictionsCache.set(cacheKey, preds);
                 }
                 const top1 = preds.map(pr => ((pr as any)[pool] || [])[0] ?? -1);
-                return positionsCorrect(top1, drawObj);
-            });
+                hits.push(positionsCorrect(top1, drawObj));
+            }
             rows.push({ label: `pool${pool}#${sz}`, hits, avgNums: sz, family: 'pools' });
         }
     }
@@ -4149,7 +4132,7 @@ function getComparativaDrawByNum(allDraws: Draw[], drawNum: number): Draw | unde
 }
 // Caché compartida por huella del histórico: sobrevive a renders que crean
 // otro array allDraws con exactamente los mismos sorteos.
-const comparativaRowsByHistoryCache = new Map<string, ComparativaRow[]>();
+const comparativaRowsByHistoryCache = new Map<string, Promise<ComparativaRow[]>>();
 function getComparativaHistoryKey(allDraws: Draw[]): string {
     let hash = 2166136261;
     for (const draw of allDraws) {
@@ -4159,17 +4142,14 @@ function getComparativaHistoryKey(allDraws: Draw[]): string {
     }
     return `${allDraws.length}:${hash >>> 0}`;
 }
-function getCachedComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[] {
+function getCachedComparativaRows(draws: number[], allDraws: Draw[]): Promise<ComparativaRow[]> {
     const key = `${getComparativaHistoryKey(allDraws)}:${draws.join(',')}`;
     const found = comparativaRowsByHistoryCache.get(key);
     if (found) return found;
-    const rows = getComparativaRows(draws, allDraws);
-    comparativaRowsByHistoryCache.set(key, rows);
-    // Conservar solo las dos versiones recientes del histórico.
-    if (comparativaRowsByHistoryCache.size > 2) {
-        comparativaRowsByHistoryCache.delete(comparativaRowsByHistoryCache.keys().next().value!);
-    }
-    return rows;
+    const task = getComparativaRows(draws, allDraws);
+    comparativaRowsByHistoryCache.set(key, task);
+    if (comparativaRowsByHistoryCache.size > 2) comparativaRowsByHistoryCache.delete(comparativaRowsByHistoryCache.keys().next().value!);
+    return task;
 }
 type ComparativaSort = { key: string; dir: 'asc' | 'desc' } | null;
 function toggleComparativaSort(prev: ComparativaSort, key: string, defaultDir: 'asc' | 'desc'): ComparativaSort {
@@ -7478,11 +7458,16 @@ ${breakdownRows30.slice(20).join('\n')}
         setComparativaRowsLoading(true);
         // Permitir que el panel y su indicador aparezcan antes del cálculo histórico.
         const timer = setTimeout(() => {
-            const rows = getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws);
-            if (cancelled) return;
-            React.startTransition(() => {
-                setBaseComparativaRows(rows);
+            void getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws).then(rows => {
+                if (cancelled) return;
+                React.startTransition(() => {
+                    setBaseComparativaRows(rows);
+                    setComparativaRowsLoading(false);
+                });
+            }).catch((error: any) => {
+                if (cancelled) return;
                 setComparativaRowsLoading(false);
+                console.error('Error preparando Comparativa:', error);
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
