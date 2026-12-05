@@ -1,0 +1,32 @@
+name: TRIS - Maxi Kombo V5 frozen evaluation
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-maxikombo.ts'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/HybridV5.worker.ts'
+      - '.github/workflows/maxikombo-v5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  maxikombo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-package-lock
+      - name: Evaluate Maxi Kombo against frozen V5 walk-forward rankings
+        run: npx tsx scripts/run-tris-maxikombo.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-maxikombo-v5-study
+          path: tris-maxikombo-report.json
+          if-no-files-found: error
+          retention-days: 30
