@@ -197,7 +197,7 @@ function ComparativaPopoutModal({
                             <div className="rounded-lg border border-[#333] bg-[#1a1a1a] p-2">
                                 <div className="text-[10px] font-black text-[#00e5ff] mb-2">Frecuencia por posición · solo métodos del filtro activo</div>
                                 <div className="grid grid-cols-5 gap-1">
-                                    {positionDigits.map((digits, pos) => (
+                                    {positionFrequencies.map((frequencies, pos) => (
                                         <div key={pos} className="min-w-0">
                                             <div className="text-[9px] text-[#888] text-center mb-1">R{pos + 1}</div>
                                             <div className="flex flex-wrap justify-center gap-1">
