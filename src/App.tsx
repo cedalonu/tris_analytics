@@ -1592,7 +1592,7 @@ export default function App() {
                     'CONCURSO,ID,R1,R2,R3,R4,R5,FECHA',
                     ...canonicalRows.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
                 ].join('\n');
-                    try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
+                try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
                     lastCanonicalSha = dataset.manifest.sha256;
                     setCanonicalInfo({ cutoff: dataset.manifest.latestDrawId, fetchedAt: dataset.manifest.fetchedAt, sha256: dataset.manifest.sha256 });
                     setCsvImportError(null);
