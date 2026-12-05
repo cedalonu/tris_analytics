@@ -8878,7 +8878,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                         </tbody>
                                     </table>
                                 </div>
-                                <div className="text-[9px] text-[#888] mt-2">Leyenda: <span className="text-[#69f0ae] font-bold">verde fuerte = 4–5 posiciones correctas</span> · <span className="text-[#ffeb3b] font-bold">amarillo = 2–3 posiciones correctas</span> · gris = 0–1 posición correcta · <span className="text-[#00e5ff] font-bold">borde celeste = el propio sorteo de esa optimización</span>. Prom. = promedio de posiciones correctas por sorteo (azar 0.5); Eficiencia = Prom. / 5 (azar 0.10 por posición). Clic en cualquier encabezado de columna para ordenar las filas por esa columna (segundo clic invierte el orden). Clic en la lupa para ver exclusivamente los números de los métodos incluidos en el filtro activo, agrupados por posición. <b className="text-[#00e5ff]">Clic en una celda para ver los números de esa predicción: candidatos por posición, ganador, posiciones correctas y modalidades.</b> La última columna (⏳) es el próximo sorteo: aún sin posiciones correctas ni orden; su popout muestra las frecuencias del top 5 desplegado para ese sorteo. Los botones de arriba filtran por familia: Recetas, Gemini, Opt. 10, Opt. 14 o Pools. Las filas poolX#N son el pool X con tamaño N, evaluado en cada sorteo con los pools guardados.</div>
+                                <div className="text-[9px] text-[#888] mt-2">Leyenda: <span className="text-[#69f0ae] font-bold">verde fuerte = 4–5 posiciones correctas</span> · <span className="text-[#ffeb3b] font-bold">amarillo = 2–3 posiciones correctas</span> · gris = 0–1 posición correcta · <span className="text-[#00e5ff] font-bold">borde celeste = el propio sorteo de esa optimización</span>. Prom. = promedio de posiciones correctas por sorteo (azar 0.5); Eficiencia = Prom. / 5 (azar 0.10 por posición). Clic en cualquier encabezado de columna para ordenar las filas por esa columna (segundo clic invierte el orden). Clic en la lupa para ver exclusivamente los números de los métodos incluidos en el filtro activo, agrupados por posición. <b className="text-[#00e5ff]">Clic en una celda para ver los números de esa predicción: candidatos por posición, ganador, posiciones correctas y modalidades.</b> La última columna (⏳) es el próximo sorteo: aún sin posiciones correctas ni orden. Los botones de arriba filtran por familia: Recetas, Gemini, Opt. 10, Opt. 14 o Pools. Las filas poolX#N son el pool X con tamaño N, evaluado en cada sorteo con los pools guardados.</div>
                             </div>
                             <ComparativaPopoutModal 
                                 comparativaPopout={comparativaPopout} 
@@ -8887,7 +8887,6 @@ ${breakdownRows30.slice(20).join('\n')}
                                 allDraws={allDraws} 
                                 getComparativaRows={getComparativaRows} 
                                 comparativaFilter={comparativaFilter} 
-                                comparativaSort={comparativaSort} 
                                 guruActiveRows={guruActiveRows}
                                 guruFilterOnly={guruFilterOnly}
                             />
