@@ -411,15 +411,17 @@ function ComparativaCellModal({
         const k = Number(mm[1]);
         const isPm1 = !!mm[2];
         // La celda solo consulta el resultado precalculado; nunca inicia entrenamiento.
-        const cached = getCachedGeminiGroups(allDraws, drawNum!);
-        const groups = cached?.[k];
+        // Resolver desde caché persistida o desde la referencia histórica congelada;
+        // esta ruta es estrictamente de lectura y nunca ejecuta el Worker.
+        const resolved = getComparativaCellNumbers(row, drawNum!, allDraws);
+        const groups = resolved.candidates;
         if (!groups || groups.length !== 5 || groups.some(group => !Array.isArray(group) || group.length === 0)) {
             setGeminiComputing(false);
             setGeminiError('Predicción Gemini aún no disponible en el registro precalculado.');
             return;
         }
-        const pred5 = groups.map(group => group[0] ?? -1);
-        const candidates = isPm1 ? geminiExpandPm1(groups) : groups.map(group => [...group]);
+        const pred5 = resolved.pred5;
+        const candidates = groups.map(group => [...group]);
         setGeminiPred({ drawNum: drawNum!, label: row.label, pred5, candidates });
         setGeminiComputing(false);
     }, [cell, allDraws]);
@@ -1579,7 +1581,16 @@ export default function App() {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const latest = allDraws[allDraws.length - 1];
         const nextDrawNum = latest.num + 1;
-        const orderedTargets = [...new Set([nextDrawNum, latest.num, ...allDraws.slice(-30).map(draw => draw.num).reverse()])];
+        const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
+        const backfillKey = 'tris_gemini_comparativa_backfill_v2';
+        let backfillComplete = false;
+        try { backfillComplete = localStorage.getItem(backfillKey) === 'complete'; } catch {}
+        // Migración única: reconstruir una vez las predicciones históricas de la tabla.
+        // Después de congelarlas, cada actualización solo genera el próximo sorteo.
+        const historicalTargets = backfillComplete
+            ? []
+            : allDraws.slice(-30).map(draw => draw.num).filter(drawNum => drawNum > staticEnd).reverse();
+        const orderedTargets = [...new Set([...historicalTargets, nextDrawNum])];
         timer = setTimeout(() => {
             if (cancelled) return;
             setGeminiComparativaComputing(true);
@@ -1605,11 +1616,7 @@ export default function App() {
                         scoreDraw(draw.num, cached, draw);
                     }
                 }
-                const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
-                const targets = orderedTargets.filter(drawNum => {
-                    if (drawNum <= staticEnd && drawNum >= 36938) return false;
-                    return !getCachedGeminiGroups(allDraws, drawNum);
-                });
+                const targets = orderedTargets.filter(drawNum => !getCachedGeminiGroups(allDraws, drawNum));
                 for (const drawNum of targets) {
                     if (cancelled) return;
                     try {
@@ -1631,6 +1638,11 @@ export default function App() {
                     setGeminiComparativaHits({ ...hitsByDraw, [nextDrawNum]: {} });
                     setGeminiComparativaProgress({ done: targets.length, total: targets.length });
                     setGeminiComparativaError(firstError);
+                    // Marcar la reconstrucción histórica solo si cada sorteo dinámico
+                    // de la tabla quedó persistido. Un fallo permite reintentar al cargar.
+                    if (!backfillComplete && !firstError && historicalTargets.every(drawNum => !!getCachedGeminiGroups(allDraws, drawNum))) {
+                        try { localStorage.setItem(backfillKey, 'complete'); } catch {}
+                    }
                     setGeminiComparativaComputing(false);
                 }
             })();
@@ -8996,7 +9008,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                 <div className="flex justify-between items-center flex-wrap gap-2">
                                     <div>
                                         <div className="text-[11px] font-black text-[#ffeb3b]">📊 Posiciones correctas por sorteo — últimos 30 sorteos (#{COMPARATIVA_DRAWS[0]} a #{COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 2]}) + próximo #{COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1]}</div>
-                                        <div className="text-[9px] text-[#888]">Cada celda muestra las posiciones correctas (0–5) de esa fila en ese sorteo. Gemini se recalcula en walk-forward con el historial anterior a cada concurso; G1/G2/G3 y ±1 se comparten con el visualizador. Las filas Opt. son las optimizaciones de cada sorteo.</div>
+                                        <div className="text-[9px] text-[#888]">Cada celda muestra las posiciones correctas (0–5) de esa fila en ese sorteo. Las predicciones Gemini históricas se reconstruyen una vez y quedan congeladas; Comparativa solo lee los datos guardados. En cada nuevo sorteo se calcula únicamente el siguiente objetivo. Las filas Opt. son las optimizaciones de cada sorteo.</div>
                                         {geminiComparativaComputing && <div className="text-[9px] text-[#00e5ff] mt-1">Calculando Gemini por sorteo: {geminiComparativaProgress.done}/{geminiComparativaProgress.total}. Las filas se completan progresivamente.</div>}
                                         {geminiComparativaError && <div className="text-[9px] text-amber-300 mt-1">{geminiComparativaError}</div>}
                                     </div>
