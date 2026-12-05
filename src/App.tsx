@@ -149,7 +149,8 @@ function ComparativaPopoutModal({
     if (comparativaPopout === null) return null;
     const drawNum = comparativaPopout;
     const drawIdx = comparativaDraws.indexOf(drawNum);
-    const isNext = drawIdx === comparativaDraws.length - 1 || !allDraws.some(d => d.num === drawNum);
+    const targetDraw = allDraws.find(d => d.num === drawNum) ?? null;
+    const isNext = drawIdx === comparativaDraws.length - 1 || !targetDraw;
     const filteredRows = comparativaRows.filter(row => {
         const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
             ? guruActiveRows[row.label] === true
@@ -188,6 +189,17 @@ function ComparativaPopoutModal({
                     <button onClick={() => setComparativaPopout(null)} className="bg-[#2a2a2a] border border-[#555] text-white rounded-full w-7 h-7 flex items-center justify-center cursor-pointer hover:bg-[#333]">×</button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                    {!isNext && targetDraw && (
+                        <div className="rounded-lg border border-[#4caf50]/70 bg-[#16351d] p-2.5 text-center">
+                            <div className="text-[9px] font-black tracking-wide text-[#a5d6a7]">RESULTADO GANADOR · SORTEO #{drawNum}</div>
+                            <div className="flex justify-center gap-1.5 mt-1">
+                                {targetDraw.digits.map((digit, pos) => (
+                                    <span key={pos} className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#2e7d32] text-white text-[15px] font-black ring-1 ring-[#81c784]">{digit}</span>
+                                ))}
+                            </div>
+                            <div className="text-[9px] text-[#a5d6a7] mt-1">Los candidatos que coinciden en su misma posición se resaltan en verde</div>
+                        </div>
+                    )}
                     {rowNumbers.length === 0 ? (
                         <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[11px] text-amber-200">
                             No hay números disponibles para este sorteo dentro del filtro seleccionado.
@@ -201,7 +213,10 @@ function ComparativaPopoutModal({
                                         <div key={pos} className="min-w-0">
                                             <div className="text-[9px] text-[#888] text-center mb-1">R{pos + 1}</div>
                                             <div className="flex flex-wrap justify-center gap-1">
-                                                {frequencies.map(([digit, count]) => <span key={digit} className="inline-flex flex-col items-center justify-center min-w-7 h-9 px-1 rounded bg-[#222] text-[#ffeb3b]"><b className="text-[13px] leading-4">{digit}</b><small className="text-[8px] leading-3 text-[#00e5ff]">×{count}</small></span>)}
+                                                {frequencies.map(([digit, count]) => {
+                                                    const isWinner = !isNext && targetDraw?.digits[pos] === digit;
+                                                    return <span key={digit} className={`inline-flex flex-col items-center justify-center min-w-7 h-9 px-1 rounded border ${isWinner ? 'bg-[#2e7d32] border-[#81c784] text-white ring-1 ring-[#a5d6a7]' : 'bg-[#222] border-transparent text-[#ffeb3b]'}`} title={isWinner ? `Ganador en R${pos + 1}` : `Dígito ${digit}: ${count} métodos`}><b className="text-[13px] leading-4">{digit}</b><small className={`text-[8px] leading-3 ${isWinner ? 'text-[#c8e6c9]' : 'text-[#00e5ff]'}`}>×{count}</small></span>;
+                                                })}
                                             </div>
                                         </div>
                                     ))}
@@ -214,9 +229,12 @@ function ComparativaPopoutModal({
                                         <div className="grid grid-cols-5 gap-1">
                                             {Array.from({ length: 5 }, (_, pos) => (
                                                 <div key={pos} className="min-w-0">
-                                                    <div className="text-[8px] text-[#777] text-center">R{pos + 1}</div>
+                                                    <div className="text-[8px] text-[#777] text-center">R{pos + 1}{!isNext && targetDraw ? ` · G:${targetDraw.digits[pos]}` : ''}</div>
                                                     <div className="flex flex-wrap justify-center gap-0.5">
-                                                        {(row.candidates[pos] ?? []).map(d => <span key={d} className="inline-flex items-center justify-center w-5 h-6 rounded bg-[#252525] text-[#ffeb3b] text-[11px] font-black">{d}</span>)}
+                                                        {(row.candidates[pos] ?? []).map(d => {
+                                                            const isWinner = !isNext && targetDraw?.digits[pos] === d;
+                                                            return <span key={d} className={`inline-flex items-center justify-center w-5 h-6 rounded text-[11px] font-black ${isWinner ? 'bg-[#2e7d32] text-white ring-1 ring-[#a5d6a7]' : 'bg-[#252525] text-[#ffeb3b]'}`} title={isWinner ? `GANADOR en posición ${pos + 1}` : `Candidato ${d} en posición ${pos + 1}`}>{d}</span>;
+                                                        })}
                                                     </div>
                                                 </div>
                                             ))}
