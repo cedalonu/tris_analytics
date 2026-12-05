@@ -71,8 +71,12 @@ function probabilities(digits: number[][], nEstimators: number): number[] {
             treeOptions: { maxDepth: 5 },
         } as any);
         clf.train(Xtrain, ytrain);
-        const p = (clf as any).predictProbability([Xrow], 1);
-        probs.push(Array.isArray(p) ? p[0] : p);
+        const raw = (clf as any).predictProbability([Xrow], 1);
+        const probability = Number(Array.isArray(raw) || ArrayBuffer.isView(raw) ? raw[0] : raw);
+        if (!Number.isFinite(probability)) {
+            throw new Error(`Gemini no obtuvo una probabilidad numérica válida para posición ${Math.floor(c / 10) + 1}, dígito ${c % 10}.`);
+        }
+        probs.push(probability);
     }
     return probs;
 }
