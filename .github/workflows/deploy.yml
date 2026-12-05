@@ -1,47 +1,123 @@
-name: Deploy TrisAnalytics Pro & Auto-Sync Data
+name: Deploy TRIS main and research preview
 
 on:
   push:
-    branches: [ "main" ]
-  schedule:
-    # Run every 6 hours to check for updates and redeploy with latest data
-    - cron: '0 */6 * * *'
+    branches: ["main", "research-core-v1"]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'assets/**'
+      - 'public/data/canonical/**'
+      - 'data/canonical/**'
+      - 'public/assets/**'
+      - 'public/favicon*'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.*'
+      - 'tsconfig.json'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout main (production site)
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-source
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Install dependencies
+      - name: Install main dependencies
+        working-directory: main-source
         run: npm install --legacy-peer-deps
 
-      - name: Build application
+      - name: Build production site from main
+        working-directory: main-source
         run: npm run build
+
+      - name: Checkout research-core-v1 preview
+        uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+          path: research-preview-source
+
+      - name: Publish latest frozen prospective ledger into research preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "TRIS frozen prospective portfolio" --branch research-core-v1 --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          target="research-preview-source/public/data/phase10"
+          mkdir -p "$target"
+          if [ -z "$run_id" ]; then
+            echo "No successful frozen-portfolio run found; leave preview ledger unavailable."
+            exit 0
+          fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name tris-frozen-prospective-portfolio-ledger --dir /tmp/tris-phase10-ledger
+          for file in latest-report.md portfolio-manifest.json forecasts.jsonl results.jsonl family-concordance.json family-concordance.md; do
+            if [ -f "/tmp/tris-phase10-ledger/$file" ]; then cp "/tmp/tris-phase10-ledger/$file" "$target/$file"; fi
+          done
+          echo "Published ledger snapshot from workflow run $run_id"
+
+      - name: Install research preview dependencies
+        working-directory: research-preview-source
+        run: npm install --legacy-peer-deps
+
+      - name: Build research preview
+        working-directory: research-preview-source
+        run: npm run build
+
+      - name: Assemble research preview with root-level entry point
+        run: |
+          set -euo pipefail
+          mkdir -p main-source/dist/research-preview
+          cp -a research-preview-source/dist/. main-source/dist/research-preview/
+          # Keep the conventional subdirectory URL and add a root-level entry
+          # point so Pages can serve the preview independently of directory routing.
+          rm -rf main-source/dist/research-preview-static
+          mkdir -p main-source/dist/research-preview-static
+          cp -a research-preview-source/dist/. main-source/dist/research-preview-static/
+          cp research-preview-source/dist/index.html main-source/dist/research-preview.html
+          sed -i 's#<head>#<head>\n    <base href="./research-preview-static/">#' main-source/dist/research-preview.html
+          touch main-source/dist/.nojekyll
+          test -s main-source/dist/index.html
+          test -s main-source/dist/research-preview/index.html
+          test -s main-source/dist/research-preview.html
+          test -d main-source/dist/research-preview-static/assets
+          echo "Verified Pages entries:"
+          find main-source/dist -maxdepth 2 -name 'index.html' -o -name 'research-preview.html' | sort
+          echo "Research preview root entry:"
+          grep -E '<base href=|<script|stylesheet' main-source/dist/research-preview.html | head -10
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
-      - name: Upload artifact
+      - name: Upload combined Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          name: github-pages-${{ github.run_attempt }}
+          path: main-source/dist
 
-      - name: Deploy to GitHub Pages
+      - name: Wait for Pages artifact metadata
+        run: sleep 10
+
+      - name: Deploy combined site
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
