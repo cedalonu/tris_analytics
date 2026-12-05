@@ -403,35 +403,25 @@ function ComparativaCellModal({
         return () => clearTimeout(t);
     }, [cell]);
     useEffect(() => {
-        let cancelled = false;
         setGeminiPred(null);
         setGeminiError(null);
         if (!cell || !row || row.family !== 'gemini') { setGeminiComputing(false); return; }
-        const mm = row.label.match(/Gemini (\d+)(['\u2032])?/);
+        const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
         if (!mm) { setGeminiComputing(false); return; }
         const k = Number(mm[1]);
         const isPm1 = !!mm[2];
-        const history = geminiHistoryForDraw(allDraws, drawNum!);
-        if (history.length < 26) {
+        // La celda solo consulta el resultado precalculado; nunca inicia entrenamiento.
+        const cached = getCachedGeminiGroups(allDraws, drawNum!);
+        const groups = cached?.[k];
+        if (!groups || groups.length !== 5 || groups.some(group => !Array.isArray(group) || group.length === 0)) {
             setGeminiComputing(false);
-            setGeminiError('Historial insuficiente para entrenar Gemini en modo walk-forward.');
+            setGeminiError('Predicción Gemini aún no disponible en el registro precalculado.');
             return;
         }
-        setGeminiComputing(true);
-        (async () => {
-            try {
-                const allGroups = await getGeminiGroupsForDraw(allDraws, drawNum!);
-                const groups = allGroups[k] ?? [];
-                const pred5 = groups.map(group => group[0] ?? -1);
-                const candidates = isPm1 ? geminiExpandPm1(groups) : groups.map(group => [...group]);
-                if (!cancelled) setGeminiPred({ drawNum: drawNum!, label: row.label, pred5, candidates });
-            } catch (error: any) {
-                if (!cancelled) setGeminiError(error?.message || 'No se pudo entrenar Gemini para este sorteo.');
-            } finally {
-                if (!cancelled) setGeminiComputing(false);
-            }
-        })();
-        return () => { cancelled = true; };
+        const pred5 = groups.map(group => group[0] ?? -1);
+        const candidates = isPm1 ? geminiExpandPm1(groups) : groups.map(group => [...group]);
+        setGeminiPred({ drawNum: drawNum!, label: row.label, pred5, candidates });
+        setGeminiComputing(false);
     }, [cell, allDraws]);
     if (cell === null || row === null || drawNum === null) return null;
     const draw = allDraws.find(d => d.num === drawNum);
