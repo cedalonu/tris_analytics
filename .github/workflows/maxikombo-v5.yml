@@ -1,4 +1,4 @@
-name: TRIS - Maxi Kombo V5 frozen evaluation
+name: TRIS - Maxi Kombo V5 frozen evaluation (capped payout)
 on:
   push:
     branches: [research-core-v1]
