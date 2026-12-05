@@ -1,4 +1,4 @@
-import { appendFile } from "node:fs/promises";
+import { appendFile, writeFile } from "node:fs/promises";
 import { buildV4Report } from "../src/HybridV4Panel";
 import { buildIntegratedPosition, INTEGRATED_POOL_IDS } from "../src/research/contour-equilibrium-integration";
 
@@ -117,6 +117,7 @@ async function main(){
  results.sort((a,b)=>b.regularRoiPct-a.regularRoiPct);
  const report={source:SOURCE,latestDraw:last,firstTestDraw:first,lastTestDraw:last,testedDraws:TEST,candidateCountPerPosition:POOL_SIZE,modelsCompared:models.length,modalities:MODES.length,picksPerDrawPerModel:PICKS_PER_DRAW,investmentPerModel:PICKS_PER_DRAW*TEST,methodology:"Strict walk-forward. Each pool and V5 ranking uses only draws before the target. V5 is calibrated from the immediately preceding 1,000 V4 baseline rows and held fixed across this 30-draw block, matching the V5 1,000-row calibration window without recalibrating on test results.",prizeColumns:"Regular and Bola de Oro reported separately.",results};
  console.log(JSON.stringify(report,null,2));
+ await writeFile("maxicombo-30-report.json",JSON.stringify(report,null,2)+"\\n");
  const summary=["# MaxiCombo · comparación económica 30 sorteos","", "Concursos #"+first+"–#"+last+" · "+TEST+" sorteos · "+models.length+" estrategias · "+POOL_SIZE+" candidatos por posición.","Inversión por estrategia: $"+(PICKS_PER_DRAW*TEST).toLocaleString("en-US")+" MXN ("+PICKS_PER_DRAW+" picks por sorteo).","", "| Estrategia | Premio regular | Neto regular | ROI regular | Bola de Oro | Neto oro | ROI oro | Sorteos con premio |","|---|---:|---:|---:|---:|---:|---:|---:|",...results.map(r=>"| "+r.label+" | $"+r.regularGross.toFixed(2)+" | $"+r.regularNet.toFixed(2)+" | "+r.regularRoiPct.toFixed(2)+"% | $"+r.goldGross.toFixed(2)+" | $"+r.goldNet.toFixed(2)+" | "+r.goldRoiPct.toFixed(2)+"% | "+r.winningDraws+"/"+TEST+" |"),"","## Detalle de modalidades por estrategia","El JSON de ejecución contiene aciertos y premios brutos por cada una de las 23 modalidades."].join("\n");
  if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,summary+"\n");
 }
