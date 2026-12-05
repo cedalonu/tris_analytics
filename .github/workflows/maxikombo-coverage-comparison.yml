@@ -1,0 +1,31 @@
+name: TRIS - Maxi Kombo V5 coverage comparison
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-maxikombo-coverage-comparison.ts'
+      - 'src/HybridV4Panel.tsx'
+      - '.github/workflows/maxikombo-coverage-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-package-lock
+      - name: Evaluate V5 ticket selection and 23-mode coverage
+        run: npx tsx scripts/run-tris-maxikombo-coverage-comparison.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-maxikombo-coverage-comparison
+          path: tris-maxikombo-coverage-comparison.json
+          if-no-files-found: error
+          retention-days: 30
