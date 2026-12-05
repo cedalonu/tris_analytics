@@ -33,7 +33,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tris-v6-financial-signal-report
-          path: tris-v6-financial-signal-report.json
+          path: |
+            tris-v6-financial-signal-report.json
+            tris-v5-frozen-input.json
           if-no-files-found: error
           retention-days: 30
 
