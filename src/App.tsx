@@ -1583,25 +1583,22 @@ export default function App() {
     const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
     const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
     useEffect(() => {
-        // Comparativa no debe disparar ni continuar entrenamientos de Gemini.
-        // El cálculo walk-forward queda en segundo plano mientras se está en otra vista.
-        if (activeTab === 'comparativa' || allDraws.length < 27) {
-            setGeminiComparativaComputing(false);
-            return;
-        }
+        // Gemini se precalcula al incorporar/cargar el histórico, nunca al cambiar de pestaña.
+        // La Comparativa consume exclusivamente resultados persistidos en la caché.
+        if (allDraws.length < 27) return;
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const latest = allDraws[allDraws.length - 1];
         const nextDrawNum = latest.num + 1;
         const orderedTargets = [...new Set([nextDrawNum, latest.num, ...allDraws.slice(-30).map(draw => draw.num).reverse()])];
-        // La actualización es diferida para que el dashboard y la primera apertura del LAB
-        // tengan prioridad. Todo el entrenamiento corre dentro de Gemini Worker.
         timer = setTimeout(() => {
             if (cancelled) return;
             setGeminiComparativaComputing(true);
             setGeminiComparativaError(null);
             (async () => {
                 const hitsByDraw: Record<number, Record<string, number>> = {};
+                const predictionsByDraw: Record<number, GeminiDrawGroups> = {};
+                let firstError: string | null = null;
                 const scoreDraw = (drawNum: number, groupsByK: GeminiDrawGroups, target: Draw) => {
                     const hitMap: Record<string, number> = {};
                     for (const k of [1, 2, 3]) {
@@ -1612,7 +1609,6 @@ export default function App() {
                     }
                     hitsByDraw[drawNum] = hitMap;
                 };
-                const predictionsByDraw: Record<number, GeminiDrawGroups> = {};
                 for (const draw of allDraws.slice(-30)) {
                     const cached = getCachedGeminiGroups(allDraws, draw.num);
                     if (cached) {
@@ -1620,43 +1616,38 @@ export default function App() {
                         scoreDraw(draw.num, cached, draw);
                     }
                 }
-                if (!cancelled && Object.keys(predictionsByDraw).length) {
-                    setGeminiComparativaPredictions(prev => ({ ...prev, ...predictionsByDraw }));
-                }
                 const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
                 const targets = orderedTargets.filter(drawNum => {
                     if (drawNum <= staticEnd && drawNum >= 36938) return false;
                     return !getCachedGeminiGroups(allDraws, drawNum);
                 });
-                setGeminiComparativaProgress({ done: 0, total: targets.length });
-                for (let i = 0; i < targets.length; i++) {
+                for (const drawNum of targets) {
                     if (cancelled) return;
-                    const drawNum = targets[i];
                     try {
                         const groupsByK = await getGeminiGroupsForDraw(allDraws, drawNum);
                         if (!groupsByK || ![1, 2, 3].every(k => Array.isArray(groupsByK[k]) && groupsByK[k].length === 5 && groupsByK[k].every(group => Array.isArray(group) && group.length > 0))) {
                             throw new Error(`Gemini devolvió grupos incompletos para el sorteo #${drawNum}.`);
                         }
                         predictionsByDraw[drawNum] = groupsByK;
-                        setGeminiComparativaPredictions(prev => ({ ...prev, [drawNum]: groupsByK }));
                         const target = allDraws.find(draw => draw.num === drawNum);
                         if (target) scoreDraw(drawNum, groupsByK, target);
                     } catch (error: any) {
-                        if (!cancelled) setGeminiComparativaError(error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`);
-                    }
-                    if (!cancelled) {
-                        setGeminiComparativaProgress({ done: i + 1, total: targets.length });
-                        setGeminiComparativaHits({ ...hitsByDraw, [nextDrawNum]: {} });
+                        firstError ??= error?.message || `Error al calcular Gemini para el sorteo #${drawNum}.`;
                     }
                 }
                 if (!cancelled) {
+                    // Una sola actualización React al finalizar evita repintar la Comparativa
+                    // por cada sorteo mientras el Worker completa el lote.
+                    setGeminiComparativaPredictions(prev => ({ ...prev, ...predictionsByDraw }));
                     setGeminiComparativaHits({ ...hitsByDraw, [nextDrawNum]: {} });
+                    setGeminiComparativaProgress({ done: targets.length, total: targets.length });
+                    setGeminiComparativaError(firstError);
                     setGeminiComparativaComputing(false);
                 }
             })();
-        }, 1800);
+        }, 0);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws, activeTab]);
+    }, [allDraws]);
     const v5Draws = useMemo(() => allDraws.map(d => ({ drawId: d.num, date: d.date, digits: d.win })), [allDraws]);
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [sorteos, setSorteos] = useState<Draw[]>([]);
