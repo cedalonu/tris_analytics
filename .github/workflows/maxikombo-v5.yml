@@ -1,5 +1,6 @@
 name: TRIS - Maxi Kombo V5 frozen evaluation (capped payout)
 # Uses the confirmed literal reverse-order patterns for inverse modalities.
+# Re-run frozen comparison when calibrated-probability scoring changes.
 on:
   push:
     branches: [research-core-v1]
