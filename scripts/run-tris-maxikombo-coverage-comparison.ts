@@ -84,7 +84,7 @@ async function main(){
  const draws=parseCsv(csv);const targets=draws.filter(d=>d.drawId>=FIRST&&d.drawId<=LAST);
  if(targets.length!==TEST||targets[0]?.drawId!==FIRST||targets.at(-1)?.drawId!==LAST)throw Error("El tramo congelado #36743–#37042 no está íntegro.");
  for(let i=1;i<targets.length;i++)if(targets[i].drawId!==targets[i-1].drawId+1)throw Error("Sorteos no consecutivos.");
- const needed=TRAIN+TEST,input=draws.filter(d=>d.drawId<=FIRST-1).slice(-(needed+WARMUP));
+ const needed=TRAIN+TEST,input=draws.filter(d=>d.drawId<=LAST).slice(-(needed+WARMUP));
  const report=buildV4Report(input,3,3,needed,{includeR5Diagnostics:false,includeExtendedComparison:false}) as any;
  if(!Array.isArray(report?.backtest)||report.backtest.length!==needed)throw Error("V5 no devolvió los 1,300 rankings esperados.");
  const rows=(report.backtest as Row[]).slice(TRAIN);
