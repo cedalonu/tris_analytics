@@ -4060,7 +4060,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
         rows.push({ label: `Receta ${r + 1}`, hits, avgNums: COMPARATIVA_RECIPE_AVG_NUMS[r], family: 'recetas' });
     }
     const g = (idx: number, label: string, avgNums: number) => {
-        const mm = label.match(/Gemini (\\d+)(['\\u2032])?/);
+        const mm = label.match(/Gemini (\d+)(['\u2032])?/);
         const k = mm ? Number(mm[1]) : 1;
         const isPm1 = !!mm?.[2];
         const hits = draws.map(dNum => {
