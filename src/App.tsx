@@ -4046,6 +4046,9 @@ function getComparativaDraws(allDraws: Draw[]): number[] {
 }
 function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[] {
     const rows: ComparativaRow[] = [];
+    // Índice O(1): evita recorrer el histórico completo miles de veces al
+    // construir las 121 filas de la comparativa.
+    const drawByNum = new Map<number, Draw>(allDraws.map(draw => [draw.num, draw]));
     const baseDraw = 36938; // primer sorteo de la ventana de 30 (36938–36967)
     // --- Recetas 1–6: posiciones correctas (0–5, azar 0.5) ---
     for (let r = 0; r < 6; r++) {
@@ -4054,7 +4057,7 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
             if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_RECIPE_HITS[r]?.[histIdx] !== undefined) {
                 return COMPARATIVA_RECIPE_HITS[r][histIdx];
             }
-            const drawObj = allDraws.find(d => d.num === dNum);
+            const drawObj = drawByNum.get(dNum);
             if (!drawObj) return 0;
             return evaluateRecipeOnDraw(drawObj, allDraws, r + 1).hits;
         });
@@ -4087,7 +4090,7 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
             if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_MATRIX[histIdx]?.[j] !== undefined) {
                 return COMPARATIVA_OPT_MATRIX[histIdx][j];
             }
-            const targetDraw = allDraws.find(d => d.num === targetDNum);
+            const targetDraw = drawByNum.get(targetDNum);
             if (!targetDraw) return 0;
             return positionsCorrect(optNums, targetDraw);
         });
@@ -4136,15 +4139,28 @@ function getComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[]
     }
     return rows;
 }
-const comparativaRowsCache = new WeakMap<Draw[], Map<string, ComparativaRow[]>>();
+// Caché compartida por huella del histórico: sobrevive a renders que crean
+// otro array allDraws con exactamente los mismos sorteos.
+const comparativaRowsByHistoryCache = new Map<string, ComparativaRow[]>();
+function getComparativaHistoryKey(allDraws: Draw[]): string {
+    let hash = 2166136261;
+    for (const draw of allDraws) {
+        hash = Math.imul(hash ^ draw.num, 16777619);
+        for (const digit of draw.digits) hash = Math.imul(hash ^ digit, 16777619);
+        for (let i = 0; i < draw.date.length; i++) hash = Math.imul(hash ^ draw.date.charCodeAt(i), 16777619);
+    }
+    return `${allDraws.length}:${hash >>> 0}`;
+}
 function getCachedComparativaRows(draws: number[], allDraws: Draw[]): ComparativaRow[] {
-    let cache = comparativaRowsCache.get(allDraws);
-    if (!cache) { cache = new Map(); comparativaRowsCache.set(allDraws, cache); }
-    const key = draws.join(',');
-    const found = cache.get(key);
+    const key = `${getComparativaHistoryKey(allDraws)}:${draws.join(',')}`;
+    const found = comparativaRowsByHistoryCache.get(key);
     if (found) return found;
     const rows = getComparativaRows(draws, allDraws);
-    cache.set(key, rows);
+    comparativaRowsByHistoryCache.set(key, rows);
+    // Conservar solo las dos versiones recientes del histórico.
+    if (comparativaRowsByHistoryCache.size > 2) {
+        comparativaRowsByHistoryCache.delete(comparativaRowsByHistoryCache.keys().next().value!);
+    }
     return rows;
 }
 type ComparativaSort = { key: string; dir: 'asc' | 'desc' } | null;
