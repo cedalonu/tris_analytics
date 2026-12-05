@@ -201,7 +201,7 @@ function ComparativaPopoutModal({
                                         <div key={pos} className="min-w-0">
                                             <div className="text-[9px] text-[#888] text-center mb-1">R{pos + 1}</div>
                                             <div className="flex flex-wrap justify-center gap-1">
-                                                {positionFrequencies[pos].map(([digit, count]) => <span key={digit} className="inline-flex flex-col items-center justify-center min-w-7 h-9 px-1 rounded bg-[#222] text-[#ffeb3b]"><b className="text-[13px] leading-4">{digit}</b><small className="text-[8px] leading-3 text-[#00e5ff]">×{count}</small></span>)}
+                                                {frequencies.map(([digit, count]) => <span key={digit} className="inline-flex flex-col items-center justify-center min-w-7 h-9 px-1 rounded bg-[#222] text-[#ffeb3b]"><b className="text-[13px] leading-4">{digit}</b><small className="text-[8px] leading-3 text-[#00e5ff]">×{count}</small></span>)}
                                             </div>
                                         </div>
                                     ))}
