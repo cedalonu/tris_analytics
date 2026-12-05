@@ -1,5 +1,13 @@
 name: TRIS - senal financiera ponderada V6
 on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-v6-financial-signal.ts'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/research/contour-equilibrium-integration.ts'
+      - 'package.json'
+      - '.github/workflows/v6-financial-signal.yml'
   workflow_dispatch:
   workflow_call:
 permissions:
