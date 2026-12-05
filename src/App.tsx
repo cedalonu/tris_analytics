@@ -441,7 +441,7 @@ function ComparativaCellModal({
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { parseTrisCSV as parseCSV, type Draw } from './tris-csv';
-import { loadCanonicalTrisDataset } from './research/load-canonical-tris';
+import { loadCanonicalTrisDataset, CANONICAL_TRIS_MANIFEST_URL } from './research/load-canonical-tris';
 import { mapCanonicalDrawsToApp } from './research/canonical-tris-app-adapter';
 // Dependencias pesadas (Excel y Random Forest) se cargan solo cuando el usuario las necesita.
 // Sin soluciones.ts (datos del motor original): el export de Comparativa usa [] en Tris.
@@ -1542,6 +1542,8 @@ export default function App() {
 
     useEffect(() => {
         let cancelled = false;
+        let polling = false;
+        let lastCanonicalSha: string | null = null;
         const applyDraws = (rows: Draw[]) => {
             if (cancelled || !rows.length) return;
             setAllDraws(rows);
@@ -1591,6 +1593,7 @@ export default function App() {
                         ...canonicalRows.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
                     ].join('\n');
                     try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
+                    lastCanonicalSha = dataset.manifest.sha256;
                     setCanonicalInfo({ cutoff: dataset.manifest.latestDrawId, fetchedAt: dataset.manifest.fetchedAt, sha256: dataset.manifest.sha256 });
                     setCsvImportError(null);
                     applyDraws(canonicalRows);
@@ -1626,7 +1629,39 @@ export default function App() {
             }
         }
         initData();
-        return () => { cancelled = true; };
+        // La página puede permanecer abierta durante varios sorteos. Revisar
+        // solo el manifiesto cada 5 minutos; descargar y validar el CSV completo
+        // únicamente cuando cambie su SHA-256. Así V5 recibe el nuevo corte sin
+        // reconstruir el histórico ni exigir que el usuario recargue la página.
+        const refreshTimer = window.setInterval(async () => {
+            if (cancelled || polling) return;
+            polling = true;
+            try {
+                const manifestResponse = await fetch(`${CANONICAL_TRIS_MANIFEST_URL}?_=${Date.now()}`, { cache: 'no-store' });
+                if (!manifestResponse.ok) throw new Error(`Manifiesto canónico HTTP ${manifestResponse.status}`);
+                const manifest = await manifestResponse.json() as { sha256?: string };
+                if (!manifest.sha256 || manifest.sha256 === lastCanonicalSha) return;
+                const dataset = await loadCanonicalTrisDataset();
+                if (cancelled || dataset.manifest.sha256 === lastCanonicalSha) return;
+                const canonicalRows = mapCanonicalDrawsToApp(dataset.draws);
+                if (!canonicalRows.length) throw new Error('El histórico canónico actualizado no contiene sorteos válidos.');
+                const canonicalCsv = [
+                    'CONCURSO,ID,R1,R2,R3,R4,R5,FECHA',
+                    ...canonicalRows.map(draw => [draw.num, '', ...draw.digits, draw.date].join(','))
+                ].join('\\n');
+                try { localStorage.setItem('tris_csv_cache', canonicalCsv); } catch { /* sesión en memoria */ }
+                lastCanonicalSha = dataset.manifest.sha256;
+                setCanonicalInfo({ cutoff: dataset.manifest.latestDrawId, fetchedAt: dataset.manifest.fetchedAt, sha256: dataset.manifest.sha256 });
+                setCsvImportError(null);
+                applyDraws(canonicalRows);
+                showToast('Nuevo sorteo incorporado: histórico actualizado al concurso #' + dataset.manifest.latestDrawId);
+            } catch (error) {
+                if (!cancelled) console.warn('[TRIS canonical refresh]', error);
+            } finally {
+                polling = false;
+            }
+        }, 5 * 60 * 1000);
+        return () => { cancelled = true; window.clearInterval(refreshTimer); };
     }, []);
 
     // Render inicial de pools; el ajuste óptimo se calcula después.
