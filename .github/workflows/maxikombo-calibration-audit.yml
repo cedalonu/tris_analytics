@@ -1,0 +1,32 @@
+name: TRIS - Maxi Kombo probability calibration audit
+on:
+  push:
+    branches: [research-core-v1]
+    paths:
+      - 'scripts/run-tris-maxikombo-probability-audit.ts'
+      - 'src/HybridV4Panel.tsx'
+      - 'src/HybridV5.worker.ts'
+      - '.github/workflows/maxikombo-calibration-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research-core-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-package-lock
+      - name: Evaluate probability quality with frozen walk-forward data
+        run: npx tsx scripts/run-tris-maxikombo-probability-audit.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tris-maxikombo-calibration-audit
+          path: tris-maxikombo-calibration-audit.json
+          if-no-files-found: error
+          retention-days: 30
