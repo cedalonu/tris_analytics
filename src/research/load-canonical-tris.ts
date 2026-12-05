@@ -6,8 +6,9 @@
 import type { Draw } from "../research-core";
 import { importTrisCsv } from "./data-adapter";
 import { buildInaCore, type InaCoreResult } from "./ina-core";
-import { snapshotFromCanonicalManifest, verifySnapshotBytes, type CanonicalSourceManifest } from "./ina-snapshot";
+import { computeSha256Hex, snapshotFromCanonicalManifest, verifySnapshotBytes, type CanonicalSourceManifest } from "./ina-snapshot";
 
+export const OFFICIAL_TRIS_CSV_URL = "https://raw.githubusercontent.com/pakinja/pakin/refs/heads/master/Tris.csv";
 export const CANONICAL_TRIS_CSV_URL =
   "https://raw.githubusercontent.com/cedalonu/tris_analytics/research-core-v1/data/canonical/Tris.csv";
 export const CANONICAL_TRIS_MANIFEST_URL =
@@ -52,6 +53,50 @@ export function assertCanonicalManifestMatchesDraws(
 
 export async function loadCanonicalTrisDataset(fetcher: typeof fetch = fetch): Promise<CanonicalTrisDataset> {
   // Vite injects BASE_URL in browser builds; Node-based audits use the root fallback.
+  // Prioridad 1: igual que Main, consultar directamente el CSV oficial de Pakin.
+  // El manifiesto se calcula sobre los bytes recibidos, de modo que INA conserva
+  // la verificación SHA-256 sin depender de que el workflow programado haya corrido.
+  try {
+    const response = await fetcher(OFFICIAL_TRIS_CSV_URL, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Fuente oficial HTTP ${response.status}`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const fetchedAt = new Date().toISOString();
+    const imported = importTrisCsv(new TextDecoder().decode(bytes), fetchedAt);
+    const gaps = imported.validation.warnings.filter(warning => warning.startsWith("draw gap "));
+    if (imported.validation.errors.length || gaps.length) {
+      throw new Error("El CSV oficial no superó la validación: " + [...imported.validation.errors, ...gaps].slice(0, 4).join("; "));
+    }
+    const draws = imported.validation.valid;
+    if (!draws.length) throw new Error("El CSV oficial no contiene sorteos válidos.");
+    const sha256 = await computeSha256Hex(bytes);
+    const dates = draws.map(draw => draw.date).filter((date): date is string => Boolean(date)).sort();
+    const latest = draws.at(-1)!;
+    const manifest: CanonicalSourceManifest = {
+      schemaVersion: 1,
+      sourceUrl: OFFICIAL_TRIS_CSV_URL,
+      fetchedAt,
+      sha256,
+      byteLength: bytes.byteLength,
+      rowCount: draws.length,
+      earliestDrawId: draws[0].drawId,
+      latestDrawId: latest.drawId,
+      earliestDate: dates[0] ?? null,
+      latestDate: latest.date ?? dates.at(-1) ?? null,
+      snapshot: `Tris-${latest.drawId}-${sha256.slice(0, 12)}.csv`,
+      etag: response.headers.get("etag"),
+      lastModified: response.headers.get("last-modified"),
+    };
+    assertCanonicalManifestMatchesDraws(manifest, draws, bytes.byteLength);
+    const snapshot = snapshotFromCanonicalManifest(manifest);
+    if (!(await verifySnapshotBytes(bytes, snapshot))) throw new Error("No se pudo verificar la huella SHA-256 de la fuente oficial.");
+    const ina = buildInaCore({ snapshot, validation: imported.validation });
+    if (ina.status !== "ready") throw new Error("INA puso la fuente oficial en cuarentena: " + ina.blockers.join("; "));
+    return { draws, manifest, ina, status: "verified", source: "remote" };
+  } catch (officialError) {
+    // Si Pakin no responde, continuar con el snapshot canónico publicado y validado.
+    console.warn("[TRIS] Fuente oficial en vivo no disponible; usando snapshot verificado.", officialError);
+  }
+
   const baseUrl = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/";
   const bundledCsvUrl = `${baseUrl}data/canonical/Tris.csv`;
   const bundledManifestUrl = `${baseUrl}data/canonical/source-manifest.json`;
