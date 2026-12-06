@@ -527,14 +527,19 @@ function ComparativaCellModal({
                 if (row.family === 'opt1' || row.family === 'opt2') {
                     const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
                     const targetSize = row.family === 'opt1' ? 3 : 4;
-                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum) : [];
+                    // El popout nunca calcula una optimización. Solo consulta el
+                    // detalle previamente preparado en segundo plano.
+                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, false) : [];
                     resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
                 } else {
                     resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
                 }
                 if (cancelled) return;
-                if (row.family === 'gemini' && (!resolved.candidates || resolved.candidates.length !== 5 || resolved.candidates.some(group => !group.length))) {
-                    setDetailError('Predicción Gemini aún no disponible en el registro precalculado.');
+                if ((row.family === 'gemini' || row.family === 'opt1' || row.family === 'opt2') &&
+                    (!resolved.candidates || resolved.candidates.length !== 5 || resolved.candidates.some(group => !group.length))) {
+                    setDetailError(row.family === 'gemini'
+                        ? 'Predicción Gemini aún no disponible en el registro precalculado.'
+                        : 'Detalle Opt. en preparación. Cierra y vuelve a abrir esta celda cuando termine el precálculo.');
                 }
                 setDetailData({ key: detailKey, pred5: resolved.pred5, candidates: resolved.candidates });
             } catch (error) {
@@ -4593,9 +4598,16 @@ function buildComparativaExportSheets(draws: number[], rows: ComparativaRow[], a
     return { sheets, skipped: soluciones.length - validSols.length };
 }
 function getOptimalPredictiveNumbers(drawNum: number, allDraws: Draw[], targetSize: number): number[] {
-    // Tris: top-1 del Pool Final (tamaño 6) por posición = predicción de 5 dígitos.
-    const preds = getPoolsForDrawAllPos(allDraws, drawNum, 6);
-    return preds.map(pr => (pr.final || [])[0] ?? -1).slice(0, 5);
+    // Opt. 1 y Opt. 2 deben usar su propio tamaño objetivo (3 y 4).
+    // La configuración compartida se optimiza una sola vez para esta receta
+    // y luego se obtiene el top-1 de cada posición.
+    const rowDraw = allDraws.find(d => d.num === drawNum);
+    if (!rowDraw) return [-1, -1, -1, -1, -1];
+    const opt = getOptimalSharedMultipoolConfig(allDraws, rowDraw, targetSize);
+    const activePoolSizes: Record<number, boolean> = { 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true };
+    return [0, 1, 2, 3, 4].map(pos =>
+        multipoolConsensusForPos(allDraws, drawNum, opt.configs, opt.finalFreqs, activePoolSizes, targetSize, pos).candidates[0] ?? -1
+    );
 }
 const guruScoreCache = new WeakMap<Draw[], Map<string, number>>();
 function getGuruScore(r: ComparativaRow, allDraws: Draw[], draws: number[]): number {
@@ -7664,26 +7676,38 @@ ${breakdownRows30.slice(20).join('\n')}
     // Precalentar las celdas Opt. fuera del popout y persistirlas por histórico.
     // La lupa solo consulta estos registros; abrirla no ejecuta optimización histórica.
     useEffect(() => {
-        // Nunca competir con la interacción: al abrir cualquier popout se
-        // suspende la reconstrucción Opt. histórica. El popout solo lee caché.
-        if (activeTab === 'comparativa') return;
+        // La Comparativa es la vista inicial: precalentar sus detalles Opt.
+        // fuera del clic, en periodos ociosos del navegador. El popout solo lee caché.
         if (!allDraws.length || !baseComparativaRows.length || !COMPARATIVA_DRAWS.length) return;
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const optRows = baseComparativaRows.filter(row => row.family === 'opt1' || row.family === 'opt2');
         const tasks = optRows.flatMap(row => COMPARATIVA_DRAWS.map(drawNum => ({ row, drawNum })));
         let cursor = 0;
+        const scheduleIdle = (callback: () => void) => {
+            const idleWindow = window as any;
+            if (typeof idleWindow.requestIdleCallback === 'function') {
+                idleWindow.requestIdleCallback(callback, { timeout: 1800 });
+            } else {
+                timer = setTimeout(callback, 500);
+            }
+        };
         const runNext = () => {
             if (cancelled || cursor >= tasks.length) return;
             const task = tasks[cursor++];
-            try { getOptRowPrediction(allDraws, COMPARATIVA_DRAWS[task.row.optIdx ?? -1], task.row.family === 'opt1' ? 3 : 4, task.drawNum); } catch (error) {
+            try {
+                const originDrawNum = COMPARATIVA_DRAWS[task.row.optIdx ?? -1];
+                if (Number.isFinite(originDrawNum)) {
+                    getOptRowPrediction(allDraws, originDrawNum, task.row.family === 'opt1' ? 3 : 4, task.drawNum);
+                }
+            } catch (error) {
                 console.warn('No se pudo precalcular celda Opt.:', task.row.label, task.drawNum, error);
             }
-            // Cede tiempo real al navegador entre tareas: 0 ms mantiene una
-            // cola continua de trabajo y puede congelar scroll/cierre.
-            timer = setTimeout(runNext, 35);
+            // Cada celda se prepara en un periodo ocioso independiente;
+            // no se mantiene una cola activa mientras el usuario interactúa.
+            scheduleIdle(runNext);
         };
-        timer = setTimeout(runNext, 35);
+        timer = setTimeout(() => scheduleIdle(runNext), 900);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
     }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, activeTab]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
