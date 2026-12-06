@@ -5963,11 +5963,10 @@ function LabLauncher({ allDraws, geminiComparativaHits, geminiComparativaPredict
     // El estado vive en este componente pequeño: abrir/cerrar LAB ya no fuerza
     // el render completo de la página principal y sus tablas/pools.
     const [open, setOpen] = useState(false);
-    const close = useCallback(() => setOpen(false), []);
     return (
         <>
             <button onClick={() => setOpen(true)} className="border border-[rgba(124,77,255,.5)] bg-[rgba(124,77,255,.2)] text-[#b388ff] px-3 py-1 rounded-full text-[11px] font-extrabold !cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🧪 LAB</button>
-            {open && <LabModal allDraws={allDraws} onClose={close} geminiComparativaHits={geminiComparativaHits} geminiComparativaPredictions={geminiComparativaPredictions} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />}
+            {open && <LabModal allDraws={allDraws} onClose={() => setOpen(false)} geminiComparativaHits={geminiComparativaHits} geminiComparativaPredictions={geminiComparativaPredictions} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />}
         </>
     );
 }
