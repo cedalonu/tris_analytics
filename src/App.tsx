@@ -154,7 +154,6 @@ function ComparativaPopoutModal({
             setLoadingRows(false);
             return;
         }
-        let cancelled = false;
         const drawNum = comparativaPopout;
         const drawIdx = comparativaDraws.indexOf(drawNum);
         const targetDraw = allDraws.find(d => d.num === drawNum) ?? null;
@@ -165,16 +164,11 @@ function ComparativaPopoutModal({
                 : row.family === comparativaFilter);
             return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
         });
-        setRowNumbers([]);
-        setLoadingRows(filteredRows.length > 0);
-        const prepareRows = async () => {
-            const prepared: { label: string; candidates: number[][] }[] = [];
-            for (const row of filteredRows) {
-                // Dar prioridad al primer pintado de la lupa. Cada fila Opt. se
-                // difiere para que el navegador procese scroll/cierre y pueda
-                // cancelar antes de iniciar el siguiente cálculo pesado.
-                await new Promise<void>(resolve => setTimeout(resolve, row.family === 'opt1' || row.family === 'opt2' ? 90 : 0));
-                if (cancelled) return;
+        // La lupa solo lee memoria/localStorage: no usa timers, no reconstruye
+        // configuraciones Opt. y publica todas las filas en un solo render.
+        const prepared: { label: string; candidates: number[][] }[] = [];
+        for (const row of filteredRows) {
+            try {
                 let candidates: number[][];
                 if (row.family === 'opt1' || row.family === 'opt2') {
                     if (isNext || isOptDiagonal(row, drawIdx)) {
@@ -184,22 +178,17 @@ function ComparativaPopoutModal({
                         const targetSize = row.family === 'opt1' ? 1 : 2;
                         candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum, false).map(d => [d]);
                     }
-                } else candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
-                const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
-                if (byPosition.some(group => group.length > 0)) {
-                    prepared.push({ label: row.label, candidates: byPosition });
-                    // Publicar progreso tras cada fila Opt. para conservar
-                    // capacidad de respuesta y permitir cierre/cancelación.
-                    if (row.family === 'opt1' || row.family === 'opt2' || prepared.length % 6 === 0) setRowNumbers([...prepared]);
+                } else {
+                    candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
                 }
+                const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
+                if (byPosition.some(group => group.length > 0)) prepared.push({ label: row.label, candidates: byPosition });
+            } catch (error) {
+                console.warn('No se pudo leer una predicción congelada en la lupa:', row.label, error);
             }
-            if (!cancelled) {
-                setRowNumbers([...prepared]);
-                setLoadingRows(false);
-            }
-        };
-        void prepareRows();
-        return () => { cancelled = true; };
+        }
+        setRowNumbers(prepared);
+        setLoadingRows(false);
     }, [comparativaPopout, comparativaRows, comparativaFilter, guruActiveRows, guruFilterOnly, allDraws, comparativaDraws]);
 
     if (comparativaPopout === null) return null;
