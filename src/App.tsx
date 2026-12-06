@@ -255,7 +255,8 @@ function ComparativaPopoutModal({
         for (const row of rowNumbers) {
             for (const digit of new Set(row.candidates[pos] ?? [])) counts.set(digit, (counts.get(digit) ?? 0) + 1);
         }
-        return [...counts.entries()].sort((a, b) => a[0] - b[0]);
+        // Orden descendente por frecuencia; en empate, dígito ascendente para mantener estabilidad.
+        return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
     });
     return (
         <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] flex items-center justify-center z-50 p-3 overflow-hidden" onClick={() => setComparativaPopout(null)}>
