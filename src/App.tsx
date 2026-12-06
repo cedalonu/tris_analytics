@@ -7552,6 +7552,9 @@ ${breakdownRows30.slice(20).join('\n')}
     // Precalentar las celdas Opt. fuera del popout y persistirlas por histórico.
     // La lupa solo consulta estos registros; abrirla no ejecuta optimización histórica.
     useEffect(() => {
+        // Nunca competir con la interacción: al abrir cualquier popout se
+        // suspende la reconstrucción Opt. histórica. El popout solo lee caché.
+        if (comparativaPopout !== null || comparativaCell !== null) return;
         if (!allDraws.length || !baseComparativaRows.length || !COMPARATIVA_DRAWS.length) return;
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -7564,11 +7567,13 @@ ${breakdownRows30.slice(20).join('\n')}
             try { getOptRowPrediction(allDraws, COMPARATIVA_DRAWS[task.row.optIdx ?? -1], task.row.family === 'opt1' ? 1 : 2, task.drawNum); } catch (error) {
                 console.warn('No se pudo precalcular celda Opt.:', task.row.label, task.drawNum, error);
             }
-            timer = setTimeout(runNext, 0);
+            // Cede tiempo real al navegador entre tareas: 0 ms mantiene una
+            // cola continua de trabajo y puede congelar scroll/cierre.
+            timer = setTimeout(runNext, 35);
         };
-        timer = setTimeout(runNext, 0);
+        timer = setTimeout(runNext, 35);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS]);
+    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, comparativaPopout, comparativaCell]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
