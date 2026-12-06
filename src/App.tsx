@@ -235,7 +235,7 @@ function ComparativaPopoutModal({
                     const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
                     const targetSize = row.family === 'opt1' ? 3 : 4;
                     const prediction = Number.isFinite(originDrawNum)
-                        ? getOptRowPrediction(allDraws, originDrawNum, targetSize, drawNum)
+                        ? getOptRowPrediction(allDraws, originDrawNum, targetSize, drawNum, false)
                         : [];
                     candidates = Array.from({ length: 5 }, (_, pos) => {
                         const digit = prediction[pos];
@@ -529,7 +529,7 @@ function ComparativaCellModal({
                     const targetSize = row.family === 'opt1' ? 3 : 4;
                     // El popout nunca calcula una optimización. Solo consulta el
                     // detalle previamente preparado en segundo plano.
-                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, false) : [];
+                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, true) : [];
                     resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
                 } else {
                     resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
@@ -7673,43 +7673,9 @@ ${breakdownRows30.slice(20).join('\n')}
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
     }, [allDraws, COMPARATIVA_DRAWS]);
-    // Precalentar las celdas Opt. fuera del popout y persistirlas por histórico.
-    // La lupa solo consulta estos registros; abrirla no ejecuta optimización histórica.
-    useEffect(() => {
-        // La Comparativa es la vista inicial: precalentar sus detalles Opt.
-        // fuera del clic, en periodos ociosos del navegador. El popout solo lee caché.
-        if (!allDraws.length || !baseComparativaRows.length || !COMPARATIVA_DRAWS.length) return;
-        let cancelled = false;
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        const optRows = baseComparativaRows.filter(row => row.family === 'opt1' || row.family === 'opt2');
-        const tasks = optRows.flatMap(row => COMPARATIVA_DRAWS.map(drawNum => ({ row, drawNum })));
-        let cursor = 0;
-        const scheduleIdle = (callback: () => void) => {
-            const idleWindow = window as any;
-            if (typeof idleWindow.requestIdleCallback === 'function') {
-                idleWindow.requestIdleCallback(callback, { timeout: 1800 });
-            } else {
-                timer = setTimeout(callback, 500);
-            }
-        };
-        const runNext = () => {
-            if (cancelled || cursor >= tasks.length) return;
-            const task = tasks[cursor++];
-            try {
-                const originDrawNum = COMPARATIVA_DRAWS[task.row.optIdx ?? -1];
-                if (Number.isFinite(originDrawNum)) {
-                    getOptRowPrediction(allDraws, originDrawNum, task.row.family === 'opt1' ? 3 : 4, task.drawNum);
-                }
-            } catch (error) {
-                console.warn('No se pudo precalcular celda Opt.:', task.row.label, task.drawNum, error);
-            }
-            // Cada celda se prepara en un periodo ocioso independiente;
-            // no se mantiene una cola activa mientras el usuario interactúa.
-            scheduleIdle(runNext);
-        };
-        timer = setTimeout(() => scheduleIdle(runNext), 900);
-        return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, activeTab]);
+    // No ejecutar optimizaciones históricas en segundo plano al abrir el LAB.
+    // El cálculo Opt. se solicita únicamente al abrir su celda; así la Comparativa
+    // y el resto de la aplicación no compiten con una cola masiva en el hilo UI.
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
