@@ -149,6 +149,8 @@ function ComparativaOverlayHost({
     guruActiveRows: Record<string, boolean>;
     guruFilterOnly: boolean;
 }) {
+    const [comparativaPopout, setComparativaPopout] = useState<number | null>(null);
+    const [comparativaCell, setComparativaCell] = useState<{ row: ComparativaRow; drawNum: number } | null>(null);
     useEffect(() => {
         comparativaOverlayDispatch = request => {
             if (request.type === 'draw') {
