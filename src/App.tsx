@@ -381,6 +381,18 @@ function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: n
     const predictionKey = `${historyKey}:${rowDrawNum}:${targetSize}:${drawNum}`;
     const cachedPrediction = optRowPredictionCache.get(predictionKey);
     if (cachedPrediction) return [...cachedPrediction];
+    // Recuperar predicciones congeladas entre sesiones: el popout nunca debe
+    // reconstruir una receta Opt. si ya fue calculada para este histórico.
+    try {
+        const persisted = localStorage.getItem(`tris_opt_cell_v1:${predictionKey}`);
+        if (persisted) {
+            const parsed = JSON.parse(persisted);
+            if (Array.isArray(parsed) && parsed.length === 5 && parsed.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 9)) {
+                optRowPredictionCache.set(predictionKey, parsed);
+                return [...parsed];
+            }
+        }
+    } catch {}
 
     const rowDraw = allDraws.find(d => d.num === rowDrawNum);
     if (!rowDraw) return [];
@@ -396,6 +408,7 @@ function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: n
     const perPos = [0, 1, 2, 3, 4].map(pos => multipoolConsensusForPos(allDraws, drawNum, opt!.configs, opt!.finalFreqs, activePoolSizes, targetSize, pos));
     const prediction = perPos.map(pp => pp.candidates[0] ?? -1);
     optRowPredictionCache.set(predictionKey, prediction);
+    try { localStorage.setItem(`tris_opt_cell_v1:${predictionKey}`, JSON.stringify(prediction)); } catch {}
     if (optRowPredictionCache.size > 500) optRowPredictionCache.delete(optRowPredictionCache.keys().next().value!);
     return [...prediction];
 }
@@ -7544,6 +7557,26 @@ ${breakdownRows30.slice(20).join('\n')}
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
     }, [allDraws, COMPARATIVA_DRAWS, geminiComparativaComputing, geminiComparativaProgress.done]);
+    // Precalentar las celdas Opt. fuera del popout y persistirlas por histórico.
+    // La lupa solo consulta estos registros; abrirla no ejecuta optimización histórica.
+    useEffect(() => {
+        if (!allDraws.length || !baseComparativaRows.length || !COMPARATIVA_DRAWS.length) return;
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const optRows = baseComparativaRows.filter(row => row.family === 'opt1' || row.family === 'opt2');
+        const tasks = optRows.flatMap(row => COMPARATIVA_DRAWS.map(drawNum => ({ row, drawNum })));
+        let cursor = 0;
+        const runNext = () => {
+            if (cancelled || cursor >= tasks.length) return;
+            const task = tasks[cursor++];
+            try { getOptRowPrediction(allDraws, COMPARATIVA_DRAWS[task.row.optIdx ?? -1], task.row.family === 'opt1' ? 1 : 2, task.drawNum); } catch (error) {
+                console.warn('No se pudo precalcular celda Opt.:', task.row.label, task.drawNum, error);
+            }
+            timer = setTimeout(runNext, 0);
+        };
+        timer = setTimeout(runNext, 0);
+        return () => { cancelled = true; if (timer) clearTimeout(timer); };
+    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
