@@ -1593,7 +1593,7 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
     const key = `tris_pred_v10_sz_${poolSize}_p${pos}_` + concurso;
-    const saved = localStorage.getItem(key);
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     if (saved) {
         try { 
             const parsed = JSON.parse(saved);
