@@ -4312,12 +4312,10 @@ function getCachedComparativaRows(draws: number[], allDraws: Draw[], onProgress?
         }
     } catch {}
     const task = getComparativaRows(draws, allDraws, onProgress).then(rows => {
-        const dynamicGeminiReady = draws.filter(n => n > 36967).every(n => !!getCachedGeminiGroups(allDraws, n));
-        if (dynamicGeminiReady) {
-            try { localStorage.setItem(storageKey, JSON.stringify(rows)); } catch {}
-            return rows;
-        }
-        comparativaRowsByHistoryCache.delete(key);
+        // Congelar la matriz del corte aunque Gemini aún esté terminando su
+        // reconstrucción. Los aciertos Gemini pendientes quedan como -1 y se
+        // completan desde su caché dedicada; no se repite toda la matriz.
+        try { localStorage.setItem(storageKey, JSON.stringify(rows)); } catch {}
         return rows;
     }).catch(error => {
         comparativaRowsByHistoryCache.delete(key);
@@ -7690,10 +7688,9 @@ ${breakdownRows30.slice(20).join('\n')}
         setComparativaRowsLoading(true);
         // Permitir que el panel y su indicador aparezcan antes del cálculo histórico.
         const timer = setTimeout(() => {
-            void getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws, partialRows => {
-                if (cancelled) return;
-                React.startTransition(() => setBaseComparativaRows(partialRows));
-            }).then(rows => {
+            // Construir/leer una sola vez por corte y publicar la matriz completa.
+            // Evita renders repetidos de cientos de filas mientras se prepara.
+            void getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws).then(rows => {
                 if (cancelled) return;
                 React.startTransition(() => {
                     setBaseComparativaRows(rows);
