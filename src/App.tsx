@@ -7548,7 +7548,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [allDraws, COMPARATIVA_DRAWS, geminiComparativaComputing, geminiComparativaProgress.done]);
+    }, [allDraws, COMPARATIVA_DRAWS]);
     // Precalentar las celdas Opt. fuera del popout y persistirlas por histórico.
     // La lupa solo consulta estos registros; abrirla no ejecuta optimización histórica.
     useEffect(() => {
