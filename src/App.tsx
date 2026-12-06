@@ -4183,13 +4183,19 @@ async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?
     const drawByNum = new Map<number, Draw>(allDraws.map(draw => [draw.num, draw]));
     const baseDraw = 36938;
     for (let r = 0; r < 6; r++) {
-        await yieldComparativaThread();
-        const hits = draws.map(dNum => {
+        const hits: number[] = [];
+        // Cada evaluación histórica es una unidad independiente: ceder el hilo
+        // evita que una receta monopolice el navegador durante sus 30 sorteos.
+        for (const dNum of draws) {
+            await yieldComparativaThread();
             const histIdx = dNum - baseDraw;
-            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_RECIPE_HITS[r]?.[histIdx] !== undefined) return COMPARATIVA_RECIPE_HITS[r][histIdx];
+            if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_RECIPE_HITS[r]?.[histIdx] !== undefined) {
+                hits.push(COMPARATIVA_RECIPE_HITS[r][histIdx]);
+                continue;
+            }
             const drawObj = drawByNum.get(dNum);
-            return drawObj ? evaluateRecipeOnDraw(drawObj, allDraws, r + 1).hits : 0;
-        });
+            hits.push(drawObj ? evaluateRecipeOnDraw(drawObj, allDraws, r + 1).hits : 0);
+        }
         rows.push({ label: `Receta ${r + 1}`, hits, avgNums: COMPARATIVA_RECIPE_AVG_NUMS[r], family: 'recetas' });
     }
     const g = (idx: number, label: string, avgNums: number) => {
