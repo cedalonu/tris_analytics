@@ -429,14 +429,14 @@ function ComparativaCellModal({
     const isDiag = !!row && row.optIdx !== undefined && drawIdx === row.optIdx;
     useEffect(() => {
         setOptPred(null);
-        // El popout es estrictamente de lectura: solo consulta la predicción
-        // Opt. congelada. Nunca ejecuta getOptimalSharedMultipoolConfig aquí.
-        if (!cell || !isOptRow || optTarget === null || isDiag || isNext) { setOptComputing(false); return; }
-        const rowDrawNum = comparativaDraws[cell.row.optIdx ?? -1];
-        const stored = getOptRowPrediction(allDraws, rowDrawNum, optTarget, cell.drawNum, false);
-        setOptPred(stored.length === 5 ? stored : []);
+        // Cada fila Opt. conserva una única predicción congelada (optNums),
+        // generada desde su sorteo de origen. La matriz compara esa misma
+        // combinación contra cada sorteo destino; la celda no debe recalcularla.
+        if (!cell || !isOptRow) { setOptComputing(false); return; }
+        const frozen = cell.row.optNums ?? [];
+        setOptPred(frozen.length === 5 ? [...frozen] : []);
         setOptComputing(false);
-    }, [cell, allDraws, comparativaDraws]);
+    }, [cell]);
     useEffect(() => {
         setGeminiPred(null);
         setGeminiError(null);
