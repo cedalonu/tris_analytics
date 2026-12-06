@@ -1713,7 +1713,6 @@ export default function App() {
     
     // Modal states
     const [modalConfig, setModalConfig] = useState<any>(null); // { type: 'wheeling' | 'cell' | 'backtest', ... }
-    const [showLabModal, setShowLabModal] = useState(false);
     
     // Chart visibility state
     const [chartVisibility, setChartVisibility] = useState<Record<string, boolean>>({
@@ -2234,7 +2233,7 @@ export default function App() {
                                 <button onClick={() => setShowResearchDashboard(true)} className="border border-[rgba(124,77,255,.55)] bg-[rgba(124,77,255,.2)] text-[#c4a7ff] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🔬 Investigación</button>
                                 <button onClick={() => setShowIntuitionDashboard(true)} className="border border-[rgba(0,229,255,.4)] bg-[rgba(0,229,255,.1)] text-[#80deea] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(0,229,255,.2)] transition">✧ Intuición artificial</button>
                                 <button onClick={() => setShowNextDrawDashboard(true)} className="border border-[rgba(0,229,255,.55)] bg-[rgba(0,229,255,.16)] text-[#a5f3fc] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(0,229,255,.26)] transition">◈ Dashboard</button>
-                                <button onClick={() => setShowLabModal(true)} className="border border-[rgba(124,77,255,.5)] bg-[rgba(124,77,255,.2)] text-[#b388ff] px-3 py-1 rounded-full text-[11px] font-extrabold !cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🧪 LAB</button>
+                                <LabLauncher allDraws={allDraws} geminiComparativaHits={geminiComparativaHits} geminiComparativaPredictions={geminiComparativaPredictions} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />
                                 <h2 className="text-[19px] font-black">Predicción Sorteo {nextNum} ({drawTime})</h2>
                             </div>
 
@@ -2617,9 +2616,7 @@ export default function App() {
                 <ModalContainer config={modalConfig} allDraws={allDraws} pools={pools} poolSize={poolSize} onClose={closeModal} onCopy={copyWheelingToClipboard} onOpenWheeling={openWheelingModal} onCopyConsensus={copyConsensusToClipboard} onOpenMultipool={(drawObj: Draw) => setModalConfig({ type: 'multipool', targetDraw: drawObj })} />
             )}
 
-            {showLabModal && (
-                <LabModal allDraws={allDraws} onClose={() => setShowLabModal(false)} geminiComparativaHits={geminiComparativaHits} geminiComparativaPredictions={geminiComparativaPredictions} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />
-            )}
+
             </>}
         </div>
     );
@@ -5961,6 +5958,19 @@ function ScoreMethodologyModal({ num, allDraws, selectedTargetDrawNum, onClose }
     );
 }
 
+
+function LabLauncher({ allDraws, geminiComparativaHits, geminiComparativaPredictions, geminiComparativaProgress, geminiComparativaComputing, geminiComparativaError }: { allDraws: Draw[]; geminiComparativaHits: Record<number, Record<string, number>>; geminiComparativaPredictions: Record<number, GeminiDrawGroups>; geminiComparativaProgress: { done: number; total: number }; geminiComparativaComputing: boolean; geminiComparativaError: string | null }) {
+    // El estado vive en este componente pequeño: abrir/cerrar LAB ya no fuerza
+    // el render completo de la página principal y sus tablas/pools.
+    const [open, setOpen] = useState(false);
+    const close = useCallback(() => setOpen(false), []);
+    return (
+        <>
+            <button onClick={() => setOpen(true)} className="border border-[rgba(124,77,255,.5)] bg-[rgba(124,77,255,.2)] text-[#b388ff] px-3 py-1 rounded-full text-[11px] font-extrabold !cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🧪 LAB</button>
+            {open && <LabModal allDraws={allDraws} onClose={close} geminiComparativaHits={geminiComparativaHits} geminiComparativaPredictions={geminiComparativaPredictions} geminiComparativaProgress={geminiComparativaProgress} geminiComparativaComputing={geminiComparativaComputing} geminiComparativaError={geminiComparativaError} />}
+        </>
+    );
+}
 
 function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaPredictions, geminiComparativaProgress, geminiComparativaComputing, geminiComparativaError }: { allDraws: Draw[]; onClose: () => void; geminiComparativaHits: Record<number, Record<string, number>>; geminiComparativaPredictions: Record<number, GeminiDrawGroups>; geminiComparativaProgress: { done: number; total: number }; geminiComparativaComputing: boolean; geminiComparativaError: string | null }) {
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
