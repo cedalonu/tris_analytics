@@ -168,9 +168,13 @@ function ComparativaPopoutModal({
         const prepared: { label: string; candidates: number[][] }[] = [];
         for (const row of filteredRows) {
             try {
-                const result = getCachedComparativaCellNumbers(row, drawNum, allDraws);
-                const candidates = Array.from({ length: 5 }, (_, pos) => result.candidates[pos] ?? []);
-                if (candidates.some(group => group.length > 0)) {
+                // Opt. 1/2 ya guardan su predicción de cinco dígitos en optNums.
+                // Leerla directamente evita reconstruir la matriz/celda al abrir
+                // la lupa y garantiza que coincida con los números de la fila.
+                const candidates = (row.family === 'opt1' || row.family === 'opt2')
+                    ? (row.optNums ?? []).slice(0, 5).map(n => n >= 0 && n <= 9 ? [n] : [])
+                    : Array.from({ length: 5 }, (_, pos) => getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates[pos] ?? []);
+                if (candidates.length === 5 && candidates.some(group => group.length > 0)) {
                     prepared.push({ label: row.label, candidates });
                 }
             } catch (error) {
