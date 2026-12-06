@@ -8990,37 +8990,6 @@ ${breakdownRows30.slice(20).join('\n')}
                         <div className="space-y-4">
                             <div className="bg-[#181818] border border-[#00e5ff]/40 rounded-xl p-3 shadow-md">
                                 {comparativaRowsLoading && <div className="mb-2 rounded border border-[#00e5ff]/30 bg-[#00e5ff]/5 px-2 py-1.5 text-[10px] text-[#00e5ff]">Preparando comparativa histórica… el panel ya está disponible.</div>}
-                                {(() => {
-                                    const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
-                                    const groups = geminiComparativaPredictions[nextDrawNum] ?? getCachedGeminiGroups(allDraws, nextDrawNum);
-                                    return (
-                                        <div className="mb-2 rounded-lg border border-[#7c4dff]/50 bg-[#171222] p-2">
-                                            <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-                                                <div className="text-[10px] font-black text-[#c4a7ff]">🧠 GEMINI · PRÓXIMO SORTEO #{nextDrawNum}</div>
-                                                {!groups && <div className="text-[9px] text-[#aaa]">{geminiComparativaError ? 'Error de cálculo' : geminiComparativaComputing ? 'Calculando predicción…' : 'Predicción pendiente'}</div>}
-                                            </div>
-                                            {groups ? (
-                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                                                    {[1, 2, 3].map(k => (
-                                                        <div key={k} className="rounded border border-[#39304a] bg-[#100d16] p-2">
-                                                            <div className="text-[9px] font-black text-[#c4a7ff] mb-1">G{k} · {k} candidato{k > 1 ? 's' : ''} por posición</div>
-                                                            <div className="grid grid-cols-5 gap-1">
-                                                                {groups[k].map((digits, pos) => (
-                                                                    <div key={pos} className="text-center min-w-0">
-                                                                        <div className="text-[8px] text-[#777]">R{pos + 1}</div>
-                                                                        <div className="text-[11px] font-black text-white break-words">{digits.join(' ') || '—'}</div>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <div className="text-[9px] text-[#888]">{geminiComparativaError || (geminiComparativaComputing ? 'La primera predicción se muestra aquí en cuanto termina el entrenamiento del Worker.' : 'Esperando el cálculo automático de Gemini.')}</div>
-                                            )}
-                                        </div>
-                                    );
-                                })()}
                                 <div className="flex justify-between items-center flex-wrap gap-2">
                                     <div>
                                         <div className="text-[11px] font-black text-[#ffeb3b]">📊 Posiciones correctas por sorteo — últimos 30 sorteos (#{COMPARATIVA_DRAWS[0]} a #{COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 2]}) + próximo #{COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1]}</div>
