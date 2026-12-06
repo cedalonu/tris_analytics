@@ -4347,7 +4347,18 @@ function getComparativaRowSetForDraw(label: string, drawNum: number, allDraws: D
 function getComparativaRowSet(row: ComparativaRow, drawNum: number, allDraws: Draw[]): number[] {
     // El "set" de una fila para un sorteo es la predicción de 5 dígitos
     // (top-1 por posición). Los hits se miden con positionsCorrect.
-    if (row.family === 'opt1' || row.family === 'opt2' || row.family === 'opt10' || row.family === 'opt14') return row.optNums ? [...row.optNums] : [];
+    if (row.family === 'opt1' || row.family === 'opt2') {
+        // Opt. 1 y Opt. 2 comparten la fila de origen, pero NO la receta:
+        // cada celda debe consultar su predicción con el tamaño objetivo propio
+        // y el histórico disponible antes del sorteo destino.
+        const originMatch = row.label.match(/^Opt\\.\\s*[12]\\s*#(\\d+)/);
+        const originDrawNum = originMatch ? Number(originMatch[1]) : NaN;
+        if (Number.isFinite(originDrawNum)) {
+            return getOptRowPrediction(allDraws, originDrawNum, row.family === 'opt1' ? 1 : 2, drawNum);
+        }
+        return [];
+    }
+    if (row.family === 'opt10' || row.family === 'opt14') return row.optNums ? [...row.optNums] : [];
     if (row.family === 'gemini') {
         return getComparativaRowSetForDraw(row.label, drawNum, allDraws);
     }
