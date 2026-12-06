@@ -127,6 +127,62 @@ function getGuruScoreForDraw(r: ComparativaRow, drawNum: number, allDraws: Draw[
     return score;
 }
 
+type ComparativaOverlayRequest =
+    | { type: 'draw'; drawNum: number }
+    | { type: 'cell'; cell: { row: ComparativaRow; drawNum: number } };
+
+let comparativaOverlayDispatch: ((request: ComparativaOverlayRequest) => void) | null = null;
+function requestComparativaOverlay(request: ComparativaOverlayRequest) {
+    comparativaOverlayDispatch?.(request);
+}
+
+// El estado de las lupas vive fuera de LabModal y de la tabla. Abrir/cerrar
+// una ventana actualiza únicamente este host, no vuelve a renderizar las miles
+// de celdas de la Comparativa ni reinicia sus cálculos.
+function ComparativaOverlayHost({
+    comparativaDraws, allDraws, comparativaRows, comparativaFilter, guruActiveRows, guruFilterOnly
+}: {
+    comparativaDraws: number[];
+    allDraws: Draw[];
+    comparativaRows: ComparativaRow[];
+    comparativaFilter: string;
+    guruActiveRows: Record<string, boolean>;
+    guruFilterOnly: boolean;
+}) {
+    useEffect(() => {
+        comparativaOverlayDispatch = request => {
+            if (request.type === 'draw') {
+                setComparativaCell(null);
+                setComparativaPopout(request.drawNum);
+            } else {
+                setComparativaPopout(null);
+                setComparativaCell(request.cell);
+            }
+        };
+        return () => { comparativaOverlayDispatch = null; };
+    }, []);
+    return (
+        <>
+            <ComparativaPopoutModal
+                comparativaPopout={comparativaPopout}
+                setComparativaPopout={setComparativaPopout}
+                comparativaDraws={comparativaDraws}
+                allDraws={allDraws}
+                comparativaRows={comparativaRows}
+                comparativaFilter={comparativaFilter}
+                guruActiveRows={guruActiveRows}
+                guruFilterOnly={guruFilterOnly}
+            />
+            <ComparativaCellModal
+                cell={comparativaCell}
+                setCell={setComparativaCell}
+                allDraws={allDraws}
+                comparativaDraws={comparativaDraws}
+            />
+        </>
+    );
+}
+
 function ComparativaPopoutModal({
     comparativaPopout,
     setComparativaPopout,
@@ -7570,7 +7626,7 @@ ${breakdownRows30.slice(20).join('\n')}
     useEffect(() => {
         // Nunca competir con la interacción: al abrir cualquier popout se
         // suspende la reconstrucción Opt. histórica. El popout solo lee caché.
-        if (activeTab === 'comparativa' || comparativaPopout !== null || comparativaCell !== null) return;
+        if (activeTab === 'comparativa') return;
         if (!allDraws.length || !baseComparativaRows.length || !COMPARATIVA_DRAWS.length) return;
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -7589,7 +7645,7 @@ ${breakdownRows30.slice(20).join('\n')}
         };
         timer = setTimeout(runNext, 35);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, comparativaPopout, comparativaCell, activeTab]);
+    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, activeTab]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
@@ -9116,7 +9172,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                             <tr>
                                                 <td className="sticky left-0 bg-[#181818] text-left text-[10px] font-black text-[#888] px-2 py-1 border border-[#333] min-w-[110px]">🔍 Popout</td>
                                                 {COMPARATIVA_DRAWS.map((d, di) => (
-                                                    <td key={d} className="text-[14px] px-1 py-1 border border-[#333] min-w-[26px] text-center bg-[#1e1e1e]"><button onClick={() => setComparativaPopout(d)} className="cursor-pointer hover:bg-[#333] rounded w-full text-center leading-none" title={`Ver ganadores y frecuencias del top 5 del sorteo #${d}`}>🔍</button></td>
+                                                    <td key={d} className="text-[14px] px-1 py-1 border border-[#333] min-w-[26px] text-center bg-[#1e1e1e]"><button onClick={() => requestComparativaOverlay({ type: 'draw', drawNum: d })} className="cursor-pointer hover:bg-[#333] rounded w-full text-center leading-none" title={`Ver ganadores y frecuencias del top 5 del sorteo #${d}`}>🔍</button></td>
                                                 ))}
                                                 <td className="border border-[#333]"></td>
                                                 <td className="border border-[#333] bg-[#181818]"></td>
@@ -9178,7 +9234,7 @@ ${breakdownRows30.slice(20).join('\n')}
                                                             const cls = h >= 4 ? 'bg-[#1b5e20] text-[#69f0ae] font-black' : h >= 2 ? 'bg-[#5d4037] text-[#ffeb3b] font-bold' : 'bg-[#1a1a1a] text-[#777]';
                                                             const isNextColumn = i === row.hits.length - 1;
                                                              const predictionText = null; // Los candidatos Gemini se muestran únicamente dentro del popout.
-                                                             return <td key={i} onClick={() => setComparativaCell({ row, drawNum: COMPARATIVA_DRAWS[i] })} className={`text-[9px] px-1 py-1 border cursor-pointer whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${predictionText ? 'text-[#00e5ff] font-black' : cls}`} title={predictionText ? `Candidatos Gemini por posición: ${row.predictionCandidates!.map((group, pos) => `R${pos + 1}: ${group.join(',')}`).join(' | ')}. Clic para ver el detalle.` : h < 0 ? 'Clic para ver o calcular los números de este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{predictionText ?? (h < 0 ? '—' : h)}</td>;
+                                                             return <td key={i} onClick={() => requestComparativaOverlay({ type: 'cell', cell: { row, drawNum: COMPARATIVA_DRAWS[i] } })} className={`text-[9px] px-1 py-1 border cursor-pointer whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${predictionText ? 'text-[#00e5ff] font-black' : cls}`} title={predictionText ? `Candidatos Gemini por posición: ${row.predictionCandidates!.map((group, pos) => `R${pos + 1}: ${group.join(',')}`).join(' | ')}. Clic para ver el detalle.` : h < 0 ? 'Clic para ver o calcular los números de este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{predictionText ?? (h < 0 ? '—' : h)}</td>;
                                                         })}
                                                         <td className="text-[10px] font-black text-[#00e5ff] px-2 py-1 border border-[#333]">{avg < 0 ? '—' : avg.toFixed(2)}</td>
                                                         <td className="text-[10px] px-2 py-1 border border-[#333] bg-[#141414] text-center whitespace-nowrap">
@@ -9201,21 +9257,13 @@ ${breakdownRows30.slice(20).join('\n')}
                                 </div>
                                 <div className="text-[9px] text-[#888] mt-2">Leyenda: <span className="text-[#69f0ae] font-bold">verde fuerte = 4–5 posiciones correctas</span> · <span className="text-[#ffeb3b] font-bold">amarillo = 2–3 posiciones correctas</span> · gris = 0–1 posición correcta · <span className="text-[#00e5ff] font-bold">borde celeste = el propio sorteo de esa optimización</span>. Prom. = promedio de posiciones correctas por sorteo (azar 0.5); Eficiencia = Prom. / 5 (azar 0.10 por posición). Clic en cualquier encabezado de columna para ordenar las filas por esa columna (segundo clic invierte el orden). Clic en la lupa para ver exclusivamente los números de los métodos incluidos en el filtro activo, agrupados por posición. <b className="text-[#00e5ff]">Clic en una celda para ver los números de esa predicción: candidatos por posición, ganador, posiciones correctas y modalidades.</b> La última columna (⏳) es el próximo sorteo: aún sin posiciones correctas ni orden. Los botones de arriba filtran por familia: Recetas, Gemini, Opt. 10, Opt. 14 o Pools. Las filas poolX#N son el pool X con tamaño N, evaluado en cada sorteo con los pools guardados.</div>
                             </div>
-                            <ComparativaPopoutModal 
-                                comparativaPopout={comparativaPopout} 
-                                setComparativaPopout={setComparativaPopout} 
-                                comparativaDraws={COMPARATIVA_DRAWS} 
-                                allDraws={allDraws} 
-                                comparativaRows={allComparativaRows} 
-                                comparativaFilter={comparativaFilter} 
+                            <ComparativaOverlayHost
+                                comparativaDraws={COMPARATIVA_DRAWS}
+                                allDraws={allDraws}
+                                comparativaRows={allComparativaRows}
+                                comparativaFilter={comparativaFilter}
                                 guruActiveRows={guruActiveRows}
                                 guruFilterOnly={guruFilterOnly}
-                            />
-                            <ComparativaCellModal
-                                cell={comparativaCell}
-                                setCell={setComparativaCell}
-                                allDraws={allDraws}
-                                comparativaDraws={COMPARATIVA_DRAWS}
                             />
                         </div>
                     ) : (
