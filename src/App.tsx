@@ -4084,7 +4084,7 @@ function getComparativaDraws(allDraws: Draw[]): number[] {
 async function yieldComparativaThread(): Promise<void> {
     // Ceder el hilo principal entre unidades de trabajo para que Firefox siga
     // respondiendo mientras se construye la matriz histórica.
-    await new Promise<void>(resolve => setTimeout(resolve, 12));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
 }
 async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
     const rows: ComparativaRow[] = [];
