@@ -5,6 +5,7 @@ on:
     branches: ["main", "research-core-v1"]
     paths:
       - 'src/**'
+      - 'scripts/generate-comparativa-snapshot.ts'
       - 'index.html'
       - 'assets/**'
       - 'public/**'
