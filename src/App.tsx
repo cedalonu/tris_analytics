@@ -175,12 +175,16 @@ function ComparativaPopoutModal({
                 // cancelar antes de iniciar el siguiente cálculo pesado.
                 await new Promise<void>(resolve => setTimeout(resolve, row.family === 'opt1' || row.family === 'opt2' ? 90 : 0));
                 if (cancelled) return;
-                let candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
-                if ((row.family === 'opt1' || row.family === 'opt2') && !isNext && !isOptDiagonal(row, drawIdx)) {
-                    const sourceDraw = comparativaDraws[row.optIdx ?? -1];
-                    const targetSize = row.family === 'opt1' ? 1 : 2;
-                    candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum).map(d => [d]);
-                }
+                let candidates: number[][];
+                if (row.family === 'opt1' || row.family === 'opt2') {
+                    if (isNext || isOptDiagonal(row, drawIdx)) {
+                        candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
+                    } else {
+                        const sourceDraw = comparativaDraws[row.optIdx ?? -1];
+                        const targetSize = row.family === 'opt1' ? 1 : 2;
+                        candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum, false).map(d => [d]);
+                    }
+                } else candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
                 const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
                 if (byPosition.some(group => group.length > 0)) {
                     prepared.push({ label: row.label, candidates: byPosition });
@@ -364,7 +368,7 @@ const optRowConfigCache = new Map<string, ReturnType<typeof getOptimalSharedMult
 const optRowPredictionCache = new Map<string, number[]>();
 const optHistoryFingerprintCache = new WeakMap<Draw[], string>();
 
-function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number): number[] {
+function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number, allowCompute = true): number[] {
     // Huella del histórico completo: invalida caché incluso si se corrige un
     // resultado antiguo sin cambiar el número de registros ni el último sorteo.
     let historyKey = optHistoryFingerprintCache.get(allDraws);
@@ -393,6 +397,7 @@ function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: n
             }
         }
     } catch {}
+    if (!allowCompute) return [];
 
     const rowDraw = allDraws.find(d => d.num === rowDrawNum);
     if (!rowDraw) return [];
