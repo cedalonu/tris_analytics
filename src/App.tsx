@@ -226,12 +226,25 @@ function ComparativaPopoutModal({
         const prepared: { label: string; candidates: number[][] }[] = [];
         for (const row of filteredRows) {
             try {
-                // Opt. 1/2 ya guardan su predicción de cinco dígitos en optNums.
-                // Leerla directamente evita reconstruir la matriz/celda al abrir
-                // la lupa y garantiza que coincida con los números de la fila.
-                const candidates = (row.family === 'opt1' || row.family === 'opt2')
-                    ? (row.optNums ?? []).slice(0, 5).map(n => n >= 0 && n <= 9 ? [n] : [])
-                    : Array.from({ length: 5 }, (_, pos) => getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates[pos] ?? []);
+                // Opt. 1 y Opt. 2 deben consultar su propia receta para
+                // el sorteo seleccionado. row.optNums es una combinación fija
+                // compartida por la construcción histórica y no sirve para
+                // distinguir el objetivo 1 del objetivo 2 en esta lupa.
+                let candidates: number[][];
+                if (row.family === 'opt1' || row.family === 'opt2') {
+                    const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
+                    const targetSize = row.family === 'opt1' ? 1 : 2;
+                    const prediction = Number.isFinite(originDrawNum)
+                        ? getOptRowPrediction(allDraws, originDrawNum, targetSize, drawNum)
+                        : [];
+                    candidates = Array.from({ length: 5 }, (_, pos) => {
+                        const digit = prediction[pos];
+                        return Number.isInteger(digit) && digit >= 0 && digit <= 9 ? [digit] : [];
+                    });
+                } else {
+                    const cached = getCachedComparativaCellNumbers(row, drawNum, allDraws);
+                    candidates = Array.from({ length: 5 }, (_, pos) => cached.candidates[pos] ?? []);
+                }
                 if (candidates.length === 5 && candidates.some(group => group.length > 0)) {
                     prepared.push({ label: row.label, candidates });
                 }
