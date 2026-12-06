@@ -4214,7 +4214,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?
     for (let i = 0; i < draws.length - 1; i++) {
         await yieldComparativaThread();
         const dNum = draws[i], histIdx = dNum - baseDraw;
-        const optNums = histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_NUMS[histIdx] ? COMPARATIVA_OPT_NUMS[histIdx] : getOptimalPredictiveNumbers(dNum, allDraws, 1);
+        const optNums = histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_NUMS[histIdx] ? COMPARATIVA_OPT_NUMS[histIdx] : await getOptimalPredictiveNumbersAsync(dNum, allDraws, 3);
         const hits = draws.map((targetDNum, j) => {
             if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT_MATRIX[histIdx]?.[j] !== undefined) return COMPARATIVA_OPT_MATRIX[histIdx][j];
             const targetDraw = drawByNum.get(targetDNum);
@@ -4226,7 +4226,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?
     for (let i = 0; i < draws.length - 1; i++) {
         await yieldComparativaThread();
         const dNum = draws[i], histIdx = dNum - baseDraw;
-        const optNums = histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_NUMS[histIdx] ? COMPARATIVA_OPT14_NUMS[histIdx] : getOptimalPredictiveNumbers(dNum, allDraws, 2);
+        const optNums = histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_NUMS[histIdx] ? COMPARATIVA_OPT14_NUMS[histIdx] : await getOptimalPredictiveNumbersAsync(dNum, allDraws, 4);
         const hits = draws.map((targetDNum, j) => {
             if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_OPT14_MATRIX[histIdx]?.[j] !== undefined) return COMPARATIVA_OPT14_MATRIX[histIdx][j];
             const targetDraw = drawByNum.get(targetDNum);
@@ -4611,6 +4611,31 @@ function getOptimalPredictiveNumbers(drawNum: number, allDraws: Draw[], targetSi
     return [0, 1, 2, 3, 4].map(pos =>
         multipoolConsensusForPos(allDraws, drawNum, opt.configs, opt.finalFreqs, activePoolSizes, targetSize, pos).candidates[0] ?? -1
     );
+}
+
+// Variante cooperativa para la Comparativa: divide la optimización por posición
+// y cede el hilo entre posiciones. La versión síncrona se conserva para el resto
+// de la aplicación y ambas mantienen exactamente el mismo criterio de selección.
+async function getOptimalPredictiveNumbersAsync(drawNum: number, allDraws: Draw[], targetSize: number): Promise<number[]> {
+    const rowDraw = allDraws.find(d => d.num === drawNum);
+    if (!rowDraw) return [-1, -1, -1, -1, -1];
+    const activePoolSizes: Record<number, boolean> = { 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true };
+    let best: { configs: Record<number, { pools: Record<string, boolean>; freqs: Record<number, boolean> }>; finalFreqs: Record<number, boolean>; positionsCorrect: number; totalDigits: number } | null = null;
+    for (let pos = 0; pos < 5; pos++) {
+        await yieldComparativaThread();
+        const opt = getOptimalMultipoolConfig(allDraws, rowDraw, targetSize, null, [], pos);
+        const perPos = [0, 1, 2, 3, 4].map(pp =>
+            multipoolConsensusForPos(allDraws, drawNum, opt.configs, opt.finalFreqs, activePoolSizes, targetSize, pp));
+        const pred = perPos.map(pp => pp.candidates[0] ?? -1);
+        const pc = positionsCorrect(pred, rowDraw);
+        const totalDigits = perPos.reduce((acc, pp) => acc + pp.candidates.length, 0);
+        if (!best || pc > best.positionsCorrect || (pc === best.positionsCorrect && totalDigits < best.totalDigits)) {
+            best = { configs: opt.configs, finalFreqs: opt.finalFreqs, positionsCorrect: pc, totalDigits };
+        }
+    }
+    const chosen = best!;
+    return [0, 1, 2, 3, 4].map(pos =>
+        multipoolConsensusForPos(allDraws, drawNum, chosen.configs, chosen.finalFreqs, activePoolSizes, targetSize, pos).candidates[0] ?? -1);
 }
 const guruScoreCache = new WeakMap<Draw[], Map<string, number>>();
 function getGuruScore(r: ComparativaRow, allDraws: Draw[], draws: number[]): number {
