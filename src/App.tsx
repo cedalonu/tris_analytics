@@ -4173,11 +4173,12 @@ async function yieldComparativaThread(): Promise<void> {
 async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
     const rows: ComparativaRow[] = [];
     const publishProgress = () => {
-        // Publicar solo el bloque inicial. Las actualizaciones intermedias
-        // provocaban renders repetidos de una matriz de miles de celdas mientras
-        // seguían ejecutándose los cálculos históricos. El resultado completo
-        // se publica una sola vez al terminar.
-        if (onProgress && rows.length === 6) onProgress([...rows]);
+        // Publicar el primer bloque útil y después avances espaciados.
+        // Evita dejar la Comparativa sin respuesta durante el cálculo completo,
+        // sin provocar un render por cada fila de la matriz.
+        if (onProgress && (rows.length === 6 || rows.length === 12 || rows.length % 30 === 0)) {
+            onProgress([...rows]);
+        }
     };
     const drawByNum = new Map<number, Draw>(allDraws.map(draw => [draw.num, draw]));
     const baseDraw = 36938;
