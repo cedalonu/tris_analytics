@@ -233,7 +233,7 @@ function ComparativaPopoutModal({
                 let candidates: number[][];
                 if (row.family === 'opt1' || row.family === 'opt2') {
                     const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
-                    const targetSize = row.family === 'opt1' ? 1 : 2;
+                    const targetSize = row.family === 'opt1' ? 3 : 4;
                     const prediction = Number.isFinite(originDrawNum)
                         ? getOptRowPrediction(allDraws, originDrawNum, targetSize, drawNum)
                         : [];
@@ -431,9 +431,10 @@ function getCachedComparativaCellNumbers(row: ComparativaRow, drawNum: number, a
 // tamaño objetivo y versión del histórico; la predicción final añade el sorteo destino.
 const optRowConfigCache = new Map<string, ReturnType<typeof getOptimalSharedMultipoolConfig>>();
 const optRowPredictionCache = new Map<string, number[]>();
+const optRowCandidatesCache = new Map<string, number[][]>();
 const optHistoryFingerprintCache = new WeakMap<Draw[], string>();
 
-function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number, allowCompute = true): number[] {
+function getOptRowCandidates(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number, allowCompute = true): number[][] {
     // Huella del histórico completo: invalida caché incluso si se corrige un
     // resultado antiguo sin cambiar el número de registros ni el último sorteo.
     let historyKey = optHistoryFingerprintCache.get(allDraws);
@@ -448,17 +449,17 @@ function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: n
         optHistoryFingerprintCache.set(allDraws, historyKey);
     }
     const predictionKey = `${historyKey}:${rowDrawNum}:${targetSize}:${drawNum}`;
-    const cachedPrediction = optRowPredictionCache.get(predictionKey);
-    if (cachedPrediction) return [...cachedPrediction];
+    const cachedCandidates = optRowCandidatesCache.get(predictionKey);
+    if (cachedCandidates) return cachedCandidates.map(group => [...group]);
     // Recuperar predicciones congeladas entre sesiones: el popout nunca debe
     // reconstruir una receta Opt. si ya fue calculada para este histórico.
     try {
-        const persisted = localStorage.getItem(`tris_opt_cell_v1:${predictionKey}`);
+        const persisted = localStorage.getItem(`tris_opt_candidates_v2:${predictionKey}`);
         if (persisted) {
             const parsed = JSON.parse(persisted);
-            if (Array.isArray(parsed) && parsed.length === 5 && parsed.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 9)) {
-                optRowPredictionCache.set(predictionKey, parsed);
-                return [...parsed];
+            if (Array.isArray(parsed) && parsed.length === 5 && parsed.every((group: any) => Array.isArray(group) && group.length <= targetSize && group.every((n: any) => Number.isInteger(n) && n >= 0 && n <= 9))) {
+                optRowCandidatesCache.set(predictionKey, parsed);
+                return parsed.map((group: number[]) => [...group]);
             }
         }
     } catch {}
@@ -476,11 +477,15 @@ function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: n
     }
     const activePoolSizes: Record<number, boolean> = { 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true };
     const perPos = [0, 1, 2, 3, 4].map(pos => multipoolConsensusForPos(allDraws, drawNum, opt!.configs, opt!.finalFreqs, activePoolSizes, targetSize, pos));
-    const prediction = perPos.map(pp => pp.candidates[0] ?? -1);
-    optRowPredictionCache.set(predictionKey, prediction);
-    try { localStorage.setItem(`tris_opt_cell_v1:${predictionKey}`, JSON.stringify(prediction)); } catch {}
-    if (optRowPredictionCache.size > 500) optRowPredictionCache.delete(optRowPredictionCache.keys().next().value!);
-    return [...prediction];
+    const candidates = perPos.map(pp => [...pp.candidates]);
+    optRowCandidatesCache.set(predictionKey, candidates);
+    try { localStorage.setItem(`tris_opt_candidates_v2:${predictionKey}`, JSON.stringify(candidates)); } catch {}
+    if (optRowCandidatesCache.size > 500) optRowCandidatesCache.delete(optRowCandidatesCache.keys().next().value!);
+    return candidates.map(group => [...group]);
+}
+
+function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number, allowCompute = true): number[] {
+    return getOptRowCandidates(allDraws, rowDrawNum, targetSize, drawNum, allowCompute).map(group => group[0] ?? -1);
 }
 
 // Modal de una celda de la Comparativa: muestra los números de esa
@@ -497,7 +502,7 @@ function ComparativaCellModal({
     allDraws: Draw[];
     comparativaDraws: number[];
 }) {
-    const [optPred, setOptPred] = useState<number[] | null>(null);
+    const [optPred, setOptPred] = useState<number[][] | null>(null);
     const [optComputing, setOptComputing] = useState(false);
     const [geminiPred, setGeminiPred] = useState<{ drawNum: number; label: string; pred5: number[]; candidates: number[][] } | null>(null);
     const [geminiComputing, setGeminiComputing] = useState(false);
@@ -505,7 +510,7 @@ function ComparativaCellModal({
     const row = cell ? cell.row : null;
     const drawNum = cell ? cell.drawNum : null;
     const isOptRow = !!row && (row.family === 'opt1' || row.family === 'opt2');
-    const optTarget = row && row.family === 'opt1' ? 1 : row && row.family === 'opt2' ? 2 : null;
+    const optTarget = row && row.family === 'opt1' ? 3 : row && row.family === 'opt2' ? 4 : null;
     const drawIdx = drawNum !== null ? comparativaDraws.indexOf(drawNum) : -1;
     const isNext = drawIdx === comparativaDraws.length - 1 || (drawNum !== null && !allDraws.some(d => d.num === drawNum));
     const isDiag = !!row && row.optIdx !== undefined && drawIdx === row.optIdx;
@@ -515,10 +520,12 @@ function ComparativaCellModal({
         // generada desde su sorteo de origen. La matriz compara esa misma
         // combinación contra cada sorteo destino; la celda no debe recalcularla.
         if (!cell || !isOptRow) { setOptComputing(false); return; }
-        const frozen = cell.row.optNums ?? [];
-        setOptPred(frozen.length === 5 ? [...frozen] : []);
+        const originDrawNum = cell.row.optIdx !== undefined ? comparativaDraws[cell.row.optIdx] : NaN;
+        const targetSize = cell.row.family === 'opt1' ? 3 : 4;
+        const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum!) : [];
+        setOptPred(groups.length === 5 ? groups : [[], [], [], [], []]);
         setOptComputing(false);
-    }, [cell]);
+    }, [cell, allDraws, comparativaDraws]);
     useEffect(() => {
         setGeminiPred(null);
         setGeminiError(null);
@@ -546,8 +553,8 @@ function ComparativaCellModal({
     // cargando); resto de filas = getComparativaCellNumbers.
     const base = getComparativaCellNumbers(row, drawNum, allDraws);
     const hasGeminiPrediction = row.family === 'gemini' && geminiPred?.drawNum === drawNum && geminiPred.label === row.label;
-    const pred5 = isOptRow && !isDiag && !isNext ? (optPred?.length === 5 ? optPred : []) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
-    const candidates = isOptRow && !isDiag && !isNext ? (optPred?.length === 5 ? optPred.map(d => [d]) : [[], [], [], [], []]) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
+    const pred5 = isOptRow ? (optPred?.length === 5 ? optPred.map(group => group[0] ?? -1) : []) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
+    const candidates = isOptRow ? (optPred?.length === 5 ? optPred : [[], [], [], [], []]) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
     const perPosHit = draw ? candidates.map((cands, pos) => cands.includes(draw.digits[pos])) : [];
     const totalHits = perPosHit.filter(Boolean).length;
     const mods = draw && pred5.length === 5 ? modalityHits(pred5, draw) : null;
@@ -4367,7 +4374,7 @@ function getComparativaRowSet(row: ComparativaRow, drawNum: number, allDraws: Dr
         const originMatch = row.label.match(/^Opt\\.\\s*[12]\\s*#(\\d+)/);
         const originDrawNum = originMatch ? Number(originMatch[1]) : NaN;
         if (Number.isFinite(originDrawNum)) {
-            return getOptRowPrediction(allDraws, originDrawNum, row.family === 'opt1' ? 1 : 2, drawNum);
+            return getOptRowPrediction(allDraws, originDrawNum, row.family === 'opt1' ? 3 : 4, drawNum);
         }
         return [];
     }
@@ -7673,7 +7680,7 @@ ${breakdownRows30.slice(20).join('\n')}
         const runNext = () => {
             if (cancelled || cursor >= tasks.length) return;
             const task = tasks[cursor++];
-            try { getOptRowPrediction(allDraws, COMPARATIVA_DRAWS[task.row.optIdx ?? -1], task.row.family === 'opt1' ? 1 : 2, task.drawNum); } catch (error) {
+            try { getOptRowPrediction(allDraws, COMPARATIVA_DRAWS[task.row.optIdx ?? -1], task.row.family === 'opt1' ? 3 : 4, task.drawNum); } catch (error) {
                 console.warn('No se pudo precalcular celda Opt.:', task.row.label, task.drawNum, error);
             }
             // Cede tiempo real al navegador entre tareas: 0 ms mantiene una
