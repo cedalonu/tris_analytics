@@ -7711,7 +7711,21 @@ ${breakdownRows30.slice(20).join('\n')}
                         }
                     }
                 } catch { /* fallback a snapshot local del mismo corte */ }
-                return getCachedComparativaRows(expectedDraws, allDraws);
+                // Nunca reconstruir toda la matriz en el hilo del navegador como
+                // fallback: solo aceptar una copia local ya congelada.
+                const storageKey = `${COMPARATIVA_PERSIST_KEY}:${getComparativaHistoryKey(allDraws)}:${expectedDraws.join(',')}`;
+                try {
+                    const saved = localStorage.getItem(storageKey);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length > 0
+                            && parsed.every((row: any) => row && typeof row.label === 'string'
+                                && Array.isArray(row.hits) && row.hits.length === expectedDraws.length)) {
+                            return parsed as ComparativaRow[];
+                        }
+                    }
+                } catch { /* no hay copia local válida */ }
+                throw new Error('No se encontró una Comparativa congelada para este histórico.');
             };
             void loadRows().then(rows => {
                 if (cancelled) return;
