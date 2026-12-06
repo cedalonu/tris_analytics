@@ -156,31 +156,33 @@ function ComparativaPopoutModal({
         }
         const drawNum = comparativaPopout;
         const drawIdx = comparativaDraws.indexOf(drawNum);
-        const targetDraw = allDraws.find(d => d.num === drawNum) ?? null;
-        const isNext = drawIdx === comparativaDraws.length - 1 || !targetDraw;
         const filteredRows = comparativaRows.filter(row => {
             const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
                 ? guruActiveRows[row.label] === true
                 : row.family === comparativaFilter);
             return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
         });
-        // La lupa solo lee memoria/localStorage: no usa timers, no reconstruye
-        // configuraciones Opt. y publica todas las filas en un solo render.
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
         const prepared: { label: string; candidates: number[][] }[] = [];
+        const optTasks: ComparativaRow[] = [];
+        // Publicar de inmediato las familias normales y la diagonal Opt.
+        // Las celdas Opt. fuera de diagonal se calculan bajo demanda, por
+        // turnos pequeños, para que la lupa nunca dependa de un precálculo
+        // que quizá todavía no terminó ni congele la apertura del popout.
         for (const row of filteredRows) {
             try {
-                let candidates: number[][];
                 if (row.family === 'opt1' || row.family === 'opt2') {
-                    if (isNext || isOptDiagonal(row, drawIdx)) {
-                        candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
+                    if (isOptDiagonal(row, drawIdx)) {
+                        const diagonal = row.optNums ?? [];
+                        const candidates = diagonal.map(d => [d]);
+                        if (candidates.some(group => group.length)) prepared.push({ label: row.label, candidates });
                     } else {
-                        const sourceDraw = comparativaDraws[row.optIdx ?? -1];
-                        const targetSize = row.family === 'opt1' ? 1 : 2;
-                        candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum, false).map(d => [d]);
+                        optTasks.push(row);
                     }
-                } else {
-                    candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
+                    continue;
                 }
+                const candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
                 const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
                 if (byPosition.some(group => group.length > 0)) prepared.push({ label: row.label, candidates: byPosition });
             } catch (error) {
@@ -188,7 +190,35 @@ function ComparativaPopoutModal({
             }
         }
         setRowNumbers(prepared);
-        setLoadingRows(false);
+        setLoadingRows(optTasks.length > 0);
+        let cursor = 0;
+        const runNextOpt = () => {
+            if (cancelled) return;
+            if (cursor >= optTasks.length) {
+                setLoadingRows(false);
+                return;
+            }
+            const row = optTasks[cursor++];
+            try {
+                const sourceDraw = comparativaDraws[row.optIdx ?? -1];
+                const targetSize = row.family === 'opt1' ? 1 : 2;
+                if (sourceDraw !== undefined) {
+                    const prediction = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum, true);
+                    const candidates = prediction.map(d => [d]);
+                    if (candidates.some(group => group.length > 0)) {
+                        setRowNumbers(prev => [...prev.filter(item => item.label !== row.label), { label: row.label, candidates }]);
+                    }
+                }
+            } catch (error) {
+                console.warn('No se pudo calcular la predicción Opt. para la lupa:', row.label, error);
+            }
+            timer = setTimeout(runNextOpt, 35);
+        };
+        if (optTasks.length) timer = setTimeout(runNextOpt, 0);
+        return () => {
+            cancelled = true;
+            if (timer) clearTimeout(timer);
+        };
     }, [comparativaPopout, comparativaRows, comparativaFilter, guruActiveRows, guruFilterOnly, allDraws, comparativaDraws]);
 
     if (comparativaPopout === null) return null;
