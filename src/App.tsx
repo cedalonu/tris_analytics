@@ -170,9 +170,10 @@ function ComparativaPopoutModal({
         const prepareRows = async () => {
             const prepared: { label: string; candidates: number[][] }[] = [];
             for (const row of filteredRows) {
-                // Ceder el hilo entre métodos. Las filas Opt. son las más costosas;
-                // su configuración se conserva en caché para aperturas posteriores.
-                await yieldComparativaThread();
+                // Dar prioridad al primer pintado de la lupa. Cada fila Opt. se
+                // difiere para que el navegador procese scroll/cierre y pueda
+                // cancelar antes de iniciar el siguiente cálculo pesado.
+                await new Promise<void>(resolve => setTimeout(resolve, row.family === 'opt1' || row.family === 'opt2' ? 90 : 0));
                 if (cancelled) return;
                 let candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
                 if ((row.family === 'opt1' || row.family === 'opt2') && !isNext && !isOptDiagonal(row, drawIdx)) {
@@ -183,9 +184,9 @@ function ComparativaPopoutModal({
                 const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
                 if (byPosition.some(group => group.length > 0)) {
                     prepared.push({ label: row.label, candidates: byPosition });
-                    // Agrupar actualizaciones para evitar redibujar toda la lupa
-                    // por cada método cuando Guru contiene muchas filas.
-                    if (prepared.length % 6 === 0) setRowNumbers([...prepared]);
+                    // Publicar progreso tras cada fila Opt. para conservar
+                    // capacidad de respuesta y permitir cierre/cancelación.
+                    if (row.family === 'opt1' || row.family === 'opt2' || prepared.length % 6 === 0) setRowNumbers([...prepared]);
                 }
             }
             if (!cancelled) {
