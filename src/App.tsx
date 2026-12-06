@@ -551,7 +551,13 @@ function ComparativaCellModal({
     const draw = allDraws.find(d => d.num === drawNum);
     // Predicción de la celda: Opt. fuera de diagonal = recomputada (o
     // cargando); resto de filas = getComparativaCellNumbers.
-    const base = getComparativaCellNumbers(row, drawNum, allDraws);
+    // No calcular una segunda predicción al abrir Opt. 1/2: su detalle ya usa
+    // optPred, y esta llamada redundante reconstruía el motor completo en cada
+    // render, bloqueando la apertura de la celda. Para las demás filas, reutilizar
+    // la caché por celda.
+    const base = isOptRow
+        ? { pred5: [] as number[], candidates: [[], [], [], [], []] as number[][] }
+        : getCachedComparativaCellNumbers(row, drawNum, allDraws);
     const hasGeminiPrediction = row.family === 'gemini' && geminiPred?.drawNum === drawNum && geminiPred.label === row.label;
     const pred5 = isOptRow ? (optPred?.length === 5 ? optPred.map(group => group[0] ?? -1) : []) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
     const candidates = isOptRow ? (optPred?.length === 5 ? optPred : [[], [], [], [], []]) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
