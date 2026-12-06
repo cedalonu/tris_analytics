@@ -4084,7 +4084,7 @@ function getComparativaDraws(allDraws: Draw[]): number[] {
 async function yieldComparativaThread(): Promise<void> {
     // Ceder el hilo principal entre unidades de trabajo para que Firefox siga
     // respondiendo mientras se construye la matriz histórica.
-    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await new Promise<void>(resolve => setTimeout(resolve, 12));
 }
 async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
     const rows: ComparativaRow[] = [];
@@ -7576,7 +7576,7 @@ ${breakdownRows30.slice(20).join('\n')}
     useEffect(() => {
         // Nunca competir con la interacción: al abrir cualquier popout se
         // suspende la reconstrucción Opt. histórica. El popout solo lee caché.
-        if (comparativaPopout !== null || comparativaCell !== null) return;
+        if (activeTab === 'comparativa' || comparativaPopout !== null || comparativaCell !== null) return;
         if (!allDraws.length || !baseComparativaRows.length || !COMPARATIVA_DRAWS.length) return;
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -7595,7 +7595,7 @@ ${breakdownRows30.slice(20).join('\n')}
         };
         timer = setTimeout(runNext, 35);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, comparativaPopout, comparativaCell]);
+    }, [allDraws, baseComparativaRows, COMPARATIVA_DRAWS, comparativaPopout, comparativaCell, activeTab]);
     const allComparativaRows = useMemo(() => baseComparativaRows.map(row => {
         if (row.family !== 'gemini') return row;
         const nextDrawNum = COMPARATIVA_DRAWS[COMPARATIVA_DRAWS.length - 1];
