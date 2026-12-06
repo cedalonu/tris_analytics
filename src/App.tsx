@@ -146,29 +146,57 @@ function ComparativaPopoutModal({
     guruActiveRows: Record<string, boolean>;
     guruFilterOnly: boolean;
 }) {
+    const [rowNumbers, setRowNumbers] = useState<{ label: string; candidates: number[][] }[]>([]);
+    const [loadingRows, setLoadingRows] = useState(false);
+    useEffect(() => {
+        if (comparativaPopout === null) {
+            setRowNumbers([]);
+            setLoadingRows(false);
+            return;
+        }
+        let cancelled = false;
+        const drawNum = comparativaPopout;
+        const drawIdx = comparativaDraws.indexOf(drawNum);
+        const targetDraw = allDraws.find(d => d.num === drawNum) ?? null;
+        const isNext = drawIdx === comparativaDraws.length - 1 || !targetDraw;
+        const filteredRows = comparativaRows.filter(row => {
+            const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
+                ? guruActiveRows[row.label] === true
+                : row.family === comparativaFilter);
+            return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
+        });
+        setRowNumbers([]);
+        setLoadingRows(filteredRows.length > 0);
+        const prepareRows = async () => {
+            const prepared: { label: string; candidates: number[][] }[] = [];
+            for (const row of filteredRows) {
+                // Ceder el hilo entre métodos. Las filas Opt. son las más costosas;
+                // su configuración se conserva en caché para aperturas posteriores.
+                await yieldComparativaThread();
+                if (cancelled) return;
+                let candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
+                if ((row.family === 'opt1' || row.family === 'opt2') && !isNext && !isOptDiagonal(row, drawIdx)) {
+                    const sourceDraw = comparativaDraws[row.optIdx ?? -1];
+                    const targetSize = row.family === 'opt1' ? 1 : 2;
+                    candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum).map(d => [d]);
+                }
+                const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
+                if (byPosition.some(group => group.length > 0)) {
+                    prepared.push({ label: row.label, candidates: byPosition });
+                    setRowNumbers([...prepared]);
+                }
+            }
+            if (!cancelled) setLoadingRows(false);
+        };
+        void prepareRows();
+        return () => { cancelled = true; };
+    }, [comparativaPopout, comparativaRows, comparativaFilter, guruActiveRows, guruFilterOnly, allDraws, comparativaDraws]);
+
     if (comparativaPopout === null) return null;
     const drawNum = comparativaPopout;
     const drawIdx = comparativaDraws.indexOf(drawNum);
     const targetDraw = allDraws.find(d => d.num === drawNum) ?? null;
     const isNext = drawIdx === comparativaDraws.length - 1 || !targetDraw;
-    const filteredRows = comparativaRows.filter(row => {
-        const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
-            ? guruActiveRows[row.label] === true
-            : row.family === comparativaFilter);
-        return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
-    });
-    const rowNumbers = filteredRows.map(row => {
-        let candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
-        if ((row.family === 'opt1' || row.family === 'opt2') && !isNext && !isOptDiagonal(row, drawIdx)) {
-            const sourceDraw = comparativaDraws[row.optIdx ?? -1];
-            const targetSize = row.family === 'opt1' ? 1 : 2;
-            candidates = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum).map(d => [d]);
-        }
-        // Mantener las cinco posiciones: nunca comprimir grupos vacíos,
-        // porque desplazaría los dígitos a una posición incorrecta.
-        const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
-        return { label: row.label, candidates: byPosition };
-    }).filter(row => row.candidates.some(group => group.length > 0));
     // Frecuencia = número de métodos incluidos en el filtro activo que proponen
     // cada dígito en cada posición. No se consulta ningún ranking externo.
     const positionFrequencies = Array.from({ length: 5 }, (_, pos) => {
@@ -184,7 +212,7 @@ function ComparativaPopoutModal({
                 <div className="p-3 bg-[#1a1a1a] border-b border-[#2a2a2a] flex justify-between items-center">
                     <div>
                         <div className="text-[12px] font-black text-[#ffeb3b]">Sorteo #{drawNum} — Números del filtro</div>
-                        <div className="text-[9px] text-[#888]">{isNext ? 'Próximo sorteo · predicciones disponibles' : 'Solo números generados por los métodos actualmente filtrados'} · {rowNumbers.length} métodos con datos</div>
+                        <div className="text-[9px] text-[#888]">{isNext ? 'Próximo sorteo · predicciones disponibles' : 'Solo números generados por los métodos actualmente filtrados'} · {rowNumbers.length} métodos con datos{loadingRows ? ' · preparando…' : ''}</div>
                     </div>
                     <button onClick={() => setComparativaPopout(null)} className="bg-[#2a2a2a] border border-[#555] text-white rounded-full w-7 h-7 flex items-center justify-center cursor-pointer hover:bg-[#333]">×</button>
                 </div>
