@@ -4086,8 +4086,13 @@ async function yieldComparativaThread(): Promise<void> {
     // respondiendo mientras se construye la matriz histórica.
     await new Promise<void>(resolve => setTimeout(resolve, 0));
 }
-async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<ComparativaRow[]> {
+async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
     const rows: ComparativaRow[] = [];
+    const publishProgress = () => {
+        // Publicar la matriz por bloques para que Comparativa muestre filas
+        // utilizables mientras termina el precálculo, sin renderizar por celda.
+        if (onProgress && (rows.length === 6 || rows.length % 15 === 0)) onProgress([...rows]);
+    };
     const drawByNum = new Map<number, Draw>(allDraws.map(draw => [draw.num, draw]));
     const baseDraw = 36938;
     for (let r = 0; r < 6; r++) {
@@ -4117,6 +4122,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
     };
     g(2, 'Gemini 1', 5); g(4, 'Gemini 2', 10); g(6, 'Gemini 3', 15);
     g(3, 'Gemini 1′', 13.9); g(5, 'Gemini 2′', 25.0); g(7, 'Gemini 3′', 34.0);
+    publishProgress();
 
     for (let i = 0; i < draws.length - 1; i++) {
         await yieldComparativaThread();
@@ -4128,6 +4134,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
             return targetDraw ? positionsCorrect(optNums, targetDraw) : 0;
         });
         rows.push({ label: `Opt. 1 #${dNum}`, hits, avgNums: optNums.length, family: 'opt1', optIdx: i, optNums });
+        publishProgress();
     }
     for (let i = 0; i < draws.length - 1; i++) {
         await yieldComparativaThread();
@@ -4139,6 +4146,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
             return targetDraw ? positionsCorrect(optNums, targetDraw) : 0;
         });
         rows.push({ label: `Opt. 2 #${dNum}`, hits, avgNums: optNums.length, family: 'opt2', optIdx: i, optNums });
+        publishProgress();
     }
     const poolPredictionsCache = new Map<string, PoolResult[]>();
     for (const pool of COMPARATIVA_POOLS) {
@@ -4163,6 +4171,7 @@ async function getComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
                 hits.push(positionsCorrect(top1, drawObj));
             }
             rows.push({ label: `pool${pool}#${sz}`, hits, avgNums: sz, family: 'pools' });
+            publishProgress();
         }
     }
     return rows;
@@ -4192,7 +4201,7 @@ function getComparativaHistoryKey(allDraws: Draw[]): string {
     }
     return `${allDraws.length}:${hash >>> 0}`;
 }
-function getCachedComparativaRows(draws: number[], allDraws: Draw[]): Promise<ComparativaRow[]> {
+function getCachedComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
     const key = `${getComparativaHistoryKey(allDraws)}:${draws.join(',')}`;
     const storageKey = `${COMPARATIVA_PERSIST_KEY}:${key}`;
     const found = comparativaRowsByHistoryCache.get(key);
@@ -4202,13 +4211,14 @@ function getCachedComparativaRows(draws: number[], allDraws: Draw[]): Promise<Co
         if (saved) {
             const parsed = JSON.parse(saved);
             if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(row => row && typeof row.label === 'string' && Array.isArray(row.hits))) {
+                onProgress?.(parsed as ComparativaRow[]);
                 const ready = Promise.resolve(parsed as ComparativaRow[]);
                 comparativaRowsByHistoryCache.set(key, ready);
                 return ready;
             }
         }
     } catch {}
-    const task = getComparativaRows(draws, allDraws).then(rows => {
+    const task = getComparativaRows(draws, allDraws, onProgress).then(rows => {
         const dynamicGeminiReady = draws.filter(n => n > 36967).every(n => !!getCachedGeminiGroups(allDraws, n));
         if (dynamicGeminiReady) {
             try { localStorage.setItem(storageKey, JSON.stringify(rows)); } catch {}
@@ -7544,7 +7554,10 @@ ${breakdownRows30.slice(20).join('\n')}
         setComparativaRowsLoading(true);
         // Permitir que el panel y su indicador aparezcan antes del cálculo histórico.
         const timer = setTimeout(() => {
-            void getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws).then(rows => {
+            void getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws, partialRows => {
+                if (cancelled) return;
+                React.startTransition(() => setBaseComparativaRows(partialRows));
+            }).then(rows => {
                 if (cancelled) return;
                 React.startTransition(() => {
                     setBaseComparativaRows(rows);
