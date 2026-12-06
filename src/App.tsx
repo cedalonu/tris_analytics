@@ -155,70 +155,30 @@ function ComparativaPopoutModal({
             return;
         }
         const drawNum = comparativaPopout;
-        const drawIdx = comparativaDraws.indexOf(drawNum);
         const filteredRows = comparativaRows.filter(row => {
             const familyMatch = comparativaFilter === 'all' || (comparativaFilter === 'guru'
                 ? guruActiveRows[row.label] === true
                 : row.family === comparativaFilter);
             return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
         });
-        let cancelled = false;
-        let timer: ReturnType<typeof setTimeout> | undefined;
+        // La lupa debe reflejar exactamente los números que definen cada fila
+        // de la matriz. En Opt. 1/2 la predicción es fija por fila (cinco
+        // posiciones), y se evalúa contra cada sorteo; no se vuelve a optimizar
+        // por cada columna ni se depende de la caché de celdas.
         const prepared: { label: string; candidates: number[][] }[] = [];
-        const optTasks: ComparativaRow[] = [];
-        // Publicar de inmediato las familias normales y la diagonal Opt.
-        // Las celdas Opt. fuera de diagonal se calculan bajo demanda, por
-        // turnos pequeños, para que la lupa nunca dependa de un precálculo
-        // que quizá todavía no terminó ni congele la apertura del popout.
         for (const row of filteredRows) {
             try {
-                if (row.family === 'opt1' || row.family === 'opt2') {
-                    if (isOptDiagonal(row, drawIdx)) {
-                        const diagonal = row.optNums ?? [];
-                        const candidates = diagonal.map(d => [d]);
-                        if (candidates.some(group => group.length)) prepared.push({ label: row.label, candidates });
-                    } else {
-                        optTasks.push(row);
-                    }
-                    continue;
+                const result = getCachedComparativaCellNumbers(row, drawNum, allDraws);
+                const candidates = Array.from({ length: 5 }, (_, pos) => result.candidates[pos] ?? []);
+                if (candidates.some(group => group.length > 0)) {
+                    prepared.push({ label: row.label, candidates });
                 }
-                const candidates = getCachedComparativaCellNumbers(row, drawNum, allDraws).candidates;
-                const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
-                if (byPosition.some(group => group.length > 0)) prepared.push({ label: row.label, candidates: byPosition });
             } catch (error) {
-                console.warn('No se pudo leer una predicción congelada en la lupa:', row.label, error);
+                console.warn('No se pudieron leer los números de la lupa:', row.label, error);
             }
         }
         setRowNumbers(prepared);
-        setLoadingRows(optTasks.length > 0);
-        let cursor = 0;
-        const runNextOpt = () => {
-            if (cancelled) return;
-            if (cursor >= optTasks.length) {
-                setLoadingRows(false);
-                return;
-            }
-            const row = optTasks[cursor++];
-            try {
-                const sourceDraw = comparativaDraws[row.optIdx ?? -1];
-                const targetSize = row.family === 'opt1' ? 1 : 2;
-                if (sourceDraw !== undefined) {
-                    const prediction = getOptRowPrediction(allDraws, sourceDraw, targetSize, drawNum, true);
-                    const candidates = prediction.map(d => [d]);
-                    if (candidates.some(group => group.length > 0)) {
-                        setRowNumbers(prev => [...prev.filter(item => item.label !== row.label), { label: row.label, candidates }]);
-                    }
-                }
-            } catch (error) {
-                console.warn('No se pudo calcular la predicción Opt. para la lupa:', row.label, error);
-            }
-            timer = setTimeout(runNextOpt, 35);
-        };
-        if (optTasks.length) timer = setTimeout(runNextOpt, 0);
-        return () => {
-            cancelled = true;
-            if (timer) clearTimeout(timer);
-        };
+        setLoadingRows(false);
     }, [comparativaPopout, comparativaRows, comparativaFilter, guruActiveRows, guruFilterOnly, allDraws, comparativaDraws]);
 
     if (comparativaPopout === null) return null;
