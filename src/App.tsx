@@ -446,19 +446,14 @@ function ComparativaCellModal({
     const isDiag = !!row && row.optIdx !== undefined && drawIdx === row.optIdx;
     useEffect(() => {
         setOptPred(null);
-        // La diagonal usa row.optNums (instantáneo, verificado = matriz);
-        // el próximo sorteo también. Solo las celdas Opt. fuera de la
-        // diagonal necesitan recomputar la configuración óptima (~1 s).
+        // El popout es estrictamente de lectura: solo consulta la predicción
+        // Opt. congelada. Nunca ejecuta getOptimalSharedMultipoolConfig aquí.
         if (!cell || !isOptRow || optTarget === null || isDiag || isNext) { setOptComputing(false); return; }
-        setOptComputing(true);
-        const t = setTimeout(() => {
-            const rowDrawNum = comparativaDraws[cell.row.optIdx ?? -1];
-            const p = getOptRowPrediction(allDraws, rowDrawNum, optTarget, cell.drawNum);
-            setOptPred(p);
-            setOptComputing(false);
-        }, 30);
-        return () => clearTimeout(t);
-    }, [cell]);
+        const rowDrawNum = comparativaDraws[cell.row.optIdx ?? -1];
+        const stored = getOptRowPrediction(allDraws, rowDrawNum, optTarget, cell.drawNum, false);
+        setOptPred(stored.length === 5 ? stored : []);
+        setOptComputing(false);
+    }, [cell, allDraws, comparativaDraws]);
     useEffect(() => {
         setGeminiPred(null);
         setGeminiError(null);
@@ -486,8 +481,8 @@ function ComparativaCellModal({
     // cargando); resto de filas = getComparativaCellNumbers.
     const base = getComparativaCellNumbers(row, drawNum, allDraws);
     const hasGeminiPrediction = row.family === 'gemini' && geminiPred?.drawNum === drawNum && geminiPred.label === row.label;
-    const pred5 = isOptRow && !isDiag && !isNext ? (optPred ?? base.pred5) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
-    const candidates = isOptRow && !isDiag && !isNext ? (optPred ? optPred.map(d => [d]) : base.candidates) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
+    const pred5 = isOptRow && !isDiag && !isNext ? (optPred?.length === 5 ? optPred : []) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
+    const candidates = isOptRow && !isDiag && !isNext ? (optPred?.length === 5 ? optPred.map(d => [d]) : [[], [], [], [], []]) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
     const perPosHit = draw ? candidates.map((cands, pos) => cands.includes(draw.digits[pos])) : [];
     const totalHits = perPosHit.filter(Boolean).length;
     const mods = draw && pred5.length === 5 ? modalityHits(pred5, draw) : null;
@@ -527,8 +522,11 @@ function ComparativaCellModal({
                     )}
                     <div>
                         <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Candidatos por posición{isNext ? ' (predicción)' : ''}{optComputing ? ' · referencia provisional mientras se calcula la configuración óptima' : ''}</div>
-                        {optComputing && (
-                            <div className="text-[10px] font-bold text-[#00e5ff] mb-2">⏳ Actualizando esta fila; se muestran los datos de referencia sin ocultar el detalle…</div>
+                        {isOptRow && !isDiag && !isNext && optPred === null && (
+                            <div className="text-[10px] font-bold text-[#00e5ff] mb-2">Consultando predicción Opt. congelada…</div>
+                        )}
+                        {isOptRow && !isDiag && !isNext && optPred !== null && optPred.length !== 5 && (
+                            <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">Esta predicción Opt. todavía no está precalculada. El popout no iniciará una optimización histórica.</div>
                         )}
                         {row.family === 'gemini' && geminiComputing && <div className="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 text-[10px] text-cyan-200">Entrenando Gemini con el historial anterior al sorteo #{drawNum}. La predicción se calcula de forma individual, sin usar el resultado de ese sorteo.</div>}
                         {row.family === 'gemini' && geminiError && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">{geminiError}</div>}
