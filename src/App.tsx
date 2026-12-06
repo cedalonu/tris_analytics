@@ -502,11 +502,9 @@ function ComparativaCellModal({
     allDraws: Draw[];
     comparativaDraws: number[];
 }) {
-    const [optPred, setOptPred] = useState<number[][] | null>(null);
-    const [optComputing, setOptComputing] = useState(false);
-    const [geminiPred, setGeminiPred] = useState<{ drawNum: number; label: string; pred5: number[]; candidates: number[][] } | null>(null);
-    const [geminiComputing, setGeminiComputing] = useState(false);
-    const [geminiError, setGeminiError] = useState<string | null>(null);
+    const [detailData, setDetailData] = useState<{ key: string; pred5: number[]; candidates: number[][] } | null>(null);
+    const [detailLoading, setDetailLoading] = useState(false);
+    const [detailError, setDetailError] = useState<string | null>(null);
     const row = cell ? cell.row : null;
     const drawNum = cell ? cell.drawNum : null;
     const isOptRow = !!row && (row.family === 'opt1' || row.family === 'opt2');
@@ -514,53 +512,45 @@ function ComparativaCellModal({
     const drawIdx = drawNum !== null ? comparativaDraws.indexOf(drawNum) : -1;
     const isNext = drawIdx === comparativaDraws.length - 1 || (drawNum !== null && !allDraws.some(d => d.num === drawNum));
     const isDiag = !!row && row.optIdx !== undefined && drawIdx === row.optIdx;
+    const detailKey = cell ? `${cell.row.label}:${cell.row.optIdx ?? ''}:${cell.drawNum}` : '';
     useEffect(() => {
-        setOptPred(null);
-        // Cada fila Opt. conserva una única predicción congelada (optNums),
-        // generada desde su sorteo de origen. La matriz compara esa misma
-        // combinación contra cada sorteo destino; la celda no debe recalcularla.
-        if (!cell || !isOptRow) { setOptComputing(false); return; }
-        const originDrawNum = cell.row.optIdx !== undefined ? comparativaDraws[cell.row.optIdx] : NaN;
-        const targetSize = cell.row.family === 'opt1' ? 3 : 4;
-        const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum!) : [];
-        setOptPred(groups.length === 5 ? groups : [[], [], [], [], []]);
-        setOptComputing(false);
+        setDetailData(null);
+        setDetailError(null);
+        if (!cell || !row || drawNum === null) { setDetailLoading(false); return; }
+        let cancelled = false;
+        setDetailLoading(true);
+        // Permite que el navegador pinte primero la ventana; el cálculo no se
+        // ejecuta dentro del render que responde al clic en la celda.
+        const timer = window.setTimeout(() => {
+            try {
+                let resolved: { pred5: number[]; candidates: number[][] };
+                if (row.family === 'opt1' || row.family === 'opt2') {
+                    const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
+                    const targetSize = row.family === 'opt1' ? 3 : 4;
+                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum) : [];
+                    resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
+                } else {
+                    resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
+                }
+                if (cancelled) return;
+                if (row.family === 'gemini' && (!resolved.candidates || resolved.candidates.length !== 5 || resolved.candidates.some(group => !group.length))) {
+                    setDetailError('Predicción Gemini aún no disponible en el registro precalculado.');
+                }
+                setDetailData({ key: detailKey, pred5: resolved.pred5, candidates: resolved.candidates });
+            } catch (error) {
+                if (!cancelled) setDetailError('No fue posible recuperar el detalle de esta celda. Intenta abrirla nuevamente.');
+                console.warn('Error al resolver detalle de Comparativa:', error);
+            } finally {
+                if (!cancelled) setDetailLoading(false);
+            }
+        }, 25);
+        return () => { cancelled = true; clearTimeout(timer); };
     }, [cell, allDraws, comparativaDraws]);
-    useEffect(() => {
-        setGeminiPred(null);
-        setGeminiError(null);
-        if (!cell || !row || row.family !== 'gemini') { setGeminiComputing(false); return; }
-        const mm = row.label.match(/Gemini (\\d+)(['\\u2032])?/);
-        if (!mm) { setGeminiComputing(false); return; }
-        // La celda solo consulta el resultado precalculado; nunca inicia entrenamiento.
-        // Resolver desde caché persistida o desde la referencia histórica congelada;
-        // esta ruta es estrictamente de lectura y nunca ejecuta el Worker.
-        const resolved = getComparativaCellNumbers(row, drawNum!, allDraws);
-        const groups = resolved.candidates;
-        if (!groups || groups.length !== 5 || groups.some(group => !Array.isArray(group) || group.length === 0)) {
-            setGeminiComputing(false);
-            setGeminiError('Predicción Gemini aún no disponible en el registro precalculado.');
-            return;
-        }
-        const pred5 = resolved.pred5;
-        const candidates = groups.map(group => [...group]);
-        setGeminiPred({ drawNum: drawNum!, label: row.label, pred5, candidates });
-        setGeminiComputing(false);
-    }, [cell, allDraws]);
     if (cell === null || row === null || drawNum === null) return null;
     const draw = allDraws.find(d => d.num === drawNum);
-    // Predicción de la celda: Opt. fuera de diagonal = recomputada (o
-    // cargando); resto de filas = getComparativaCellNumbers.
-    // No calcular una segunda predicción al abrir Opt. 1/2: su detalle ya usa
-    // optPred, y esta llamada redundante reconstruía el motor completo en cada
-    // render, bloqueando la apertura de la celda. Para las demás filas, reutilizar
-    // la caché por celda.
-    const base = isOptRow
-        ? { pred5: [] as number[], candidates: [[], [], [], [], []] as number[][] }
-        : getCachedComparativaCellNumbers(row, drawNum, allDraws);
-    const hasGeminiPrediction = row.family === 'gemini' && geminiPred?.drawNum === drawNum && geminiPred.label === row.label;
-    const pred5 = isOptRow ? (optPred?.length === 5 ? optPred.map(group => group[0] ?? -1) : []) : hasGeminiPrediction ? geminiPred!.pred5 : base.pred5;
-    const candidates = isOptRow ? (optPred?.length === 5 ? optPred : [[], [], [], [], []]) : hasGeminiPrediction ? geminiPred!.candidates : base.candidates;
+    const hasDetail = detailData?.key === detailKey;
+    const pred5 = hasDetail ? detailData!.pred5 : [];
+    const candidates = hasDetail ? detailData!.candidates : [[], [], [], [], []];
     const perPosHit = draw ? candidates.map((cands, pos) => cands.includes(draw.digits[pos])) : [];
     const totalHits = perPosHit.filter(Boolean).length;
     const mods = draw && pred5.length === 5 ? modalityHits(pred5, draw) : null;
@@ -599,16 +589,16 @@ function ComparativaCellModal({
                         </div>
                     )}
                     <div>
-                        <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Candidatos por posición{isNext ? ' (predicción)' : ''}{optComputing ? ' · referencia provisional mientras se calcula la configuración óptima' : ''}</div>
-                        {isOptRow && !isDiag && !isNext && optPred === null && (
-                            <div className="text-[10px] font-bold text-[#00e5ff] mb-2">Consultando predicción Opt. congelada…</div>
+                        <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Candidatos por posición{isNext ? ' (predicción)' : ''}{detailLoading ? ' · cargando detalle' : ''}</div>
+                        {detailLoading && (
+                            <div className="text-[10px] font-bold text-[#00e5ff] mb-2">Cargando detalle de la celda…</div>
                         )}
-                        {isOptRow && !isDiag && !isNext && optPred !== null && optPred.length !== 5 && (
+                        {isOptRow && hasDetail && candidates.length !== 5 && (
                             <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">Esta predicción Opt. todavía no está precalculada. El popout no iniciará una optimización histórica.</div>
                         )}
-                        {row.family === 'gemini' && geminiComputing && <div className="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 text-[10px] text-cyan-200">Entrenando Gemini con el historial anterior al sorteo #{drawNum}. La predicción se calcula de forma individual, sin usar el resultado de ese sorteo.</div>}
-                        {row.family === 'gemini' && geminiError && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">{geminiError}</div>}
-                        {row.family === 'gemini' && !geminiComputing && !geminiError && candidates.length === 0 && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">Calculando o sin predicción Gemini disponible para este sorteo. No se reutiliza la predicción de otro concurso.</div>}
+                        
+                        {detailError && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">{detailError}</div>}
+                        {!detailLoading && hasDetail && candidates.every(group => group.length === 0) && !detailError && <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3 text-[10px] text-amber-200">No hay candidatos disponibles para esta celda.</div>}
                         <div className="space-y-2">
                             {candidates.map((cands, pos) => {
                                 const win = !isNext && draw ? draw.digits[pos] : null;
@@ -633,7 +623,7 @@ function ComparativaCellModal({
                         </div>
                         <div className="text-[9px] text-[#888] mt-1">Verde = dígito ganador en esa posición. ★ = top-1 (el dígito de la predicción Directa 5). En filas Gemini ±1 se muestran todos los candidatos del grupo expandido; una posición cuenta como correcta si el ganador está entre ellos.</div>
                     </div>
-                    {!isNext && !optComputing && mods && (
+                    {!isNext && !detailLoading && mods && (
                         <div>
                             <div className="text-[10px] font-black text-[#ffeb3b] mb-1">Modalidades (predicción Directa 5 vs ganador)</div>
                             <div className="flex flex-wrap gap-1.5">
@@ -6085,7 +6075,7 @@ function LabModal({ allDraws, onClose, geminiComparativaHits, geminiComparativaP
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [showEfficiencyReportModal, setShowEfficiencyReportModal] = useState(false);
     const [showFocusGraphModal, setShowFocusGraphModal] = useState(false);
-    const [activeTab, setActiveTab] = useState<'simulatorC' | 'optimizar' | 'thesis' | 'comparativa'>('optimizar');
+    const [activeTab, setActiveTab] = useState<'simulatorC' | 'optimizar' | 'thesis' | 'comparativa'>('comparativa');
     const [labCalculationsReady, setLabCalculationsReady] = useState(false);
     useEffect(() => {
         const timer = window.setTimeout(() => setLabCalculationsReady(true), 120);
