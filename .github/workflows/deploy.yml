@@ -53,6 +53,9 @@ jobs:
         working-directory: production-source
         run: npm run test:research
 
+      - name: Generate frozen Comparativa snapshot from canonical history
+        working-directory: production-source
+        run: npm run comparativa:snapshot
       - name: Build production application
         working-directory: production-source
         run: npm run build

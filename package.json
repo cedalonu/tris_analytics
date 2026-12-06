@@ -136,7 +136,8 @@
     "research:rank-correction-position-lab": "tsx scripts/run-tris-rank-correction-position-lab.ts",
     "research:rank-correction-stability": "tsx scripts/run-tris-rank-correction-stability.ts",
     "research:maxicombo-30": "tsx scripts/run-maxicombo-30.ts",
-    "research:v6-financial-signal": "tsx scripts/run-tris-v6-financial-signal.ts"
+    "research:v6-financial-signal": "tsx scripts/run-tris-v6-financial-signal.ts",
+    "comparativa:snapshot": "tsx scripts/generate-comparativa-snapshot.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

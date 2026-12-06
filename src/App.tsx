@@ -4156,8 +4156,8 @@ const COMPARATIVA_POOL_SIZES: number[] = [3,4,5,6,7,8,9];
 const COMPARATIVA_RECIPE_AVG_NUMS: number[] = [5.00,5.00,5.00,5.00,5.00,5.00]; // Tris: 1 dígito por posición = 5 dígitos
 const COMPARATIVA_GEMINI_PM1_AVG: Record<number, number> = { 1: 13.9, 2: 25.0, 3: 34.0 };
 type ComparativaFamily = 'recetas' | 'gemini' | 'opt10' | 'opt14' | 'opt1' | 'opt2' | 'pools' | 'guru' | 'thesis';
-type ComparativaRow = { label: string; hits: number[]; avgNums: number; family: ComparativaFamily; optIdx?: number; optNums?: number[]; prediction?: number[]; predictionCandidates?: number[][] };
-function getComparativaDraws(allDraws: Draw[]): number[] {
+export type ComparativaRow = { label: string; hits: number[]; avgNums: number; family: ComparativaFamily; optIdx?: number; optNums?: number[]; prediction?: number[]; predictionCandidates?: number[][] };
+export function getComparativaDraws(allDraws: Draw[]): number[] {
     if (!allDraws || allDraws.length === 0) {
         return [36938,36939,36940,36941,36942,36943,36944,36945,36946,36947,36948,36949,36950,36951,36952,36953,36954,36955,36956,36957,36958,36959,36960,36961,36962,36963,36964,36965,36966,36967,36968];
     }
@@ -4170,7 +4170,7 @@ async function yieldComparativaThread(): Promise<void> {
     // respondiendo mientras se construye la matriz histórica.
     await new Promise<void>(resolve => setTimeout(resolve, 0));
 }
-async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
+export async function getComparativaRows(draws: number[], allDraws: Draw[], onProgress?: (rows: ComparativaRow[]) => void): Promise<ComparativaRow[]> {
     const rows: ComparativaRow[] = [];
     const publishProgress = () => {
         // Publicar el primer bloque útil y después avances espaciados.
@@ -4285,7 +4285,7 @@ function getComparativaDrawByNum(allDraws: Draw[], drawNum: number): Draw | unde
 // otro array allDraws con exactamente los mismos sorteos.
 const comparativaRowsByHistoryCache = new Map<string, Promise<ComparativaRow[]>>();
 const COMPARATIVA_PERSIST_KEY = 'tris_comparativa_rows_v2';
-function getComparativaHistoryKey(allDraws: Draw[]): string {
+export function getComparativaHistoryKey(allDraws: Draw[]): string {
     let hash = 2166136261;
     for (const draw of allDraws) {
         hash = Math.imul(hash ^ draw.num, 16777619);
@@ -7688,9 +7688,32 @@ ${breakdownRows30.slice(20).join('\n')}
         setComparativaRowsLoading(true);
         // Permitir que el panel y su indicador aparezcan antes del cálculo histórico.
         const timer = setTimeout(() => {
-            // Construir/leer una sola vez por corte y publicar la matriz completa.
-            // Evita renders repetidos de cientos de filas mientras se prepara.
-            void getCachedComparativaRows(COMPARATIVA_DRAWS, allDraws).then(rows => {
+            // Primero consultar el snapshot estático generado en despliegue.
+            // Si corresponde exactamente a este histórico/corte, la Comparativa
+            // solo descarga JSON: no reconstruye recetas, Opt ni pools.
+            const expectedHistoryKey = getComparativaHistoryKey(allDraws);
+            const expectedDraws = COMPARATIVA_DRAWS;
+            const loadRows = async (): Promise<ComparativaRow[]> => {
+                try {
+                    const response = await fetch(new URL('data/comparativa/latest.json', document.baseURI).toString(), { cache: 'no-store' });
+                    if (response.ok) {
+                        const snapshot = await response.json();
+                        const validRows = Array.isArray(snapshot?.rows)
+                            && snapshot.rows.length > 0
+                            && snapshot.rows.every((row: any) => row && typeof row.label === 'string' && Array.isArray(row.hits));
+                        if (snapshot?.schemaVersion === 1
+                            && snapshot.historyKey === expectedHistoryKey
+                            && Array.isArray(snapshot.draws)
+                            && snapshot.draws.length === expectedDraws.length
+                            && snapshot.draws.every((n: number, i: number) => n === expectedDraws[i])
+                            && validRows) {
+                            return snapshot.rows as ComparativaRow[];
+                        }
+                    }
+                } catch { /* fallback a snapshot local del mismo corte */ }
+                return getCachedComparativaRows(expectedDraws, allDraws);
+            };
+            void loadRows().then(rows => {
                 if (cancelled) return;
                 React.startTransition(() => {
                     setBaseComparativaRows(rows);
