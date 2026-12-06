@@ -2234,7 +2234,7 @@ export default function App() {
                                 <button onClick={() => setShowResearchDashboard(true)} className="border border-[rgba(124,77,255,.55)] bg-[rgba(124,77,255,.2)] text-[#c4a7ff] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🔬 Investigación</button>
                                 <button onClick={() => setShowIntuitionDashboard(true)} className="border border-[rgba(0,229,255,.4)] bg-[rgba(0,229,255,.1)] text-[#80deea] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(0,229,255,.2)] transition">✧ Intuición artificial</button>
                                 <button onClick={() => setShowNextDrawDashboard(true)} className="border border-[rgba(0,229,255,.55)] bg-[rgba(0,229,255,.16)] text-[#a5f3fc] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(0,229,255,.26)] transition">◈ Dashboard</button>
-                                <button onClick={() => setShowLabModal(true)} className="border border-[rgba(124,77,255,.5)] bg-[rgba(124,77,255,.2)] text-[#b388ff] px-3 py-1 rounded-full text-[11px] font-extrabold cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🧪 LAB</button>
+                                <button onClick={() => setShowLabModal(true)} className="border border-[rgba(124,77,255,.5)] bg-[rgba(124,77,255,.2)] text-[#b388ff] px-3 py-1 rounded-full text-[11px] font-extrabold !cursor-pointer hover:bg-[rgba(124,77,255,.3)] transition">🧪 LAB</button>
                                 <h2 className="text-[19px] font-black">Predicción Sorteo {nextNum} ({drawTime})</h2>
                             </div>
 
