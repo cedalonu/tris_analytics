@@ -183,10 +183,15 @@ function ComparativaPopoutModal({
                 const byPosition = Array.from({ length: 5 }, (_, pos) => candidates[pos] ?? []);
                 if (byPosition.some(group => group.length > 0)) {
                     prepared.push({ label: row.label, candidates: byPosition });
-                    setRowNumbers([...prepared]);
+                    // Agrupar actualizaciones para evitar redibujar toda la lupa
+                    // por cada método cuando Guru contiene muchas filas.
+                    if (prepared.length % 6 === 0) setRowNumbers([...prepared]);
                 }
             }
-            if (!cancelled) setLoadingRows(false);
+            if (!cancelled) {
+                setRowNumbers([...prepared]);
+                setLoadingRows(false);
+            }
         };
         void prepareRows();
         return () => { cancelled = true; };
@@ -356,17 +361,22 @@ function getCachedComparativaCellNumbers(row: ComparativaRow, drawNum: number, a
 // tamaño objetivo y versión del histórico; la predicción final añade el sorteo destino.
 const optRowConfigCache = new Map<string, ReturnType<typeof getOptimalSharedMultipoolConfig>>();
 const optRowPredictionCache = new Map<string, number[]>();
+const optHistoryFingerprintCache = new WeakMap<Draw[], string>();
 
 function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number): number[] {
     // Huella del histórico completo: invalida caché incluso si se corrige un
     // resultado antiguo sin cambiar el número de registros ni el último sorteo.
-    let historyHash = 2166136261;
-    for (const draw of allDraws) {
-        historyHash = Math.imul(historyHash ^ draw.num, 16777619);
-        for (const digit of draw.digits) historyHash = Math.imul(historyHash ^ digit, 16777619);
-        for (let i = 0; i < draw.date.length; i++) historyHash = Math.imul(historyHash ^ draw.date.charCodeAt(i), 16777619);
+    let historyKey = optHistoryFingerprintCache.get(allDraws);
+    if (!historyKey) {
+        let historyHash = 2166136261;
+        for (const draw of allDraws) {
+            historyHash = Math.imul(historyHash ^ draw.num, 16777619);
+            for (const digit of draw.digits) historyHash = Math.imul(historyHash ^ digit, 16777619);
+            for (let i = 0; i < draw.date.length; i++) historyHash = Math.imul(historyHash ^ draw.date.charCodeAt(i), 16777619);
+        }
+        historyKey = `${allDraws.length}:${historyHash >>> 0}`;
+        optHistoryFingerprintCache.set(allDraws, historyKey);
     }
-    const historyKey = `${allDraws.length}:${historyHash >>> 0}`;
     const predictionKey = `${historyKey}:${rowDrawNum}:${targetSize}:${drawNum}`;
     const cachedPrediction = optRowPredictionCache.get(predictionKey);
     if (cachedPrediction) return [...cachedPrediction];
