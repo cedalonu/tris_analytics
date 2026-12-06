@@ -255,8 +255,18 @@ function ComparativaPopoutModal({
         for (const row of rowNumbers) {
             for (const digit of new Set(row.candidates[pos] ?? [])) counts.set(digit, (counts.get(digit) ?? 0) + 1);
         }
-        // Orden descendente por frecuencia; en empate, dígito ascendente para mantener estabilidad.
-        return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+        // El ranking prioriza frecuencia; si empata, usa el score histórico
+        // del dígito en esa posición, calculado sin mirar el resultado objetivo.
+        const historyIndex = targetDraw ? indexOfNum(allDraws, drawNum) : -1;
+        const historyBeforeDraw = historyIndex >= 0 ? allDraws.slice(0, historyIndex) : allDraws;
+        const positionHistory = posDraws(historyBeforeDraw, pos);
+        const scores = new Map<number, number>();
+        for (const digit of counts.keys()) scores.set(digit, getNumberScore(digit, positionHistory));
+        return [...counts.entries()].sort((a, b) =>
+            b[1] - a[1] ||
+            (scores.get(b[0]) ?? 0) - (scores.get(a[0]) ?? 0) ||
+            a[0] - b[0]
+        );
     });
     return (
         <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] flex items-center justify-center z-50 p-3 overflow-hidden" onClick={() => setComparativaPopout(null)}>
