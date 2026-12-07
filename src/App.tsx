@@ -4175,7 +4175,7 @@ const COMPARATIVA_POOL_HITS: Record<string, number[]> = {
     'p6#9': [0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,0,1,0,0,1,0,0,1,0,0,2,1,1,0,0],
     'p7#9': [2,1,0,0,0,2,0,0,0,1,0,1,0,0,0,0,0,1,1,1,1,0,1,0,0,0,1,0,0,1],
 };
-const COMPARATIVA_POOLS: string[] = ['final','p2','p3','p4','p5','p6','p7'];
+const COMPARATIVA_POOLS: string[] = ['frequency','longAbsence','shortAbsence','balanced','recentFrequency','balanced8020','balanced7030','final','p2','p3','p4','p5','p6','p7'];
 const COMPARATIVA_POOL_SIZES: number[] = [3,4,5,6,7,8,9];
 const COMPARATIVA_RECIPE_AVG_NUMS: number[] = [5.00,5.00,5.00,5.00,5.00,5.00]; // Tris: 1 dígito por posición = 5 dígitos
 const COMPARATIVA_GEMINI_PM1_AVG: Record<number, number> = { 1: 13.9, 2: 25.0, 3: 34.0 };
@@ -4266,7 +4266,8 @@ export async function getComparativaRows(draws: number[], allDraws: Draw[], onPr
         publishProgress();
     }
     const poolPredictionsCache = new Map<string, PoolResult[]>();
-    for (const pool of COMPARATIVA_POOLS) {
+    for (let poolIndex = 0; poolIndex < COMPARATIVA_POOLS.length; poolIndex++) {
+        const pool = COMPARATIVA_POOLS[poolIndex];
         for (const sz of COMPARATIVA_POOL_SIZES) {
             const hits: number[] = [];
             for (const dNum of draws) {
@@ -4287,7 +4288,7 @@ export async function getComparativaRows(draws: number[], allDraws: Draw[], onPr
                 const top1 = preds.map(pr => ((pr as any)[pool] || [])[0] ?? -1);
                 hits.push(positionsCorrect(top1, drawObj));
             }
-            rows.push({ label: `pool${pool}#${sz}`, hits, avgNums: sz, family: 'pools' });
+            rows.push({ label: `pool${poolIndex + 1}#${sz}`, hits, avgNums: sz, family: 'pools' });
             publishProgress();
         }
     }
@@ -4417,11 +4418,13 @@ function getComparativaRowSet(row: ComparativaRow, drawNum: number, allDraws: Dr
         return getComparativaRowSetForDraw(row.label, drawNum, allDraws);
     }
     if (row.family === 'pools') {
-        const pm = row.label.match(/^pool(.+)#(\d+)$/);
+        const pm = row.label.match(/^pool(\d+)#(\d+)$/);
         if (!pm) return [];
+        const poolId = COMPARATIVA_POOLS[Number(pm[1]) - 1];
+        if (!poolId) return [];
         const sz = parseInt(pm[2], 10);
         const preds = getPoolsForDrawAllPos(allDraws, drawNum, sz);
-        return preds.map(pr => ((pr as any)[pm[1]] || [])[0] ?? -1);
+        return preds.map(pr => ((pr as any)[poolId] || [])[0] ?? -1);
     }
     if (row.family === 'recetas') {
         const rm = row.label.match(/Receta (\d+)/);
