@@ -58,19 +58,44 @@ jobs:
       - name: Generate frozen Comparativa snapshot from canonical history
         working-directory: production-source
         run: npm run comparativa:snapshot
-      - name: Commit frozen Gemini history for the next update
+      - name: Commit frozen Gemini history without losing concurrent canonical updates
         working-directory: production-source
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/frozen/gemini.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Freeze Gemini forecast for next TRIS draw"
-            git push origin HEAD:research-core-v1
-          else
-            echo "Gemini frozen history is unchanged."
-          fi
+          for attempt in 1 2 3 4 5; do
+            git add data/frozen/gemini.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Freeze Gemini forecast for next TRIS draw"
+            fi
+
+            generated_csv_sha=$(sha256sum data/canonical/Tris.csv | cut -d' ' -f1)
+            git fetch origin research-core-v1
+            if ! git rebase origin/research-core-v1; then
+              echo "Concurrent update conflicts with the generated snapshot; aborting rebase safely."
+              git rebase --abort
+              exit 1
+            fi
+            current_csv_sha=$(sha256sum data/canonical/Tris.csv | cut -d' ' -f1)
+
+            if [ "$generated_csv_sha" != "$current_csv_sha" ]; then
+              echo "Canonical history advanced during Gemini generation; resume from frozen cache against the latest CSV."
+              npm run comparativa:snapshot
+              git add data/frozen/gemini.json
+              if ! git diff --cached --quiet; then
+                git commit -m "Refresh frozen Gemini history for latest TRIS draw"
+              fi
+            fi
+
+            if git push origin HEAD:research-core-v1; then
+              echo "Frozen Gemini history committed to the latest research branch."
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying after fetching the branch."
+          done
+          echo "Could not synchronize frozen Gemini history after five attempts."
+          exit 1
       - name: Build production application
         working-directory: production-source
         run: npm run build
