@@ -1699,7 +1699,39 @@ export default function App() {
     const [geminiComparativaProgress, setGeminiComparativaProgress] = useState({ done: 0, total: 1 });
     const [geminiComparativaComputing, setGeminiComparativaComputing] = useState(false);
     const [geminiComparativaError, setGeminiComparativaError] = useState<string | null>(null);
+    const [geminiSnapshotReady, setGeminiSnapshotReady] = useState(false);
     useEffect(() => {
+        let cancelled = false;
+        setGeminiSnapshotReady(false);
+        if (allDraws.length < 27) {
+            setGeminiSnapshotReady(true);
+            return () => { cancelled = true; };
+        }
+        const latest = allDraws[allDraws.length - 1];
+        const url = new URL('data/gemini/latest.json', document.baseURI);
+        url.searchParams.set('history', String(latest.num));
+        fetch(url.toString(), { cache: 'no-store' })
+            .then(response => {
+                if (!response.ok) throw new Error('Snapshot Gemini no disponible.');
+                return response.json();
+            })
+            .then(snapshot => {
+                if (cancelled || snapshot?.schemaVersion !== 1 || snapshot.latestDraw !== latest.num || !Array.isArray(snapshot.entries)) return;
+                for (const entry of snapshot.entries) {
+                    if (!entry || typeof entry.cacheKey !== 'string' || !entry.groups
+                        || ![1, 2, 3].every((k: number) => Array.isArray(entry.groups[k]) && entry.groups[k].length === 5)) continue;
+                    geminiDrawResolved.set(entry.cacheKey, entry.groups);
+                    persistGeminiGroups(entry.cacheKey, entry.groups);
+                }
+            })
+            .catch(() => { /* el worker local queda como respaldo si falta el snapshot */ })
+            .finally(() => { if (!cancelled) setGeminiSnapshotReady(true); });
+        return () => { cancelled = true; };
+    }, [allDraws]);
+    useEffect(() => {
+        // El snapshot versionado aporta el historial congelado; aquí solo se calcula
+        // el próximo objetivo si aún no existe una predicción persistida.
+        if (!geminiSnapshotReady) return;
         // Gemini se precalcula al incorporar/cargar el histórico, nunca al cambiar de pestaña.
         // La Comparativa consume exclusivamente resultados persistidos en la caché.
         if (allDraws.length < 27) return;
@@ -1707,16 +1739,9 @@ export default function App() {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const latest = allDraws[allDraws.length - 1];
         const nextDrawNum = latest.num + 1;
-        const staticEnd = 36938 + GEMINI_REF_ROWS.length - 1;
-        const backfillKey = 'tris_gemini_comparativa_backfill_v3';
-        let backfillComplete = false;
-        try { backfillComplete = localStorage.getItem(backfillKey) === 'complete'; } catch {}
-        // Migración única: reconstruir una vez las predicciones históricas de la tabla.
-        // Después de congelarlas, cada actualización solo genera el próximo sorteo.
-        const historicalTargets = backfillComplete
-            ? []
-            : allDraws.slice(-30).map(draw => draw.num).filter(drawNum => drawNum > staticEnd).reverse();
-        const orderedTargets = [...new Set([...historicalTargets, nextDrawNum])];
+        // No reconstruir la ventana histórica en el navegador. Sus predicciones
+        // están en data/frozen/gemini.json; solo falta el siguiente objetivo.
+        const orderedTargets = [nextDrawNum];
         timer = setTimeout(() => {
             if (cancelled) return;
             setGeminiComparativaComputing(true);
@@ -1764,17 +1789,12 @@ export default function App() {
                     setGeminiComparativaHits({ ...hitsByDraw, [nextDrawNum]: {} });
                     setGeminiComparativaProgress({ done: targets.length, total: targets.length });
                     setGeminiComparativaError(firstError);
-                    // Marcar la reconstrucción histórica solo si cada sorteo dinámico
-                    // de la tabla quedó persistido. Un fallo permite reintentar al cargar.
-                    if (!backfillComplete && !firstError && historicalTargets.every(drawNum => !!getCachedGeminiGroups(allDraws, drawNum))) {
-                        try { localStorage.setItem(backfillKey, 'complete'); } catch {}
-                    }
                     setGeminiComparativaComputing(false);
                 }
             })();
         }, 0);
         return () => { cancelled = true; if (timer) clearTimeout(timer); };
-    }, [allDraws]);
+    }, [allDraws, geminiSnapshotReady]);
     const v5Draws = useMemo(() => allDraws.map(d => ({ drawId: d.num, date: d.date, digits: d.win })), [allDraws]);
     const COMPARATIVA_DRAWS = useMemo(() => getComparativaDraws(allDraws), [allDraws]);
     const [sorteos, setSorteos] = useState<Draw[]>([]);
