@@ -219,21 +219,15 @@ function ComparativaPopoutModal({
                 : row.family === comparativaFilter);
             return familyMatch && (!guruFilterOnly || guruActiveRows[row.label] === true);
         });
-        // La lupa debe reflejar exactamente los números que definen cada fila
-        // de la matriz. En Opt. 1/2 la predicción es fija por fila (cinco
-        // posiciones), y se evalúa contra cada sorteo; no se vuelve a optimizar
-        // por cada columna ni se depende de la caché de celdas.
+        // Opt. 1/2 recuperan la predicción congelada para la columna exacta.
+        // El popout nunca recalcula la configuración al abrirse.
         const prepared: { label: string; candidates: number[][] }[] = [];
         for (const row of filteredRows) {
             try {
-                // La lupa reutiliza exactamente la predicción fija que
-                // generó los hits de la matriz. No recalcular Opt por columna.
                 let candidates: number[][];
                 if (row.family === 'opt1' || row.family === 'opt2') {
-                    candidates = Array.from({ length: 5 }, (_, pos) => {
-                        const digit = row.optNums?.[pos];
-                        return Number.isInteger(digit) && digit! >= 0 && digit! <= 9 ? [digit!] : [];
-                    });
+                    const frozen = row.predictionDetails?.[String(drawNum)];
+                    candidates = frozen ? frozen.map(group => [...group]) : [];
                 } else {
                     const cached = getCachedComparativaCellNumbers(row, drawNum, allDraws);
                     candidates = Array.from({ length: 5 }, (_, pos) => cached.candidates[pos] ?? []);
@@ -522,12 +516,8 @@ function ComparativaCellModal({
             try {
                 let resolved: { pred5: number[]; candidates: number[][] };
                 if (row.family === 'opt1' || row.family === 'opt2') {
-                    // El mismo vector de cinco dígitos que alimentó la matriz
-                    // garantiza que el detalle coincida con el contador.
-                    const groups = Array.from({ length: 5 }, (_, pos) => {
-                        const digit = row.optNums?.[pos];
-                        return Number.isInteger(digit) && digit! >= 0 && digit! <= 9 ? [digit!] : [];
-                    });
+                    // Leer la predicción congelada correspondiente a esta columna.
+                    const groups = row.predictionDetails?.[String(drawNum)]?.map(group => [...group]) ?? [];
                     resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
                 } else {
                     resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
@@ -537,7 +527,7 @@ function ComparativaCellModal({
                     (!resolved.candidates || resolved.candidates.length !== 5 || resolved.candidates.some(group => !group.length))) {
                     setDetailError(row.family === 'gemini'
                         ? 'Predicción Gemini aún no disponible en el registro precalculado.'
-                        : 'Detalle Opt. en preparación. Cierra y vuelve a abrir esta celda cuando termine el precálculo.');
+                        : 'Detalle Opt. no está incluido en el snapshot de este sorteo. Actualiza la Comparativa para regenerar los candidatos congelados.');
                 }
                 setDetailData({ key: detailKey, pred5: resolved.pred5, candidates: resolved.candidates });
             } catch (error) {
