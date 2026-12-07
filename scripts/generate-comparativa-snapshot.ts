@@ -108,21 +108,7 @@ try {
   const app = await vite.ssrLoadModule('/src/App.tsx');
   const draws = app.getComparativaDraws(allDraws);
   const rows = await app.getComparativaRows(draws, allDraws);
-  // Freeze candidate-by-position details for Opt. 1 and Opt. 2 in the same
-  // artifact as the matrix. The browser popout then performs read-only lookup.
-  const optRows = rows.filter((row: any) => row.family === 'opt1' || row.family === 'opt2');
-  for (let index = 0; index < optRows.length; index++) {
-    const row = optRows[index];
-    const originDrawNum = Number.isInteger(row.optIdx) ? draws[row.optIdx] : NaN;
-    const targetSize = row.family === 'opt1' ? 3 : 4;
-    row.predictionDetails = {};
-    if (Number.isFinite(originDrawNum)) {
-      for (const targetDrawNum of draws) {
-        row.predictionDetails[String(targetDrawNum)] = app.getComparativaOptCandidates(allDraws, originDrawNum, targetSize, targetDrawNum);
-      }
-    }
-    console.log(`Detalle Opt congelado ${index + 1}/${optRows.length}: ${row.label}.`);
-  }
+  // Opt. 1/2 ya incluyen optNums: la predicción exacta que alimenta cada fila de hits.
   if (!rows.length || rows.some((row: any) => !Array.isArray(row.hits) || row.hits.length !== draws.length)) {
     throw new Error('La matriz Comparativa generada está incompleta; se cancela la publicación.');
   }
