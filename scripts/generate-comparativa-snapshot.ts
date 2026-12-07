@@ -31,9 +31,12 @@ const comparativaPath = resolve('public/data/comparativa/latest.json');
 const allDraws = parseTrisCSV(await readFile(sourcePath, 'utf8'));
 if (allDraws.length < 27) throw new Error('Histórico insuficiente para generar el snapshot Gemini.');
 const latest = allDraws[allDraws.length - 1];
-const targetDraw = latest.num + 1;
-const targetHistory = allDraws;
-const targetKey = cacheKey(targetHistory, targetDraw);
+
+// Reconstruct the last 30 historical targets using only draws strictly before
+// each target. Then retain the next prospective target. This is a one-time
+// backfill: matching frozen keys are reused on every subsequent deployment.
+const historicalTargets = allDraws.slice(-30).map(draw => draw.num);
+const targetDraws = [...historicalTargets, latest.num + 1];
 
 let frozenEntries: FrozenGeminiEntry[] = [];
 try {
@@ -44,28 +47,57 @@ try {
   }
 } catch { /* primera generación: iniciar archivo congelado */ }
 
-let targetEntry = frozenEntries.find(entry => entry.drawNum === targetDraw && entry.cacheKey === targetKey);
-if (!targetEntry) {
-  console.log(`Gemini: congelando por primera vez el objetivo #${targetDraw} (historial #${latest.num}).`);
-  const probs = geminiProbabilities(targetHistory.map(draw => draw.digits), 100);
-  const ranking = probs.map((prob, index) => ({ pos: Math.floor(index / 10), digit: index % 10, prob }))
+for (let index = 0; index < targetDraws.length; index++) {
+  const drawNum = targetDraws[index];
+  const targetIdx = allDraws.findIndex(draw => draw.num === drawNum);
+  const history = targetIdx >= 0 ? allDraws.slice(0, targetIdx) : allDraws;
+  if (history.length < 26) throw new Error(`Historial insuficiente antes del objetivo #${drawNum}.`);
+  const key = cacheKey(history, drawNum);
+  const existing = frozenEntries.find(entry => entry.drawNum === drawNum && entry.cacheKey === key);
+  if (existing) {
+    console.log(`Gemini congelado ${index + 1}/${targetDraws.length}: #${drawNum} reutilizado.`);
+    continue;
+  }
+
+  console.log(`Gemini congelado ${index + 1}/${targetDraws.length}: calculando #${drawNum} con ${history.length} sorteos previos.`);
+  const probs = geminiProbabilities(history.map(draw => draw.digits), 100);
+  const ranking = probs.map((prob, column) => ({ pos: Math.floor(column / 10), digit: column % 10, prob }))
     .sort((a, b) => b.prob - a.prob);
-  targetEntry = {
-    drawNum: targetDraw,
-    cacheKey: targetKey,
-    groups: { 1: groupsByPosition(ranking, 1), 2: groupsByPosition(ranking, 2), 3: groupsByPosition(ranking, 3) },
+  const groups: GeminiGroups = {
+    1: groupsByPosition(ranking, 1),
+    2: groupsByPosition(ranking, 2),
+    3: groupsByPosition(ranking, 3),
   };
-  frozenEntries = [...frozenEntries.filter(entry => entry.drawNum !== targetDraw), targetEntry]
-    .sort((a, b) => a.drawNum - b.drawNum).slice(-40);
-} else {
-  console.log(`Gemini: se reutiliza la predicción congelada del objetivo #${targetDraw}; no se reentrena.`);
+  frozenEntries = [
+    ...frozenEntries.filter(entry => entry.drawNum !== drawNum),
+    { drawNum, cacheKey: key, groups },
+  ].sort((a, b) => a.drawNum - b.drawNum).slice(-40);
+  // Persist after every target. If a runner is interrupted, the next run
+  // resumes from the first missing target without repeating completed work.
+  const partial = { schemaVersion: 1, latestDraw: latest.num, entries: frozenEntries, updatedAt: new Date().toISOString() };
+  await mkdir(dirname(frozenPath), { recursive: true });
+  await writeFile(frozenPath, JSON.stringify(partial), 'utf8');
 }
 
-const frozenDocument = { schemaVersion: 1, latestDraw: latest.num, entries: frozenEntries, updatedAt: new Date().toISOString() };
+const frozenDocument = {
+  schemaVersion: 1,
+  latestDraw: latest.num,
+  entries: frozenEntries,
+  updatedAt: new Date().toISOString(),
+};
 await mkdir(dirname(frozenPath), { recursive: true });
 await mkdir(dirname(publicGeminiPath), { recursive: true });
 await writeFile(frozenPath, JSON.stringify(frozenDocument), 'utf8');
 await writeFile(publicGeminiPath, JSON.stringify(frozenDocument), 'utf8');
+
+const requiredDraws = targetDraws;
+const missingDraws = requiredDraws.filter(drawNum => {
+  const targetIdx = allDraws.findIndex(draw => draw.num === drawNum);
+  const history = targetIdx >= 0 ? allDraws.slice(0, targetIdx) : allDraws;
+  const key = cacheKey(history, drawNum);
+  return !frozenEntries.some(entry => entry.drawNum === drawNum && entry.cacheKey === key);
+});
+if (missingDraws.length) throw new Error(`Gemini incompleto; faltan objetivos: ${missingDraws.join(', ')}.`);
 
 const vite = await createServer({
   configFile: resolve('vite.config.ts'),
@@ -90,7 +122,7 @@ try {
   await mkdir(dirname(comparativaPath), { recursive: true });
   await writeFile(comparativaPath, JSON.stringify(snapshot), 'utf8');
   console.log(`Comparativa congelada: corte #${snapshot.latestDraw}, ${rows.length} filas, ${draws.length} columnas.`);
-  console.log(`Gemini congelado: objetivo #${targetDraw}, ${frozenEntries.length} objetivos conservados.`);
+  console.log(`Gemini congelado: ${frozenEntries.length} objetivos; ventana validada de ${requiredDraws.length} objetivos (#${requiredDraws[0]}–#${requiredDraws[requiredDraws.length - 1]}).`);
 } finally {
   await vite.close();
 }
