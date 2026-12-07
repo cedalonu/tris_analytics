@@ -4307,9 +4307,11 @@ const COMPARATIVA_PERSIST_KEY = 'tris_comparativa_rows_v2';
 export function getComparativaHistoryKey(allDraws: Draw[]): string {
     let hash = 2166136261;
     for (const draw of allDraws) {
+        // La identidad de la matriz depende del orden, concurso y dígitos.
+        // La fecha se excluye porque el dashboard y el CSV pueden normalizarla
+        // de forma distinta aunque representen exactamente el mismo histórico.
         hash = Math.imul(hash ^ draw.num, 16777619);
         for (const digit of draw.digits) hash = Math.imul(hash ^ digit, 16777619);
-        for (let i = 0; i < draw.date.length; i++) hash = Math.imul(hash ^ draw.date.charCodeAt(i), 16777619);
     }
     return `${allDraws.length}:${hash >>> 0}`;
 }
@@ -8726,11 +8728,21 @@ ${breakdownRows30.slice(20).join('\n')}
         }
     }
 
-
-
+    // El LAB es un modal real: inmovilizar la página principal mientras está
+    // abierto y restaurar exactamente el estado previo al cerrarlo.
+    useEffect(() => {
+        const bodyOverflow = document.body.style.overflow;
+        const htmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = bodyOverflow;
+            document.documentElement.style.overflow = htmlOverflow;
+        };
+    }, []);
 
     return (
-        <div className="fixed inset-0 bg-black/88 backdrop-blur-[2px] z-50 overflow-y-auto flex items-center justify-center p-3 md:p-6" onClick={onClose}>
+        <div className="fixed inset-0 bg-black/95 z-50 overflow-y-auto overscroll-contain flex items-center justify-center p-3 md:p-6" onClick={onClose}>
             <div className="bg-[#121212] border border-[#7c4dff] rounded-xl w-full max-w-[1150px] my-auto flex flex-col shadow-2xl relative" onClick={e => e.stopPropagation()}>
                 <div className="sticky top-0 z-30 bg-[#181818] border-b border-[#333] shadow-xl">
                     <div className="py-2 px-3 bg-[#1a1a1a] border-b border-[#2a2a2a] flex justify-between items-center flex-wrap gap-2">
