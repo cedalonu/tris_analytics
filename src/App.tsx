@@ -226,20 +226,13 @@ function ComparativaPopoutModal({
         const prepared: { label: string; candidates: number[][] }[] = [];
         for (const row of filteredRows) {
             try {
-                // Opt. 1 y Opt. 2 deben consultar su propia receta para
-                // el sorteo seleccionado. row.optNums es una combinación fija
-                // compartida por la construcción histórica y no sirve para
-                // distinguir el objetivo 1 del objetivo 2 en esta lupa.
+                // La lupa reutiliza exactamente la predicción fija que
+                // generó los hits de la matriz. No recalcular Opt por columna.
                 let candidates: number[][];
                 if (row.family === 'opt1' || row.family === 'opt2') {
-                    const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
-                    const targetSize = row.family === 'opt1' ? 3 : 4;
-                    const prediction = Number.isFinite(originDrawNum)
-                        ? getOptRowPrediction(allDraws, originDrawNum, targetSize, drawNum, false)
-                        : [];
                     candidates = Array.from({ length: 5 }, (_, pos) => {
-                        const digit = prediction[pos];
-                        return Number.isInteger(digit) && digit >= 0 && digit <= 9 ? [digit] : [];
+                        const digit = row.optNums?.[pos];
+                        return Number.isInteger(digit) && digit! >= 0 && digit! <= 9 ? [digit!] : [];
                     });
                 } else {
                     const cached = getCachedComparativaCellNumbers(row, drawNum, allDraws);
@@ -529,12 +522,12 @@ function ComparativaCellModal({
             try {
                 let resolved: { pred5: number[]; candidates: number[][] };
                 if (row.family === 'opt1' || row.family === 'opt2') {
-                    const originDrawNum = row.optIdx !== undefined ? comparativaDraws[row.optIdx] : NaN;
-                    const targetSize = row.family === 'opt1' ? 3 : 4;
-                    // El popout nunca calcula una optimización. Solo consulta el
-                    // detalle previamente preparado en segundo plano.
-                    const frozenGroups = row.predictionDetails?.[String(drawNum)];
-                    const groups = frozenGroups ?? (Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, false) : []);
+                    // El mismo vector de cinco dígitos que alimentó la matriz
+                    // garantiza que el detalle coincida con el contador.
+                    const groups = Array.from({ length: 5 }, (_, pos) => {
+                        const digit = row.optNums?.[pos];
+                        return Number.isInteger(digit) && digit! >= 0 && digit! <= 9 ? [digit!] : [];
+                    });
                     resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
                 } else {
                     resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
@@ -4403,15 +4396,9 @@ function getComparativaRowSet(row: ComparativaRow, drawNum: number, allDraws: Dr
     // El "set" de una fila para un sorteo es la predicción de 5 dígitos
     // (top-1 por posición). Los hits se miden con positionsCorrect.
     if (row.family === 'opt1' || row.family === 'opt2') {
-        // Opt. 1 y Opt. 2 comparten la fila de origen, pero NO la receta:
-        // cada celda debe consultar su predicción con el tamaño objetivo propio
-        // y el histórico disponible antes del sorteo destino.
-        const originMatch = row.label.match(/^Opt\\.\\s*[12]\\s*#(\\d+)/);
-        const originDrawNum = originMatch ? Number(originMatch[1]) : NaN;
-        if (Number.isFinite(originDrawNum)) {
-            return getOptRowPrediction(allDraws, originDrawNum, row.family === 'opt1' ? 3 : 4, drawNum);
-        }
-        return [];
+        // La matriz calcula sus hits a partir de row.optNums; reutilizarlo
+        // aquí evita que la lupa evalúe una predicción distinta.
+        return row.optNums ? [...row.optNums] : [];
     }
     if (row.family === 'opt10' || row.family === 'opt14') return row.optNums ? [...row.optNums] : [];
     if (row.family === 'gemini') {
