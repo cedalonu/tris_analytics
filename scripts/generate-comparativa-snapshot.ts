@@ -108,7 +108,19 @@ try {
   const app = await vite.ssrLoadModule('/src/App.tsx');
   const draws = app.getComparativaDraws(allDraws);
   const rows = await app.getComparativaRows(draws, allDraws);
-  // Opt. 1/2 ya incluyen optNums: la predicción exacta que alimenta cada fila de hits.
+  // Congelar la predicción específica de cada celda Opt. (fila origen × sorteo destino).
+  // Es el detalle que debe mostrar el popout; optNums solo es la predicción de referencia de la fila.
+  const optRows = rows.filter((row: any) => row.family === 'opt1' || row.family === 'opt2');
+  for (let index = 0; index < optRows.length; index++) {
+    const row = optRows[index];
+    const rowDrawNum = draws[row.optIdx];
+    const targetSize = row.family === 'opt1' ? 3 : 4;
+    row.predictionDetails = {};
+    for (const targetDrawNum of draws) {
+      row.predictionDetails[String(targetDrawNum)] = app.getComparativaOptCandidates(allDraws, rowDrawNum, targetSize, targetDrawNum);
+    }
+    console.log(`Detalle Opt congelado ${index + 1}/${optRows.length}: ${row.label} (${draws.length} sorteos).`);
+  }
   if (!rows.length || rows.some((row: any) => !Array.isArray(row.hits) || row.hits.length !== draws.length)) {
     throw new Error('La matriz Comparativa generada está incompleta; se cancela la publicación.');
   }
