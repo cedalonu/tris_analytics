@@ -10,6 +10,7 @@ on:
       - 'assets/**'
       - 'public/**'
       - 'data/canonical/**'
+      - 'data/frozen/**'
       - 'package.json'
       - 'package-lock.json'
       - 'vite.config.*'
@@ -18,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -57,6 +58,19 @@ jobs:
       - name: Generate frozen Comparativa snapshot from canonical history
         working-directory: production-source
         run: npm run comparativa:snapshot
+      - name: Commit frozen Gemini history for the next update
+        working-directory: production-source
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/frozen/gemini.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Freeze Gemini forecast for next TRIS draw"
+            git push origin HEAD:research-core-v1
+          else
+            echo "Gemini frozen history is unchanged."
+          fi
       - name: Build production application
         working-directory: production-source
         run: npm run build
