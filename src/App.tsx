@@ -1704,7 +1704,6 @@ export default function App() {
         let cancelled = false;
         setGeminiSnapshotReady(false);
         if (allDraws.length < 27) {
-            setGeminiSnapshotReady(true);
             return () => { cancelled = true; };
         }
         const latest = allDraws[allDraws.length - 1];
