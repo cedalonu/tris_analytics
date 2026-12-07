@@ -484,6 +484,10 @@ function getOptRowCandidates(allDraws: Draw[], rowDrawNum: number, targetSize: n
     return candidates.map(group => [...group]);
 }
 
+export function getComparativaOptCandidates(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number): number[][] {
+    return getOptRowCandidates(allDraws, rowDrawNum, targetSize, drawNum, true);
+}
+
 function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number, allowCompute = true): number[] {
     return getOptRowCandidates(allDraws, rowDrawNum, targetSize, drawNum, allowCompute).map(group => group[0] ?? -1);
 }
@@ -529,7 +533,8 @@ function ComparativaCellModal({
                     const targetSize = row.family === 'opt1' ? 3 : 4;
                     // El popout nunca calcula una optimización. Solo consulta el
                     // detalle previamente preparado en segundo plano.
-                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, false) : [];
+                    const frozenGroups = row.predictionDetails?.[String(drawNum)];
+                    const groups = frozenGroups ?? (Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, false) : []);
                     resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
                 } else {
                     resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
@@ -4175,7 +4180,7 @@ const COMPARATIVA_POOL_SIZES: number[] = [3,4,5,6,7,8,9];
 const COMPARATIVA_RECIPE_AVG_NUMS: number[] = [5.00,5.00,5.00,5.00,5.00,5.00]; // Tris: 1 dígito por posición = 5 dígitos
 const COMPARATIVA_GEMINI_PM1_AVG: Record<number, number> = { 1: 13.9, 2: 25.0, 3: 34.0 };
 type ComparativaFamily = 'recetas' | 'gemini' | 'opt10' | 'opt14' | 'opt1' | 'opt2' | 'pools' | 'guru' | 'thesis';
-export type ComparativaRow = { label: string; hits: number[]; avgNums: number; family: ComparativaFamily; optIdx?: number; optNums?: number[]; prediction?: number[]; predictionCandidates?: number[][] };
+export type ComparativaRow = { label: string; hits: number[]; avgNums: number; family: ComparativaFamily; optIdx?: number; optNums?: number[]; prediction?: number[]; predictionCandidates?: number[][]; predictionDetails?: Record<string, number[][]> };
 export function getComparativaDraws(allDraws: Draw[]): number[] {
     if (!allDraws || allDraws.length === 0) {
         return [36938,36939,36940,36941,36942,36943,36944,36945,36946,36947,36948,36949,36950,36951,36952,36953,36954,36955,36956,36957,36958,36959,36960,36961,36962,36963,36964,36965,36966,36967,36968];
