@@ -529,7 +529,7 @@ function ComparativaCellModal({
                     const targetSize = row.family === 'opt1' ? 3 : 4;
                     // El popout nunca calcula una optimización. Solo consulta el
                     // detalle previamente preparado en segundo plano.
-                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, true) : [];
+                    const groups = Number.isFinite(originDrawNum) ? getOptRowCandidates(allDraws, originDrawNum, targetSize, drawNum, false) : [];
                     resolved = { pred5: groups.map(group => group[0] ?? -1), candidates: groups };
                 } else {
                     resolved = getCachedComparativaCellNumbers(row, drawNum, allDraws);
