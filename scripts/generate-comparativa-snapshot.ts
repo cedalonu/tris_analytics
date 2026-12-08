@@ -185,7 +185,7 @@ try {
   if (!rows.length || rows.some((row: any) => !Array.isArray(row.hits) || row.hits.length !== draws.length)) {
     throw new Error('La matriz Comparativa generada está incompleta; se cancela la publicación.');
   }
-  if (poolRows.length !== app.COMPARATIVA_POOLS.length * 7 ||
+  if (poolRows.length !== app.COMPARATIVA_POOLS.length * app.COMPARATIVA_POOL_SIZES.length ||
       poolRows.some((row: any) => !row.predictionDetails ||
         draws.some((drawNum: number) => !Array.isArray(row.predictionDetails[String(drawNum)]) ||
           row.predictionDetails[String(drawNum)].length !== 5 ||
