@@ -1,4 +1,5 @@
 name: Deploy TRIS production from research core
+# Rebuilds the frozen Comparativa after canonical refresh commits.
 
 on:
   push:
