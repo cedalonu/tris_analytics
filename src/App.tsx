@@ -350,6 +350,21 @@ function isOptDiagonal(row: ComparativaRow, drawIdx: number): boolean {
 // (cada top ±1, con el dígito mismo incluido — la regla del walk-forward
 // Python, no la de los bloques ±1 guardados).
 function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraws: Draw[]): { pred5: number[]; candidates: number[][] } {
+    if (row.family === 'pools') {
+        const match = row.label.match(/^pool(\\d+)#(\\d+)$/);
+        if (match) {
+            const poolId = COMPARATIVA_POOLS[Number(match[1]) - 1];
+            const poolSize = Number(match[2]);
+            if (poolId && Number.isInteger(poolSize) && poolSize > 0) {
+                const predictions = getPoolsForDrawAllPos(allDraws, drawNum, poolSize);
+                const candidates = predictions.map(result => {
+                    const group = (result as any)[poolId];
+                    return Array.isArray(group) ? group.slice(0, poolSize) : [];
+                });
+                return { pred5: candidates.map(group => group[0] ?? -1), candidates };
+            }
+        }
+    }
     if (row.family === 'gemini') {
         const cached = getCachedGeminiGroups(allDraws, drawNum);
         const mm = row.label.match(/Gemini (\d+)(['\u2032])?/);
@@ -4254,11 +4269,6 @@ export async function getComparativaRows(draws: number[], allDraws: Draw[], onPr
         for (const sz of COMPARATIVA_POOL_SIZES) {
             const hits: number[] = [];
             for (const dNum of draws) {
-                const histIdx = dNum - baseDraw;
-                if (histIdx >= 0 && histIdx < 30 && COMPARATIVA_POOL_HITS[`${pool}#${sz}`]?.[histIdx] !== undefined) {
-                    hits.push(COMPARATIVA_POOL_HITS[`${pool}#${sz}`][histIdx]);
-                    continue;
-                }
                 const drawObj = drawByNum.get(dNum);
                 if (!drawObj) { hits.push(0); continue; }
                 const cacheKey = `${dNum}:${sz}`;
@@ -4268,8 +4278,12 @@ export async function getComparativaRows(draws: number[], allDraws: Draw[], onPr
                     preds = getPoolsForDrawAllPos(allDraws, dNum, sz);
                     poolPredictionsCache.set(cacheKey, preds);
                 }
-                const top1 = preds.map(pr => ((pr as any)[pool] || [])[0] ?? -1);
-                hits.push(positionsCorrect(top1, drawObj));
+                // El tamaño de la fila pool#N define N candidatos por posición.
+                // Un acierto ocurre si el ganador está dentro del grupo de esa posición.
+                hits.push(preds.reduce((count, result, pos) => {
+                    const group = (result as any)[pool];
+                    return count + (Array.isArray(group) && group.slice(0, sz).includes(drawObj.digits[pos]) ? 1 : 0);
+                }, 0));
             }
             rows.push({ label: `pool${poolIndex + 1}#${sz}`, hits, avgNums: sz, family: 'pools' });
             publishProgress();
