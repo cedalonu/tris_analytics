@@ -192,6 +192,24 @@ try {
           row.predictionDetails[String(drawNum)].some((group: any) => !Array.isArray(group) || group.length !== Number(row.label.split('#')[1]))))) {
     throw new Error('Snapshot de pools incompleto: se cancela la publicación para proteger la veracidad de la Comparativa.');
   }
+
+  // Auditoría de integridad: volver a derivar cada contador desde los mismos
+  // candidatos congelados que leerá el popout. Cualquier diferencia bloquea
+  // la publicación en lugar de presentar una Comparativa engañosa.
+  for (const row of poolRows) {
+    const poolSize = Number(row.label.split('#')[1]);
+    for (let column = 0; column < draws.length; column++) {
+      const target = allDraws.find((draw: any) => draw.num === draws[column]);
+      const groups = row.predictionDetails[String(draws[column])];
+      const expectedHits = target
+        ? groups.reduce((count: number, group: number[], pos: number) =>
+            count + (group.includes(target.digits[pos]) ? 1 : 0), 0)
+        : 0;
+      if (row.hits[column] !== expectedHits) {
+        throw new Error(`Aciertos no coinciden con candidatos congelados: ${row.label}, sorteo #${draws[column]} (celda=${row.hits[column]}, esperado=${expectedHits}, poolSize=${poolSize}).`);
+      }
+    }
+  }
   const snapshot = {
     schemaVersion: 1,
     latestDraw: latest.num,
