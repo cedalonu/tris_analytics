@@ -4202,7 +4202,7 @@ const COMPARATIVA_POOL_HITS: Record<string, number[]> = {
     'p6#9': [0,0,0,0,0,0,0,1,0,0,0,1,0,1,1,0,1,0,0,1,0,0,1,0,0,2,1,1,0,0],
     'p7#9': [2,1,0,0,0,2,0,0,0,1,0,1,0,0,0,0,0,1,1,1,1,0,1,0,0,0,1,0,0,1],
 };
-const COMPARATIVA_POOLS: string[] = ['frequency','longAbsence','shortAbsence','balanced','recentFrequency','balanced8020','balanced7030','final','p2','p3','p4','p5','p6','p7'];
+export const COMPARATIVA_POOLS: string[] = ['frequency','longAbsence','shortAbsence','balanced','recentFrequency','balanced8020','balanced7030','final','p2','p3','p4','p5','p6','p7'];
 const COMPARATIVA_POOL_SIZES: number[] = [3,4,5,6,7,8,9];
 const COMPARATIVA_RECIPE_AVG_NUMS: number[] = [5.00,5.00,5.00,5.00,5.00,5.00]; // Tris: 1 dígito por posición = 5 dígitos
 const COMPARATIVA_GEMINI_PM1_AVG: Record<number, number> = { 1: 13.9, 2: 25.0, 3: 34.0 };
