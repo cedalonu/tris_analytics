@@ -358,6 +358,7 @@ function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraw
             if (poolId && Number.isInteger(poolSize) && poolSize > 0) {
                 // La Comparativa congelada es la única fuente de verdad para
                 // las filas pool: celda y popout deben leer exactamente los mismos grupos.
+                // No recalcular aquí: una lectura distinta invalidaría la auditoría del snapshot.
                 const frozen = row.predictionDetails?.[String(drawNum)];
                 if (Array.isArray(frozen) && frozen.length === 5 &&
                     frozen.every(group => Array.isArray(group) && group.length === poolSize)) {
