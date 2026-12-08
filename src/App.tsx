@@ -225,7 +225,19 @@ function ComparativaPopoutModal({
         for (const row of filteredRows) {
             try {
                 let candidates: number[][];
-                if (row.family === 'opt1' || row.family === 'opt2') {
+                if (row.family === 'pools') {
+                    // Pools: el popout consume exactamente los grupos congelados
+                    // que se usaron para calcular hits en la celda.
+                    const frozen = row.predictionDetails?.[String(drawNum)];
+                    const poolMatch = row.label.match(/^pool(\\d+)#(\\d+)$/);
+                    const poolSize = poolMatch ? Number(poolMatch[2]) : 0;
+                    if (!Array.isArray(frozen) || frozen.length !== 5 || !poolSize ||
+                        frozen.some(group => !Array.isArray(group) || group.length !== poolSize)) {
+                        console.warn('Pool congelado incompleto; se omite para no mostrar candidatos engañosos:', row.label, drawNum);
+                        continue;
+                    }
+                    candidates = frozen.map(group => [...group]);
+                } else if (row.family === 'opt1' || row.family === 'opt2') {
                     const frozen = row.predictionDetails?.[String(drawNum)];
                     candidates = frozen ? frozen.map(group => [...group]) : [];
                 } else {
