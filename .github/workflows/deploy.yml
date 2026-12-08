@@ -37,10 +37,9 @@ jobs:
           path: production-source
 
       - name: Set up Node.js
-- run: npm install
-- run: npm run build
-          cache: npm
-          cache-dependency-path: production-source/package-lock.json
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
       - name: Install dependencies
         working-directory: production-source
