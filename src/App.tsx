@@ -1739,7 +1739,7 @@ export default function App() {
             return () => { cancelled = true; };
         }
         const latest = allDraws[allDraws.length - 1];
-        const url = new URL('data/gemini/latest.json', document.baseURI);
+        const url = new URL('../data/gemini/latest.json', import.meta.url);
         url.searchParams.set('history', String(latest.num));
         fetch(url.toString(), { cache: 'no-store' })
             .then(response => {
@@ -7744,7 +7744,7 @@ ${breakdownRows30.slice(20).join('\n')}
             const expectedDraws = COMPARATIVA_DRAWS;
             const loadRows = async (): Promise<ComparativaRow[]> => {
                 try {
-                    const response = await fetch(new URL('data/comparativa/latest.json', document.baseURI).toString(), { cache: 'no-store' });
+                    const response = await fetch(new URL('../data/comparativa/latest.json', import.meta.url).toString(), { cache: 'no-store' });
                     if (response.ok) {
                         const snapshot = await response.json();
                         const validRows = Array.isArray(snapshot?.rows)
