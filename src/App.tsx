@@ -356,6 +356,13 @@ function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraw
             const poolId = COMPARATIVA_POOLS[Number(match[1]) - 1];
             const poolSize = Number(match[2]);
             if (poolId && Number.isInteger(poolSize) && poolSize > 0) {
+                // La Comparativa congelada es la única fuente de verdad para
+                // las filas pool: celda y popout deben leer exactamente los mismos grupos.
+                const frozen = row.predictionDetails?.[String(drawNum)];
+                if (Array.isArray(frozen) && frozen.length === 5 &&
+                    frozen.every(group => Array.isArray(group) && group.length === poolSize)) {
+                    return { pred5: frozen.map(group => group[0] ?? -1), candidates: frozen.map(group => [...group]) };
+                }
                 const predictions = getPoolsForDrawAllPos(allDraws, drawNum, poolSize);
                 const candidates = predictions.map(result => {
                     const group = (result as any)[poolId];
@@ -1667,7 +1674,7 @@ function getPoolsForDraw(allDraws: Draw[], drawNum: number | null, poolSize: num
 }
 
 // Pools de las 5 posiciones para un sorteo (o el próximo si drawNum es null).
-function getPoolsForDrawAllPos(allDraws: Draw[], drawNum: number | null, poolSize: number): PoolResult[] {
+export function getPoolsForDrawAllPos(allDraws: Draw[], drawNum: number | null, poolSize: number): PoolResult[] {
     return [0, 1, 2, 3, 4].map(pos => getPoolsForDraw(allDraws, drawNum, poolSize, pos));
 }
 
