@@ -351,7 +351,7 @@ function isOptDiagonal(row: ComparativaRow, drawIdx: number): boolean {
 // Python, no la de los bloques ±1 guardados).
 function getComparativaCellNumbers(row: ComparativaRow, drawNum: number, allDraws: Draw[]): { pred5: number[]; candidates: number[][] } {
     if (row.family === 'pools') {
-        const match = row.label.match(/^pool(\\d+)#(\\d+)$/);
+        const match = row.label.match(/^pool(\d+)#(\d+)$/);
         if (match) {
             const poolId = COMPARATIVA_POOLS[Number(match[1]) - 1];
             const poolSize = Number(match[2]);
