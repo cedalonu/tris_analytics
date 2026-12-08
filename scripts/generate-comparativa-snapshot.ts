@@ -119,7 +119,23 @@ try {
     for (const targetDrawNum of draws) {
       row.predictionDetails[String(targetDrawNum)] = app.getComparativaOptCandidates(allDraws, rowDrawNum, targetSize, targetDrawNum);
     }
-    console.log(`Detalle Opt congelado ${index + 1}/${optRows.length}: ${row.label} (${draws.length} sorteos).`);
+
+    // Fuente única de verdad: los aciertos de cada celda se derivan de los
+    // mismos candidatos congelados que consumirá el popout. No conservar
+    // COMPARATIVA_OPT_MATRIX/OPT14_MATRIX cuando puedan representar otra
+    // versión de la predicción.
+    row.hits = draws.map((targetDrawNum: number) => {
+      const target = allDraws.find((draw: any) => draw.num === targetDrawNum);
+      const groups = row.predictionDetails[String(targetDrawNum)];
+      if (!target) return -1;
+      if (!Array.isArray(groups) || groups.length !== 5 ||
+          groups.some((group: any) => !Array.isArray(group) || group.length === 0)) {
+        throw new Error(`Detalle Opt incompleto: ${row.label}, sorteo #${targetDrawNum}.`);
+      }
+      return groups.reduce((count: number, group: number[], pos: number) =>
+        count + (group.includes(target.digits[pos]) ? 1 : 0), 0);
+    });
+    console.log(`Detalle Opt congelado y puntuado ${index + 1}/${optRows.length}: ${row.label} (${draws.length} sorteos).`);
   }
   if (!rows.length || rows.some((row: any) => !Array.isArray(row.hits) || row.hits.length !== draws.length)) {
     throw new Error('La matriz Comparativa generada está incompleta; se cancela la publicación.');
