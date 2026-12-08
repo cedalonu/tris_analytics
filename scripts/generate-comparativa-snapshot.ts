@@ -137,8 +137,60 @@ try {
     });
     console.log(`Detalle Opt congelado y puntuado ${index + 1}/${optRows.length}: ${row.label} (${draws.length} sorteos).`);
   }
+  // Congelar también los candidatos de los 14 pools y 7 tamaños.
+  // El contador y el popout se calculan desde estos mismos grupos, no desde
+  // dos ejecuciones independientes de la caché del navegador.
+  const poolRows = rows.filter((row: any) => row.family === 'pools');
+  const poolPredictionCache = new Map<string, number[][]>();
+  for (let index = 0; index < poolRows.length; index++) {
+    const row = poolRows[index];
+    const match = /^pool(\\d+)#(\\d+)$/.exec(row.label);
+    if (!match) throw new Error(`Nombre de pool inválido en Comparativa: ${row.label}`);
+    const poolId = app.COMPARATIVA_POOLS[Number(match[1]) - 1];
+    const poolSize = Number(match[2]);
+    if (!poolId || !Number.isInteger(poolSize) || poolSize < 1) {
+      throw new Error(`Pool o tamaño inválido: ${row.label}`);
+    }
+    row.predictionDetails = {};
+    row.hits = draws.map((targetDrawNum: number) => {
+      const cacheKey = `${targetDrawNum}:${poolSize}`;
+      let allPositionPredictions = poolPredictionCache.get(cacheKey);
+      if (!allPositionPredictions) {
+        allPositionPredictions = app.getPoolsForDrawAllPos(allDraws, targetDrawNum, poolSize)
+          .map((result: any) => {
+            const group = result[poolId];
+            if (!Array.isArray(group) || group.length < poolSize) {
+              throw new Error(`Pool incompleto: ${row.label}, sorteo #${targetDrawNum}; se requieren ${poolSize} candidatos por posición.`);
+            }
+            const selected = group.slice(0, poolSize);
+            if (selected.length !== poolSize || selected.some((digit: any) => !Number.isInteger(digit) || digit < 0 || digit > 9)) {
+              throw new Error(`Candidatos inválidos: ${row.label}, sorteo #${targetDrawNum}.`);
+            }
+            return selected;
+          });
+        if (allPositionPredictions.length !== 5) {
+          throw new Error(`Se esperaban cinco posiciones para ${row.label}, sorteo #${targetDrawNum}.`);
+        }
+        poolPredictionCache.set(cacheKey, allPositionPredictions);
+      }
+      row.predictionDetails[String(targetDrawNum)] = allPositionPredictions.map((group: number[]) => [...group]);
+      const target = allDraws.find((draw: any) => draw.num === targetDrawNum);
+      if (!target) return 0;
+      return allPositionPredictions.reduce((count: number, group: number[], pos: number) =>
+        count + (group.includes(target.digits[pos]) ? 1 : 0), 0);
+    });
+    console.log(`Pool congelado y puntuado ${index + 1}/${poolRows.length}: ${row.label} (${draws.length} sorteos).`);
+  }
+
   if (!rows.length || rows.some((row: any) => !Array.isArray(row.hits) || row.hits.length !== draws.length)) {
     throw new Error('La matriz Comparativa generada está incompleta; se cancela la publicación.');
+  }
+  if (poolRows.length !== app.COMPARATIVA_POOLS.length * 7 ||
+      poolRows.some((row: any) => !row.predictionDetails ||
+        draws.some((drawNum: number) => !Array.isArray(row.predictionDetails[String(drawNum)]) ||
+          row.predictionDetails[String(drawNum)].length !== 5 ||
+          row.predictionDetails[String(drawNum)].some((group: any) => !Array.isArray(group) || group.length !== Number(row.label.split('#')[1]))))) {
+    throw new Error('Snapshot de pools incompleto: se cancela la publicación para proteger la veracidad de la Comparativa.');
   }
   const snapshot = {
     schemaVersion: 1,
