@@ -144,7 +144,7 @@ try {
   const poolPredictionCache = new Map<string, number[][]>();
   for (let index = 0; index < poolRows.length; index++) {
     const row = poolRows[index];
-    const match = /^pool(\\d+)#(\\d+)$/.exec(row.label);
+    const match = /^pool(\d+)#(\d+)$/.exec(row.label);
     if (!match) throw new Error(`Nombre de pool inválido en Comparativa: ${row.label}`);
     const poolId = app.COMPARATIVA_POOLS[Number(match[1]) - 1];
     const poolSize = Number(match[2]);
