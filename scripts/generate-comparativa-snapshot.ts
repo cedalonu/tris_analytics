@@ -153,7 +153,7 @@ try {
     }
     row.predictionDetails = {};
     row.hits = draws.map((targetDrawNum: number) => {
-      const cacheKey = `${targetDrawNum}:${poolSize}`;
+      const cacheKey = `${targetDrawNum}:${poolSize}:${poolId}`;
       let allPositionPredictions = poolPredictionCache.get(cacheKey);
       if (!allPositionPredictions) {
         allPositionPredictions = app.getPoolsForDrawAllPos(allDraws, targetDrawNum, poolSize)
