@@ -1566,17 +1566,36 @@ function safeLSSet(key: string, value: string): boolean {
 
 const predCacheMap = new Map<string, PoolResult>();
 
+// Una caché anterior podía conservar solo el top-1 por posición aunque la fila
+// solicitara poolSize=9. Nunca aceptar un PoolResult incompleto para ese tamaño.
+const POOL_RESULT_ARRAY_KEYS: (keyof PoolResult)[] = [
+    'frequency', 'longAbsence', 'shortAbsence', 'balanced', 'recentFrequency',
+    'balanced8020', 'balanced7030', 'final', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'
+];
+function isPoolResultForSize(value: any, poolSize: number): value is PoolResult {
+    return !!value && POOL_RESULT_ARRAY_KEYS.every(key =>
+        Array.isArray(value[key]) &&
+        value[key].length >= poolSize &&
+        value[key].slice(0, poolSize).every((digit: any) =>
+            Number.isInteger(digit) && digit >= 0 && digit <= 9
+        )
+    );
+}
+
 function savePredictionIfNotExists(concurso: number, draws: Draw[], poolSize: number = 6, pos: number = 0): PoolResult | null {
     const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v10_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v11_sz_${poolSize}_p${pos}_` + concurso;
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     if (saved) {
         try { 
             const parsed = JSON.parse(saved);
-            predCacheMap.set(cacheKey, parsed);
-            return parsed; 
+            if (isPoolResultForSize(parsed, poolSize)) {
+                predCacheMap.set(cacheKey, parsed);
+                return parsed;
+            }
+            localStorage.removeItem(key);
         } catch(e){}
     }
     const idx = indexOfNum(draws, concurso);
@@ -1595,13 +1614,16 @@ function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, po
     const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v10_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v11_sz_${poolSize}_p${pos}_` + concurso;
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     if (saved) {
         try { 
             const parsed = JSON.parse(saved);
-            predCacheMap.set(cacheKey, parsed);
-            return parsed; 
+            if (isPoolResultForSize(parsed, poolSize)) {
+                predCacheMap.set(cacheKey, parsed);
+                return parsed;
+            }
+            localStorage.removeItem(key); 
         } catch(e){}
     }
     return savePredictionIfNotExists(concurso, draws, poolSize, pos);
