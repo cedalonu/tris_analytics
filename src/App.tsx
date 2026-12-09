@@ -229,7 +229,7 @@ function ComparativaPopoutModal({
                     // Pools: el popout consume exactamente los grupos congelados
                     // que se usaron para calcular hits en la celda.
                     const frozen = row.predictionDetails?.[String(drawNum)];
-                    const poolMatch = row.label.match(/^pool(\\d+)#(\\d+)$/);
+                    const poolMatch = row.label.match(/^pool(\d+)#(\d+)$/);
                     const poolSize = poolMatch ? Number(poolMatch[2]) : 0;
                     if (!Array.isArray(frozen) || frozen.length !== 5 || !poolSize ||
                         frozen.some(group => !Array.isArray(group) || group.length !== poolSize)) {
