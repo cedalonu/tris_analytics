@@ -1,0 +1,84 @@
+name: Deploy TRIS production from main
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'assets/**'
+      - 'public/**'
+      - 'data/canonical/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.*'
+      - 'tsconfig.json'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main as production source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production-source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: production-source
+        run: npm install --legacy-peer-deps
+
+      # Informativos: si fallan se muestra la advertencia, pero no bloquean el despliegue.
+      - name: Type check
+        working-directory: production-source
+        continue-on-error: true
+        run: npm run lint --if-present
+
+      - name: Research test suite
+        working-directory: production-source
+        continue-on-error: true
+        run: npm run test:research --if-present
+
+      - name: Build production application
+        working-directory: production-source
+        run: npm run build
+
+      - name: Verify production artifact
+        run: |
+          set -euo pipefail
+          test -s production-source/dist/index.html
+          test -d production-source/dist/assets
+          touch production-source/dist/.nojekyll
+          echo "Production artifact verified:"
+          find production-source/dist -maxdepth 2 -type f | head -30
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload production Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: production-source/dist
+
+      - name: Deploy production site
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
