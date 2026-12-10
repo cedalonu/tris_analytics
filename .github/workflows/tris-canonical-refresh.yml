@@ -9,6 +9,7 @@ on:
   schedule:
     # Polling frecuente: la página principal puede recibir el resultado antes
     # El flujo también se ejecuta al cambiar este archivo para probar el refresco.
+    # El generador evita commits y despliegues cuando el CSV oficial no cambia.
     # del corte posterior al sorteo. Solo despliega si el CSV oficial cambió.
     - cron: '3-59/5 * * * *'
   workflow_dispatch:
