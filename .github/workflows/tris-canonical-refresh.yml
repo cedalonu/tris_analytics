@@ -8,6 +8,7 @@ on:
       - '.github/workflows/tris-canonical-refresh.yml'
   schedule:
     # Polling frecuente: la página principal puede recibir el resultado antes
+    # El flujo también se ejecuta al cambiar este archivo para probar el refresco.
     # del corte posterior al sorteo. Solo despliega si el CSV oficial cambió.
     - cron: '*/5 * * * *'
   workflow_dispatch:
