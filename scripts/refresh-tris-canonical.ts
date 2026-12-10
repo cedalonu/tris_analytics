@@ -27,6 +27,29 @@ for (const old of previous) {
 }
 const latest=draws.at(-1)!;
 const sha256=createHash("sha256").update(bytes).digest("hex");
+let previousManifest: any = null;
+try {
+ previousManifest = JSON.parse(await readFile("data/canonical/source-manifest.json","utf8"));
+} catch(error) {
+ if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+}
+if (previousManifest?.sha256 === sha256 &&
+    previousManifest?.latestDrawId === latest.drawId &&
+    previousManifest?.rowCount === draws.length) {
+ const existingBytes = await readFile("data/canonical/Tris.csv");
+ if (Buffer.compare(existingBytes, Buffer.from(bytes)) === 0) {
+  console.log(JSON.stringify({
+   status:"unchanged",
+   latestDrawId:latest.drawId,
+   latestDigits:latest.digits.join(""),
+   latestDate:latest.date,
+   rowCount:draws.length,
+   sha256,
+   message:"Official CSV and canonical snapshot are identical; no files changed and no deployment is needed."
+  },null,2));
+  process.exit(0);
+ }
+}
 const manifest={
  schemaVersion:1,sourceUrl:SOURCE_URL,fetchedAt,sha256,byteLength:bytes.byteLength,rowCount:draws.length,
  earliestDrawId:draws[0].drawId,latestDrawId:latest.drawId,earliestDate:draws[0].date,latestDate:latest.date,
