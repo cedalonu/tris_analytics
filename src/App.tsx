@@ -1760,7 +1760,7 @@ export default function App() {
                 return response.json();
             })
             .then(snapshot => {
-                if (cancelled || snapshot?.schemaVersion !== 1 || snapshot.latestDraw !== latest.num || !Array.isArray(snapshot.entries)) return;
+                if (cancelled || snapshot?.schemaVersion !== 1 || !Array.isArray(snapshot.entries)) return;
                 for (const entry of snapshot.entries) {
                     if (!entry || typeof entry.cacheKey !== 'string' || !entry.groups
                         || ![1, 2, 3].every((k: number) => Array.isArray(entry.groups[k]) && entry.groups[k].length === 5)) continue;
