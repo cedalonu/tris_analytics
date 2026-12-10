@@ -6,21 +6,6 @@ name: TRIS — actualización y publicación unificadas
 on:
   schedule:
     - cron: '*/5 * * * *'
-  push:
-    branches: ["main", "research-core-v1"]
-    paths:
-      - 'src/**'
-      - 'scripts/**'
-      - 'index.html'
-      - 'assets/**'
-      - 'public/**'
-      - 'data/canonical/**'
-      - 'data/frozen/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'vite.config.*'
-      - 'tsconfig.json'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
