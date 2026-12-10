@@ -1,12 +1,16 @@
-name: Deploy TRIS production from research core
-# Rebuilds the frozen Comparativa after canonical refresh commits.
+name: TRIS — actualización y publicación unificadas
+# Un solo flujo: consulta fuente oficial sin caché, valida, actualiza histórico,
+# congela Comparativa y Gemini, prueba y publica. El horario vive en main;
+# push/manual desde research-core-v1 usa exactamente la misma receta.
 
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   push:
     branches: ["main", "research-core-v1"]
     paths:
       - 'src/**'
-      - 'scripts/generate-comparativa-snapshot.ts'
+      - 'scripts/**'
       - 'index.html'
       - 'assets/**'
       - 'public/**'
@@ -26,14 +30,15 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: "tris-production"
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - name: Checkout research core as production source
+      - name: Checkout research core as the only production source
         uses: actions/checkout@v4
         with:
           ref: research-core-v1
@@ -42,11 +47,25 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install dependencies
         working-directory: production-source
         run: npm install --legacy-peer-deps
+
+      - name: Refresh canonical history from official CSV (cache-busted)
+        working-directory: production-source
+        run: |
+          set -euo pipefail
+          npx tsx scripts/refresh-tris-canonical.ts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/canonical/Tris.csv data/canonical/source-manifest.json public/data/canonical/Tris.csv public/data/canonical/source-manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(tris): refresh canonical history from official source"
+          else
+            echo "Canonical history unchanged; continuing to validate and deploy the current frozen state."
+          fi
 
       - name: Type check
         working-directory: production-source
@@ -56,47 +75,45 @@ jobs:
         working-directory: production-source
         run: npm run test:research
 
-      - name: Generate frozen Comparativa snapshot from canonical history
+      - name: Generate frozen Comparativa and Gemini snapshot
         working-directory: production-source
+        timeout-minutes: 30
         run: npm run comparativa:snapshot
-      - name: Commit frozen Gemini history without losing concurrent canonical updates
+
+      - name: Commit all refreshed canonical and frozen data safely
         working-directory: production-source
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/canonical/Tris.csv data/canonical/source-manifest.json public/data/canonical/Tris.csv public/data/canonical/source-manifest.json data/frozen/gemini.json public/data/gemini/latest.json public/data/comparativa/latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(tris): freeze Comparativa for canonical draw"
+          fi
           for attempt in 1 2 3 4 5; do
-            git add data/frozen/gemini.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Freeze Gemini forecast for next TRIS draw"
-            fi
-
             generated_csv_sha=$(sha256sum data/canonical/Tris.csv | cut -d' ' -f1)
             git fetch origin research-core-v1
-            if ! git rebase origin/research-core-v1; then
-              echo "Concurrent update conflicts with the generated snapshot; aborting rebase safely."
-              git rebase --abort
-              exit 1
-            fi
+            git rebase origin/research-core-v1
             current_csv_sha=$(sha256sum data/canonical/Tris.csv | cut -d' ' -f1)
-
             if [ "$generated_csv_sha" != "$current_csv_sha" ]; then
-              echo "Canonical history advanced during Gemini generation; resume from frozen cache against the latest CSV."
+              echo "Canonical history advanced during generation; regenerate the frozen snapshot."
               npm run comparativa:snapshot
-              git add data/frozen/gemini.json
+              git add data/frozen/gemini.json public/data/gemini/latest.json public/data/comparativa/latest.json
               if ! git diff --cached --quiet; then
-                git commit -m "Refresh frozen Gemini history for latest TRIS draw"
+                git commit -m "data(tris): regenerate frozen Comparativa for latest draw"
               fi
             fi
-
             if git push origin HEAD:research-core-v1; then
-              echo "Frozen Gemini history committed to the latest research branch."
-              exit 0
+              echo "Canonical history and frozen Comparativa synchronized on research-core-v1."
+              break
             fi
-            echo "Push race on attempt $attempt; retrying after fetching the branch."
+            if [ "$attempt" -eq 5 ]; then
+              echo "Unable to synchronize after five attempts." >&2
+              exit 1
+            fi
+            echo "Push race on attempt $attempt; retrying."
           done
-          echo "Could not synchronize frozen Gemini history after five attempts."
-          exit 1
+
       - name: Build production application
         working-directory: production-source
         run: npm run build
@@ -109,24 +126,23 @@ jobs:
           run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "TRIS frozen prospective portfolio" --branch research-core-v1 --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           target="production-source/public/data/phase10"
           mkdir -p "$target"
-          if [ -z "$run_id" ]; then
-            echo "No successful frozen-portfolio run found; ledger remains unavailable."
-            exit 0
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name tris-frozen-prospective-portfolio-ledger --dir /tmp/tris-phase10-ledger
+            for file in latest-report.md portfolio-manifest.json forecasts.jsonl results.jsonl family-concordance.json family-concordance.md; do
+              if [ -f "/tmp/tris-phase10-ledger/$file" ]; then cp "/tmp/tris-phase10-ledger/$file" "$target/$file"; fi
+            done
+          else
+            echo "No successful frozen-portfolio run found; keeping the ledger unavailable."
           fi
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name tris-frozen-prospective-portfolio-ledger --dir /tmp/tris-phase10-ledger
-          for file in latest-report.md portfolio-manifest.json forecasts.jsonl results.jsonl family-concordance.json family-concordance.md; do
-            if [ -f "/tmp/tris-phase10-ledger/$file" ]; then cp "/tmp/tris-phase10-ledger/$file" "$target/$file"; fi
-          done
-          echo "Published frozen ledger from workflow run $run_id"
 
       - name: Verify production artifact
         run: |
           set -euo pipefail
           test -s production-source/dist/index.html
           test -d production-source/dist/assets
+          test -s production-source/dist/data/comparativa/latest.json
+          node -e "const s=require('./production-source/dist/data/comparativa/latest.json'); if(!s.latestDraw || !Array.isArray(s.draws) || !Array.isArray(s.rows) || !s.rows.length || s.rows.some(r=>!Array.isArray(r.hits)||r.hits.length!==s.draws.length)) process.exit(1); console.log('Comparativa verificada:',s.latestDraw,s.rows.length,'filas,',s.draws.length,'columnas')"
           touch production-source/dist/.nojekyll
-          echo "Production artifact verified:"
-          find production-source/dist -maxdepth 2 -type f | head -30
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
