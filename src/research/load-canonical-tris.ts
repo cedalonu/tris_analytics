@@ -57,7 +57,8 @@ export async function loadCanonicalTrisDataset(fetcher: typeof fetch = fetch): P
   // El manifiesto se calcula sobre los bytes recibidos, de modo que INA conserva
   // la verificación SHA-256 sin depender de que el workflow programado haya corrido.
   try {
-    const response = await fetcher(OFFICIAL_TRIS_CSV_URL, { cache: "no-store" });
+    const liveUrl = `${OFFICIAL_TRIS_CSV_URL}?_tris_refresh=${Date.now()}`;
+    const response = await fetcher(liveUrl, { cache: "no-store" });
     if (!response.ok) throw new Error(`Fuente oficial HTTP ${response.status}`);
     const bytes = new Uint8Array(await response.arrayBuffer());
     const fetchedAt = new Date().toISOString();
