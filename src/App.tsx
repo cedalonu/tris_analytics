@@ -7798,7 +7798,7 @@ ${breakdownRows30.slice(20).join('\n')}
                         if (snapshot?.schemaVersion === 1 && validRows && Array.isArray(snapshot.draws) && snapshot.draws.length > 1) {
                             const snapLastPlayed = snapshot.draws[snapshot.draws.length - 2];
                             const currentLast = expectedDraws[expectedDraws.length - 2];
-                            staleNote = `Comparativa congelada hasta el sorteo #${snapLastPlayed}; el histórico actual llega a #${currentLast}. Los sorteos nuevos aparecen como "—" hasta que se regenere el snapshot en el próximo despliegue.`;
+                            staleNote = `Comparativa pendiente de sincronización: el histórico oficial llega al sorteo #${currentLast}, pero las evaluaciones congeladas llegan hasta #${snapLastPlayed}. Las columnas nuevas están pendientes de cálculo y publicación; no representan cero aciertos.`;
                             return alignComparativaSnapshotRows(snapshot.rows as ComparativaRow[], snapshot.draws as number[], expectedDraws);
                         }
                     }
