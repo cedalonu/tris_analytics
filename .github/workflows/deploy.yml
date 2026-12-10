@@ -5,7 +5,7 @@ name: TRIS — actualización y publicación unificadas
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '17 * * * *'
   push:
     branches: ["main", "research-core-v1"]
     paths:
@@ -77,7 +77,7 @@ jobs:
 
       - name: Generate frozen Comparativa and Gemini snapshot
         working-directory: production-source
-        timeout-minutes: 30
+        timeout-minutes: 90
         run: npm run comparativa:snapshot
 
       - name: Commit all refreshed canonical and frozen data safely
