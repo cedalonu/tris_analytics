@@ -5,11 +5,10 @@ name: TRIS — actualización y publicación unificadas
 
 on:
   schedule:
-    # Sorteos CDMX: 13:00, 15:00, 17:00, 19:00 y 21:00.
-    # CSV ~1 h después + 1 h adicional para snapshot, validación y publicación.
-    # GitHub Actions usa UTC; CDMX permanece en UTC-6.
-    - cron: '17 21,23 * * *'
-    - cron: '17 1,3,5 * * *'
+    # Hora CDMX (UTC-6): resultados publicados ~1 h después del sorteo;
+    # ejecución 1 h adicional después: 13:17, 15:17, 17:17, 19:17 y 21:17.
+    - cron: '17 19,21,23 * * *'
+    - cron: '17 1,3 * * *'
   push:
     branches: ["main", "research-core-v1"]
     paths:
