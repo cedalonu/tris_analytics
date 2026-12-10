@@ -5,7 +5,11 @@ name: TRIS — actualización y publicación unificadas
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    # Sorteos CDMX: 13:00, 15:00, 17:00, 19:00 y 21:00.
+    # CSV ~1 h después + 1 h adicional para snapshot, validación y publicación.
+    # GitHub Actions usa UTC; CDMX permanece en UTC-6.
+    - cron: '17 21,23 * * *'
+    - cron: '17 1,3,5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - name: Checkout research core as the only production source
         uses: actions/checkout@v4
