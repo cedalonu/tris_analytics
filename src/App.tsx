@@ -7820,8 +7820,49 @@ ${breakdownRows30.slice(20).join('\n')}
                         if (snapshot?.schemaVersion === 1 && validRows && Array.isArray(snapshot.draws) && snapshot.draws.length > 1) {
                             const snapLastPlayed = snapshot.draws[snapshot.draws.length - 2];
                             const currentLast = expectedDraws[expectedDraws.length - 2];
-                            staleNote = `Comparativa pendiente de sincronización: el histórico oficial llega al sorteo #${currentLast}, pero las evaluaciones congeladas llegan hasta #${snapLastPlayed}. Las columnas nuevas están pendientes de cálculo y publicación; no representan cero aciertos.`;
-                            return alignComparativaSnapshotRows(snapshot.rows as ComparativaRow[], snapshot.draws as number[], expectedDraws);
+                            staleNote = `Actualizando Comparativa: el histórico oficial llega al sorteo #${currentLast}; se están calculando en segundo plano las columnas nuevas desde las predicciones históricas congeladas.`;
+                            const aligned = alignComparativaSnapshotRows(snapshot.rows as ComparativaRow[], snapshot.draws as number[], expectedDraws);
+                            const snapshotPlayed = new Set((snapshot.draws as number[]).slice(0, -1));
+                            const missingPlayed = expectedDraws.slice(0, -1).filter((drawNum: number) =>
+                                !snapshotPlayed.has(drawNum) && allDraws.some(draw => draw.num === drawNum));
+                            for (const drawNum of missingPlayed) {
+                                const column = expectedDraws.indexOf(drawNum);
+                                const target = allDraws.find(draw => draw.num === drawNum);
+                                if (!target) continue;
+                                // Calcular solo la(s) columna(s) que llegaron después del snapshot.
+                                // getComparativaRows evalúa recetas, Gemini y pools para ese objetivo;
+                                // no reconstruye los 30 sorteos ni recalcula la matriz completa.
+                                const deltaRows = await getComparativaRows([drawNum], allDraws);
+                                const deltaByLabel = new Map(deltaRows.map(row => [row.label, row]));
+                                for (const row of aligned) {
+                                    const delta = deltaByLabel.get(row.label);
+                                    if (delta && typeof delta.hits[0] === 'number' && delta.hits[0] >= 0) {
+                                        row.hits[column] = delta.hits[0];
+                                    } else if ((row.family === 'opt1' || row.family === 'opt2') &&
+                                        Array.isArray(row.optNums) && row.optNums.length === 5) {
+                                        // Las filas Opt conservan su predicción original; solo se evalúa
+                                        // contra el nuevo resultado, sin volver a optimizar sorteos pasados.
+                                        row.hits[column] = positionsCorrect(row.optNums, target);
+                                    }
+                                    if (row.family === 'pools') {
+                                        const match = row.label.match(/^pool(\\d+)#(\\d+)$/);
+                                        if (match) {
+                                            const poolIndex = Number(match[1]) - 1;
+                                            const poolSize = Number(match[2]);
+                                            const predictions = getPoolsForDrawAllPos(allDraws, drawNum, poolSize);
+                                            const poolName = COMPARATIVA_POOLS[poolIndex];
+                                            const groups = predictions.map(result => {
+                                                const group = (result as any)[poolName];
+                                                return Array.isArray(group) ? group.slice(0, poolSize) : [];
+                                            });
+                                            if (groups.length === 5 && groups.every(group => group.length === poolSize)) {
+                                                row.predictionDetails = { ...(row.predictionDetails || {}), [String(drawNum)]: groups };
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            return aligned;
                         }
                     }
                 } catch { /* fallback a snapshot local del mismo corte */ }
@@ -7855,7 +7896,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [allDraws, COMPARATIVA_DRAWS]);
+    }, [allDraws, COMPARATIVA_DRAWS, geminiSnapshotReady]);
     // No ejecutar optimizaciones históricas en segundo plano al abrir el LAB.
     // El cálculo Opt. se solicita únicamente al abrir su celda; así la Comparativa
     // y el resto de la aplicación no compiten con una cola masiva en el hilo UI.
