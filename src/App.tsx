@@ -3811,6 +3811,24 @@ const geminiDrawResolved = new Map<string, GeminiDrawGroups>();
 // Snapshot oficial del corte actual: permite recuperar por número de sorteo
 // aunque la huella local del histórico difiera por normalización/orden del CSV.
 const geminiSnapshotByDraw = new Map<number, GeminiDrawGroups>();
+
+// Permite al generador de producción hidratar el mismo registro congelado que
+// consume el navegador antes de construir la matriz. Sin esto, el SSR no tiene
+// localStorage ni ejecuta el fetch del snapshot y deja las seis filas en -1.
+export function hydrateGeminiSnapshotForComparativa(
+    entries: Array<{ drawNum: number; cacheKey: string; groups: GeminiDrawGroups }>
+): void {
+    geminiSnapshotByDraw.clear();
+    for (const entry of entries) {
+        if (!Number.isInteger(entry?.drawNum) || typeof entry.cacheKey !== 'string' ||
+            !entry.groups || ![1, 2, 3].every(k => Array.isArray(entry.groups[k]) &&
+                entry.groups[k].length === 5 && entry.groups[k].every(group =>
+                    Array.isArray(group) && group.length === k &&
+                    group.every(digit => Number.isInteger(digit) && digit >= 0 && digit <= 9)))) continue;
+        geminiSnapshotByDraw.set(entry.drawNum, entry.groups);
+        geminiDrawResolved.set(entry.cacheKey, entry.groups);
+    }
+}
 const GEMINI_CACHE_STORAGE_KEY = 'tris_gemini_walkforward_v1';
 let geminiPersistentCacheLoaded = false;
 function loadGeminiPersistentCache(): void {
