@@ -7822,6 +7822,23 @@ ${breakdownRows30.slice(20).join('\n')}
                             const currentLast = expectedDraws[expectedDraws.length - 2];
                             staleNote = `Actualizando Comparativa: el histórico oficial llega al sorteo #${currentLast}; se están calculando en segundo plano las columnas nuevas desde las predicciones históricas congeladas.`;
                             const aligned = alignComparativaSnapshotRows(snapshot.rows as ComparativaRow[], snapshot.draws as number[], expectedDraws);
+                            // La Comparativa hidrata Gemini por su cuenta: este panel vive en un
+                            // componente separado y no puede depender del estado interno de App.
+                            try {
+                                const geminiResponse = await fetch(new URL('../data/gemini/latest.json', import.meta.url).toString(), { cache: 'no-store' });
+                                if (geminiResponse.ok) {
+                                    const geminiSnapshot = await geminiResponse.json();
+                                    if (geminiSnapshot?.schemaVersion === 1 && Array.isArray(geminiSnapshot.entries)) {
+                                        for (const entry of geminiSnapshot.entries) {
+                                            if (!entry || typeof entry.cacheKey !== 'string' || !entry.groups
+                                                || ![1, 2, 3].every((k: number) => Array.isArray(entry.groups[k]) && entry.groups[k].length === 5)) continue;
+                                            geminiDrawResolved.set(entry.cacheKey, entry.groups);
+                                            if (Number.isInteger(entry.drawNum)) geminiSnapshotByDraw.set(entry.drawNum, entry.groups);
+                                            persistGeminiGroups(entry.cacheKey, entry.groups);
+                                        }
+                                    }
+                                }
+                            } catch { /* Gemini faltante no debe bloquear las demás familias */ }
                             const snapshotPlayed = new Set((snapshot.draws as number[]).slice(0, -1));
                             const missingPlayed = expectedDraws.slice(0, -1).filter((drawNum: number) =>
                                 !snapshotPlayed.has(drawNum) && allDraws.some(draw => draw.num === drawNum));
@@ -7896,7 +7913,7 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [allDraws, COMPARATIVA_DRAWS, geminiSnapshotReady]);
+    }, [allDraws, COMPARATIVA_DRAWS]);
     // No ejecutar optimizaciones históricas en segundo plano al abrir el LAB.
     // El cálculo Opt. se solicita únicamente al abrir su celda; así la Comparativa
     // y el resto de la aplicación no compiten con una cola masiva en el hilo UI.
