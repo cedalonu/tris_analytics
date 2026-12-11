@@ -1765,6 +1765,7 @@ export default function App() {
                     if (!entry || typeof entry.cacheKey !== 'string' || !entry.groups
                         || ![1, 2, 3].every((k: number) => Array.isArray(entry.groups[k]) && entry.groups[k].length === 5)) continue;
                     geminiDrawResolved.set(entry.cacheKey, entry.groups);
+                    if (Number.isInteger(entry.drawNum)) geminiSnapshotByDraw.set(entry.drawNum, entry.groups);
                     persistGeminiGroups(entry.cacheKey, entry.groups);
                 }
             })
@@ -3807,6 +3808,9 @@ function geminiGroupsByPos(ranking: { pos: number; digit: number; prob: number }
 type GeminiDrawGroups = Record<number, number[][]>;
 const geminiDrawPromises = new Map<string, Promise<GeminiDrawGroups>>();
 const geminiDrawResolved = new Map<string, GeminiDrawGroups>();
+// Snapshot oficial del corte actual: permite recuperar por número de sorteo
+// aunque la huella local del histórico difiera por normalización/orden del CSV.
+const geminiSnapshotByDraw = new Map<number, GeminiDrawGroups>();
 const GEMINI_CACHE_STORAGE_KEY = 'tris_gemini_walkforward_v1';
 let geminiPersistentCacheLoaded = false;
 function loadGeminiPersistentCache(): void {
@@ -3844,7 +3848,7 @@ function geminiDrawCacheKey(history: Draw[], drawNum: number): string {
 function getCachedGeminiGroups(allDraws: Draw[], drawNum: number): GeminiDrawGroups | null {
     loadGeminiPersistentCache();
     const history = geminiHistoryForDraw(allDraws, drawNum);
-    return geminiDrawResolved.get(geminiDrawCacheKey(history, drawNum)) ?? null;
+    return geminiDrawResolved.get(geminiDrawCacheKey(history, drawNum)) ?? geminiSnapshotByDraw.get(drawNum) ?? null;
 }
 let geminiWorkerInstance: Worker | null = null;
 let geminiWorkerRequestId = 0;
