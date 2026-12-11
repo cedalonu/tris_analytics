@@ -106,6 +106,10 @@ const vite = await createServer({
 });
 try {
   const app = await vite.ssrLoadModule('/src/App.tsx');
+  // Hidratar el snapshot Gemini en el mismo módulo que calcula Comparativa.
+  // En SSR no existe el fetch/localStorage del navegador; sin este paso las filas
+  // Gemini se publican con -1 aunque data/frozen/gemini.json esté completo.
+  app.hydrateGeminiSnapshotForComparativa(frozenEntries);
   const draws = app.getComparativaDraws(allDraws);
   const rows = await app.getComparativaRows(draws, allDraws);
   // Congelar la predicción específica de cada celda Opt. (fila origen × sorteo destino).
