@@ -7846,9 +7846,14 @@ ${breakdownRows30.slice(20).join('\n')}
                                 const column = expectedDraws.indexOf(drawNum);
                                 const target = allDraws.find(draw => draw.num === drawNum);
                                 if (!target) continue;
+                                // Preparar primero Gemini para este objetivo. Las entradas congeladas
+                                // pueden cubrir el último objetivo prospectivo, pero no necesariamente
+                                // los sorteos que llegaron después de la publicación. En ese caso se
+                                // calcula walk-forward con el Worker usando solo el histórico anterior
+                                // al sorteo objetivo; getComparativaRows consume después esa caché.
+                                await getGeminiGroupsForDraw(allDraws, drawNum);
                                 // Calcular solo la(s) columna(s) que llegaron después del snapshot.
-                                // getComparativaRows evalúa recetas, Gemini y pools para ese objetivo;
-                                // no reconstruye los 30 sorteos ni recalcula la matriz completa.
+                                // No reconstruye los 30 sorteos ni recalcula la matriz completa.
                                 const deltaRows = await getComparativaRows([drawNum], allDraws);
                                 const deltaByLabel = new Map(deltaRows.map(row => [row.label, row]));
                                 for (const row of aligned) {
