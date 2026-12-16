@@ -507,7 +507,25 @@ function getOptRowCandidates(allDraws: Draw[], rowDrawNum: number, targetSize: n
 }
 
 export function getComparativaOptCandidates(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number): number[][] {
-    return getOptRowCandidates(allDraws, rowDrawNum, targetSize, drawNum, true);
+    const raw = getOptRowCandidates(allDraws, rowDrawNum, targetSize, drawNum, true);
+    // El consenso puede quedar vacío cuando ninguna frecuencia maestra activa
+    // coincide con la configuración optimizada. No abortar todo el snapshot:
+    // completar solo esas posiciones con el ranking histórico posicional,
+    // usando exclusivamente sorteos anteriores al objetivo.
+    const historyBeforeTarget = allDraws.filter(draw => draw.num < drawNum);
+    return Array.from({ length: 5 }, (_, pos) => {
+        const existing = Array.isArray(raw[pos]) ? raw[pos].filter(n =>
+            Number.isInteger(n) && n >= 0 && n <= 9
+        ).slice(0, targetSize) : [];
+        if (existing.length >= targetSize) return existing;
+        const positionalHistory = posDraws(historyBeforeTarget, pos);
+        const fallback = Array.from({ length: 10 }, (_, digit) => digit)
+            .filter(digit => !existing.includes(digit))
+            .sort((a, b) =>
+                getNumberScore(b, positionalHistory) - getNumberScore(a, positionalHistory) || a - b
+            );
+        return [...existing, ...fallback.slice(0, targetSize - existing.length)];
+    });
 }
 
 function getOptRowPrediction(allDraws: Draw[], rowDrawNum: number, targetSize: number, drawNum: number, allowCompute = true): number[] {
