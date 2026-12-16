@@ -7803,6 +7803,10 @@ ${breakdownRows30.slice(20).join('\n')}
     const [baseComparativaRows, setBaseComparativaRows] = useState<ComparativaRow[]>([]);
     const [comparativaRowsLoading, setComparativaRowsLoading] = useState(false);
     const [comparativaSnapshotNote, setComparativaSnapshotNote] = useState<string | null>(null);
+    // La referencia de allDraws puede cambiar por renders ajenos al histórico.
+    // Usar una huella de contenido evita cancelar y reiniciar la carga del snapshot
+    // continuamente, lo que dejaba la tabla sin filas aunque el JSON estuviera listo.
+    const comparativaLoadVersion = `${getComparativaHistoryKey(allDraws)}:${COMPARATIVA_DRAWS.join(',')}`;
     useEffect(() => {
         // Precalentar la matriz en segundo plano al disponer del histórico,
         // no al abrir Comparativa. Así el panel solo consulta el resultado.
@@ -7953,7 +7957,9 @@ ${breakdownRows30.slice(20).join('\n')}
             });
         }, 0);
         return () => { cancelled = true; clearTimeout(timer); };
-    }, [allDraws, COMPARATIVA_DRAWS]);
+    // La carga depende del contenido del histórico, no de la identidad del array.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [comparativaLoadVersion]);
     // No ejecutar optimizaciones históricas en segundo plano al abrir el LAB.
     // El cálculo Opt. se solicita únicamente al abrir su celda; así la Comparativa
     // y el resto de la aplicación no compiten con una cola masiva en el hilo UI.
