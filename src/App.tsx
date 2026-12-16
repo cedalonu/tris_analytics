@@ -163,6 +163,20 @@ function ComparativaOverlayHost({
         };
         return () => { comparativaOverlayDispatch = null; };
     }, []);
+    // Escape cierra únicamente los popouts de la Comparativa, sin cerrar el LAB.
+    useEffect(() => {
+        const handleComparativaEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return;
+            if (comparativaCell !== null || comparativaPopout !== null) {
+                event.preventDefault();
+                event.stopPropagation();
+                setComparativaCell(null);
+                setComparativaPopout(null);
+            }
+        };
+        document.addEventListener('keydown', handleComparativaEscape, true);
+        return () => document.removeEventListener('keydown', handleComparativaEscape, true);
+    }, [comparativaCell, comparativaPopout]);
     return (
         <>
             <ComparativaPopoutModal
