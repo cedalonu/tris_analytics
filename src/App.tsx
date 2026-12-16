@@ -7822,7 +7822,11 @@ ${breakdownRows30.slice(20).join('\n')}
             let staleNote: string | null = null;
             const loadRows = async (): Promise<ComparativaRow[]> => {
                 try {
-                    const response = await fetch(new URL('../data/comparativa/latest.json', import.meta.url).toString(), { cache: 'no-store' });
+                    // Resolver los JSON desde la URL base real de la página publicada.
+                    // import.meta.url apunta al bundle dentro de /assets y puede producir
+                    // una ruta distinta en GitHub Pages/subdirectorios.
+                    const snapshotUrl = new URL('data/comparativa/latest.json', document.baseURI).toString();
+                    const response = await fetch(snapshotUrl, { cache: 'no-store' });
                     if (response.ok) {
                         const snapshot = await response.json();
                         const validRows = Array.isArray(snapshot?.rows)
@@ -7855,7 +7859,8 @@ ${breakdownRows30.slice(20).join('\n')}
                             // La Comparativa hidrata Gemini por su cuenta: este panel vive en un
                             // componente separado y no puede depender del estado interno de App.
                             try {
-                                const geminiResponse = await fetch(new URL('../data/gemini/latest.json', import.meta.url).toString(), { cache: 'no-store' });
+                                const geminiUrl = new URL('data/gemini/latest.json', document.baseURI).toString();
+                                const geminiResponse = await fetch(geminiUrl, { cache: 'no-store' });
                                 if (geminiResponse.ok) {
                                     const geminiSnapshot = await geminiResponse.json();
                                     if (geminiSnapshot?.schemaVersion === 1 && Array.isArray(geminiSnapshot.entries)) {
