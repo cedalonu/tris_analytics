@@ -7840,6 +7840,14 @@ ${breakdownRows30.slice(20).join('\n')}
                             const currentLast = expectedDraws[expectedDraws.length - 2];
                             staleNote = `Actualizando Comparativa: el histórico oficial llega al sorteo #${currentLast}; se están calculando en segundo plano las columnas nuevas desde las predicciones históricas congeladas.`;
                             const aligned = alignComparativaSnapshotRows(snapshot.rows as ComparativaRow[], snapshot.draws as number[], expectedDraws);
+                            // Publicar de inmediato las columnas históricas ya congeladas.
+                            // No esperar a que termine el recálculo secuencial de sorteos nuevos:
+                            // de lo contrario la tabla completa permanece vacía mientras Gemini trabaja.
+                            if (!cancelled) {
+                                setBaseComparativaRows(aligned.map(row => ({ ...row, hits: [...row.hits] })));
+                                setComparativaSnapshotNote(staleNote);
+                                setComparativaRowsLoading(false);
+                            }
                             // La Comparativa hidrata Gemini por su cuenta: este panel vive en un
                             // componente separado y no puede depender del estado interno de App.
                             try {
@@ -7900,6 +7908,15 @@ ${breakdownRows30.slice(20).join('\n')}
                                             }
                                         }
                                     }
+                                }
+                                // Refrescar visualmente después de cada sorteo nuevo procesado.
+                                // Las columnas ya calculadas aparecen sin esperar al resto del lote.
+                                if (!cancelled) {
+                                    setBaseComparativaRows(aligned.map(row => ({
+                                        ...row,
+                                        hits: [...row.hits],
+                                        predictionDetails: row.predictionDetails ? { ...row.predictionDetails } : undefined
+                                    })));
                                 }
                             }
                             return aligned;
