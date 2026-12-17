@@ -9580,12 +9580,11 @@ ${breakdownRows30.slice(20).join('\n')}
                                                             const isDiag = row.optIdx !== undefined && i === row.optIdx;
                                                             const cls = h >= 4 ? 'bg-[#1b5e20] text-[#69f0ae] font-black' : h >= 2 ? 'bg-[#5d4037] text-[#ffeb3b] font-bold' : 'bg-[#1a1a1a] text-[#777]';
                                                             const isNextColumn = i === row.hits.length - 1;
-                                                            // La última columna es prospectiva: mostrar la combinación top-1
-                                                            // de cinco posiciones para Recetas y Opt.1/Opt.2, no un guion.
-                                                            // El detalle completo (3/4 candidatos por posición en Opt.) queda en el popout.
+                                                            // En Recetas, la próxima combinación se consulta exclusivamente en el popout:
+                                                            // mantener la celda limpia. Opt.1 y Opt.2 conservan su dígito top-1.
                                                             let predictionText: string | null = null;
                                                             let predictionTitle = '';
-                                                            if (isNextColumn && (row.family === 'recetas' || row.family === 'opt1' || row.family === 'opt2')) {
+                                                            if (isNextColumn && (row.family === 'opt1' || row.family === 'opt2')) {
                                                                 const targetNum = COMPARATIVA_DRAWS[i];
                                                                 let topDigits: number[] = [];
                                                                 if (row.family === 'opt1' || row.family === 'opt2') {
