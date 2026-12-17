@@ -9580,29 +9580,10 @@ ${breakdownRows30.slice(20).join('\n')}
                                                             const isDiag = row.optIdx !== undefined && i === row.optIdx;
                                                             const cls = h >= 4 ? 'bg-[#1b5e20] text-[#69f0ae] font-black' : h >= 2 ? 'bg-[#5d4037] text-[#ffeb3b] font-bold' : 'bg-[#1a1a1a] text-[#777]';
                                                             const isNextColumn = i === row.hits.length - 1;
-                                                            // En Recetas, la próxima combinación se consulta exclusivamente en el popout:
-                                                            // mantener la celda limpia. Opt.1 y Opt.2 conservan su dígito top-1.
-                                                            let predictionText: string | null = null;
-                                                            let predictionTitle = '';
-                                                            if (isNextColumn && (row.family === 'opt1' || row.family === 'opt2')) {
-                                                                const targetNum = COMPARATIVA_DRAWS[i];
-                                                                let topDigits: number[] = [];
-                                                                if (row.family === 'opt1' || row.family === 'opt2') {
-                                                                    const frozen = row.predictionDetails?.[String(targetNum)];
-                                                                    if (Array.isArray(frozen) && frozen.length === 5) {
-                                                                        topDigits = frozen.map(group => Array.isArray(group) ? (group[0] ?? -1) : -1);
-                                                                        predictionTitle = frozen.map((group, pos) => `R${pos + 1}: ${group.join(',')}`).join(' | ');
-                                                                    }
-                                                                } else {
-                                                                    const resolved = getCachedComparativaCellNumbers(row, targetNum, allDraws);
-                                                                    topDigits = resolved.pred5;
-                                                                    predictionTitle = resolved.candidates.map((group, pos) => `R${pos + 1}: ${group.join(',')}`).join(' | ');
-                                                                }
-                                                                if (topDigits.length === 5 && topDigits.every(digit => Number.isInteger(digit) && digit >= 0 && digit <= 9)) {
-                                                                    predictionText = topDigits.join('');
-                                                                }
-                                                            }
-                                                            return <td key={i} onClick={() => requestComparativaOverlay({ type: 'cell', cell: { row, drawNum: COMPARATIVA_DRAWS[i] } })} className={`text-[9px] px-1 py-1 border cursor-pointer whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${predictionText ? 'text-[#00e5ff] font-black' : cls}`} title={predictionText ? `Predicción próxima: ${predictionText}. ${predictionTitle} Clic para ver el detalle.` : h < 0 ? 'Clic para ver o calcular los números de este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{predictionText ?? (h < 0 ? '—' : h)}</td>;
+                                                            // Opt.1 y Opt.2, igual que las Recetas, muestran los dígitos
+                                                            // exclusivamente en el popout; la celda conserva solo el resultado/aciertos.
+                                                            const hideNextPredictionDigits = isNextColumn && (row.family === 'opt1' || row.family === 'opt2');
+                                                            return <td key={i} onClick={() => requestComparativaOverlay({ type: 'cell', cell: { row, drawNum: COMPARATIVA_DRAWS[i] } })} className={`text-[9px] px-1 py-1 border cursor-pointer whitespace-nowrap hover:ring-1 hover:ring-[#00e5ff] ${isDiag ? 'border-[#00e5ff] ring-1 ring-[#00e5ff]' : 'border-[#333]'} ${cls}`} title={hideNextPredictionDigits ? 'Próximo sorteo: los dígitos de Opt.1/Opt.2 se consultan en el popout.' : h < 0 ? 'Clic para ver o calcular los números de este sorteo.' : isDiag ? 'Su propio sorteo (en muestra). Clic para ver los números de esta celda.' : 'Clic para ver los números de esta celda.'}>{h < 0 ? '—' : h}</td>;
                                                         })}
                                                         <td className="text-[10px] font-black text-[#00e5ff] px-2 py-1 border border-[#333]">{avg < 0 ? '—' : avg.toFixed(2)}</td>
                                                         <td className="text-[10px] px-2 py-1 border border-[#333] bg-[#141414] text-center whitespace-nowrap">
