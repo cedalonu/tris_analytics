@@ -1428,6 +1428,26 @@ function contourColor(frequency: number): string {
     return '#00b0ff';
 }
 
+// Escala única para las barras de frecuencia por rank de TODOS los métodos,
+// incluido Pool 1. Se expresa en apariciones (de un máximo de 20), no en
+// frecuencia global del dígito ni en el nombre/tipo de método.
+const METHOD_RANK_FREQUENCY_BANDS = [
+    { min: 0, color: '#00b0ff', label: '0' },
+    { min: 1, color: '#00e5ff', label: '1–4' },
+    { min: 5, color: '#76ff03', label: '5–8' },
+    { min: 9, color: '#ffeb3b', label: '9–12' },
+    { min: 13, color: '#ff9800', label: '13–16' },
+    { min: 17, color: '#ff1744', label: '17–20' },
+] as const;
+
+function methodRankFrequencyColor(frequency: number): string {
+    const safeFrequency = Math.max(0, Math.min(20, Math.floor(frequency || 0)));
+    for (let i = METHOD_RANK_FREQUENCY_BANDS.length - 1; i >= 0; i--) {
+        if (safeFrequency >= METHOD_RANK_FREQUENCY_BANDS[i].min) return METHOD_RANK_FREQUENCY_BANDS[i].color;
+    }
+    return '#00b0ff';
+}
+
 // Índice de un sorteo por número en un arreglo ordenado ascendente por num
 // (búsqueda binaria; allDraws/prefijos/proyecciones siempre lo están). Antes
 // era un findIndex lineal sobre ~37 mil sorteos, llamado miles de veces.
@@ -5387,7 +5407,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                             >
                                                                 {n}
                                                             </span>
-                                                            <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(frequency) }} />
+                                                            <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: methodRankFrequencyColor(frequency) }} />
                                                         </div>
                                                     );
                                                 })}
@@ -5408,11 +5428,12 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                         </div>
                         <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
                             <span className="font-bold">Frecuencia del dígito en el mismo rank del método, durante sus últimas 20 apariciones en esa posición:</span>
-                            <span>0</span>
-                            {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
-                                <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
+                            {METHOD_RANK_FREQUENCY_BANDS.map(band => (
+                                <span key={band.color} className="inline-flex items-center gap-1">
+                                    <span className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: band.color }} />
+                                    <span>{band.label}</span>
+                                </span>
                             ))}
-                            <span>1–4 · 5–8 · 9–12 · 13–16 · 17–20</span>
                         </div>
                     </div>
 
