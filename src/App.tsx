@@ -2491,7 +2491,7 @@ export default function App() {
                                                                         >
                                                                             {n}
                                                                         </span>
-                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z) }} />}
+                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: methodColor }} />}
                                                                     </div>
                                                                 );
                                                             });
@@ -2509,7 +2509,7 @@ export default function App() {
                                 {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
                                     <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
                                 ))}
-                                <span>alta (Hot)</span>
+                                <span>19–20 aciertos</span>
                             </div>
                         </div>
 
@@ -3505,7 +3505,7 @@ function ModalContainer({ config, allDraws, pools, poolSize, onClose, onCopy, on
 
         const preds = getPoolsForDrawAllPos(allDraws, num, poolSize);
 
-        return <DrawPopoutModal draw={s} preds={preds} allDraws={allDraws} initialPos={config.initialPos} onClose={onClose} onCopyConsensus={onCopyConsensus} onOpenWheeling={onOpenWheeling} onOpenMultipool={onOpenMultipool} />;
+        return <DrawPopoutModal draw={s} preds={preds} allDraws={allDraws} poolSize={poolSize} initialPos={config.initialPos} onClose={onClose} onCopyConsensus={onCopyConsensus} onOpenWheeling={onOpenWheeling} onOpenMultipool={onOpenMultipool} />;
     }
 
     if (config.type === 'contour') {
@@ -5151,7 +5151,7 @@ function ContourModal({ poolId, poolPos, poolLabel, poolNums, poolBorder, poolAc
     );
 }
 
-function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyConsensus, onOpenWheeling, onOpenMultipool }: { draw: Draw; preds: PoolResult[]; allDraws: Draw[]; initialPos?: number; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum: number, customSlice: number[]) => void; onOpenMultipool: (draw: Draw) => void }) {
+function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose, onCopyConsensus, onOpenWheeling, onOpenMultipool }: { draw: Draw; preds: PoolResult[]; allDraws: Draw[]; poolSize: number; initialPos?: number; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum: number, customSlice: number[]) => void; onOpenMultipool: (draw: Draw) => void }) {
     const [selPos, setSelPos] = useState((initialPos !== undefined && initialPos >= 0 && initialPos <= 4) ? initialPos : 0);
     // Predicción top Final (top-1 del Pool Final por posición) y sus modalidades.
     const topFinal = preds.map(pr => (pr.final || [])[0] ?? -1);
@@ -5166,13 +5166,24 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
         { name: 'Primer Dígito', hit: topFinalMods.primer, chance: '1/10' },
     ];
     const poolDefs = getPoolDefinitions();
-    // Contorno Z posicional: solo resultados anteriores al sorteo mostrado.
-    const contourZByPos = React.useMemo(() => {
+    // Aciertos históricos por método y posición (no frecuencia general del dígito).
+    // Para cada uno de los 20 sorteos previos se reconstruye el pool walk-forward
+    // y se cuenta si ese método incluyó el ganador de esa posición.
+    const methodPositionHits = React.useMemo(() => {
         const priorDraws = allDraws.filter(d => d.num < draw.num).slice(-20);
-        return Array.from({ length: 5 }, (_, pos) =>
-            Array.from({ length: 10 }, (_, n) => priorDraws.filter(d => d.digits[pos] === n).length)
-        );
-    }, [allDraws, draw.num]);
+        const hits: Record<string, number[]> = {};
+        poolDefs.forEach(method => { hits[method.id] = [0, 0, 0, 0, 0]; });
+        priorDraws.forEach(priorDraw => {
+            const historicalPreds = getPoolsForDrawAllPos(allDraws, priorDraw.num, poolSize);
+            historicalPreds.forEach((methodPools, pos) => {
+                poolDefs.forEach(method => {
+                    const candidates: number[] = ((methodPools as any)[method.id] || []);
+                    if (candidates.includes(priorDraw.digits[pos])) hits[method.id][pos] += 1;
+                });
+            });
+        });
+        return { hits, sampleSize: priorDraws.length };
+    }, [allDraws, draw.num, poolSize, poolDefs]);
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
         const pr = preds[pos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
@@ -5317,10 +5328,11 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                                         return (
                                             <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={has ? `${d.name} · Pos ${pos + 1}: contiene al ganador (${win})` : `${d.name} · Pos ${pos + 1}: no contiene al ganador (${win})`}>
                                                 {(() => {
+                                                    const methodHits = methodPositionHits.hits[d.id]?.[pos] ?? 0;
+                                                    const methodColor = methodHits >= 19 ? '#ff1744' : methodHits >= 16 ? '#ff9800' : methodHits >= 13 ? '#ffeb3b' : methodHits >= 10 ? '#76ff03' : methodHits >= 6 ? '#00e5ff' : '#00b0ff';
                                                     return nums.map((n: number, idx: number) => {
-                                                        const z = contourZByPos[pos]?.[n] ?? 0;
                                                         return (
-                                                            <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Dígito ${n}: ${z} aciertos en R${pos + 1}, 20 sorteos previos`}>
+                                                            <div key={idx} className="flex flex-col items-center gap-[2px]" title={`${d.name} · Pos ${pos + 1}: ${methodHits}/${methodPositionHits.sampleSize} aciertos posicionales en los últimos sorteos`}>
                                                                 <span
                                                                     className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black ${n === win ? 'bg-[#ffeb3b] text-black' : 'bg-[#1e1e1e] text-[#ccc] border border-[#333]'}`}
                                                                 >
@@ -5347,8 +5359,8 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                             ))}
                         </div>
                         <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
-                            <span className="font-bold">🏔️ Contorno Z · incidencia del dígito en los 20 sorteos previos a este (barra bajo cada dígito):</span>
-                            <span>baja</span>
+                            <span className="font-bold">Aciertos de cada método por posición · últimos {methodPositionHits.sampleSize} sorteos:</span>
+                            <span>0–5</span>
                             {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
                                 <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
                             ))}
