@@ -5172,7 +5172,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
     // exactamente en el rank (índice) que ocupa ahora en su pool.
     const methodDigitRankFrequency = React.useMemo(() => {
         const priorDraws = allDraws.filter(d => d.num < draw.num);
-        const occurrences: Draw[][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
+        const occurrences: Draw[][][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
         for (let pos = 0; pos < 5; pos++) {
             for (let digit = 0; digit < 10; digit++) {
                 occurrences[pos][digit] = priorDraws.filter(d => d.digits[pos] === digit).slice(-20);
