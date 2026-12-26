@@ -2472,7 +2472,9 @@ export default function App() {
                                                 return (
                                                     <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={`${short} · Pos ${pos + 1}: ${p.desc}`}>
                                                         {(() => {
-                                                            const maxZ = Math.max(...p.nums.map((m: number) => contourZByPos[pos]?.[m] ?? 0), 1);
+                                                            // Escala absoluta sobre los últimos 20 resultados de ESTA posición.
+                                                            // No normalizar contra el máximo del pool: eso hacía que dígitos
+                                                            // con frecuencias distintas recibieran el mismo color relativo.
                                                             return p.nums.map((n: number, idx: number) => {
                                                                 const z = contourZByPos[pos]?.[n] ?? 0;
                                                                 return (
@@ -2487,7 +2489,7 @@ export default function App() {
                                                                         >
                                                                             {n}
                                                                         </span>
-                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z / maxZ) }} />}
+                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z / 20) }} />}
                                                                     </div>
                                                                 );
                                                             });
