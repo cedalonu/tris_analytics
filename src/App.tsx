@@ -1416,13 +1416,15 @@ function generateWheelingWithFilters(nums: number[], targetCount: number, poolId
 // posición, proyectando el historial a la historia de dígitos de esa posición.
 // Historia de una posición: cada sorteo aporta solo su dígito en esa posición.
 // Es la entrada de calculateMLPools / getNumberScore para esa posición.
-// Color de la escala de Contorno Z según la incidencia relativa (0–1).
-function contourColor(ratio: number): string {
-    if (ratio >= 0.85) return '#ff1744';
-    if (ratio >= 0.70) return '#ff9800';
-    if (ratio >= 0.50) return '#ffeb3b';
-    if (ratio >= 0.30) return '#76ff03';
-    if (ratio >= 0.15) return '#00e5ff';
+// Color de Contorno Z por frecuencia absoluta en los últimos 20 sorteos.
+// La misma incidencia siempre recibe el mismo color en las cinco posiciones:
+// 0=azul, 1=cyan, 2=verde, 3=amarillo, 4=naranja, 5+=rojo.
+function contourColor(frequency: number): string {
+    if (frequency >= 5) return '#ff1744';
+    if (frequency >= 4) return '#ff9800';
+    if (frequency >= 3) return '#ffeb3b';
+    if (frequency >= 2) return '#76ff03';
+    if (frequency >= 1) return '#00e5ff';
     return '#00b0ff';
 }
 
@@ -2489,7 +2491,7 @@ export default function App() {
                                                                         >
                                                                             {n}
                                                                         </span>
-                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z / 20) }} />}
+                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z) }} />}
                                                                     </div>
                                                                 );
                                                             });
@@ -5315,7 +5317,6 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                                         return (
                                             <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={has ? `${d.name} · Pos ${pos + 1}: contiene al ganador (${win})` : `${d.name} · Pos ${pos + 1}: no contiene al ganador (${win})`}>
                                                 {(() => {
-                                                    const maxZ = Math.max(...nums.map((m: number) => contourZByPos[pos]?.[m] ?? 0), 1);
                                                     return nums.map((n: number, idx: number) => {
                                                         const z = contourZByPos[pos]?.[n] ?? 0;
                                                         return (
@@ -5325,7 +5326,7 @@ function DrawPopoutModal({ draw, preds, allDraws, initialPos, onClose, onCopyCon
                                                                 >
                                                                     {n}
                                                                 </span>
-                                                                <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z / maxZ) }} />
+                                                                <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z) }} />
                                                             </div>
                                                         );
                                                     });
