@@ -2491,7 +2491,7 @@ export default function App() {
                                                                         >
                                                                             {n}
                                                                         </span>
-                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: methodColor }} />}
+                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z) }} />}
                                                                     </div>
                                                                 );
                                                             });
@@ -5338,7 +5338,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                                 >
                                                                     {n}
                                                                 </span>
-                                                                <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z) }} />
+                                                                <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: methodColor }} />
                                                             </div>
                                                         );
                                                     });
