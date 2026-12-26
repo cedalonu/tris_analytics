@@ -5187,10 +5187,32 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                 Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
             );
         });
-        // Calcular únicamente la posición que corresponde a cada aparición.
-        // Evita reconstruir las otras cuatro posiciones en cada sorteo y evita
-        // contar dos veces un dígito si una lista histórica tuviera duplicados.
+        // Pool 1 (frequency) se calcula de forma directa y verificable:
+        // reproduce su ranking histórico de frecuencia absoluta sobre TODO el
+        // prefijo anterior al sorteo, con desempate por dígito ascendente.
+        // Así no depende de snapshots/localStorage antiguos y su rank queda
+        // exactamente alineado con buildResearchPool("frequency").
+        for (let pos = 0; pos < 5; pos++) {
+            const wantedDrawNums = new Set(occurrences[pos].flatMap(list => list.map(d => d.num)));
+            const cumulativeCounts = Array(10).fill(0);
+            priorDraws.forEach(priorDraw => {
+                const digit = priorDraw.digits[pos];
+                if (wantedDrawNums.has(priorDraw.num)) {
+                    const frequencyRanking = Array.from({ length: 10 }, (_, n) => n)
+                        .sort((a, b) => cumulativeCounts[b] - cumulativeCounts[a] || a - b);
+                    const rank = frequencyRanking.indexOf(digit);
+                    if (rank >= 0 && rank < hits.frequency[pos][digit].length) {
+                        hits.frequency[pos][digit][rank] += 1;
+                    }
+                }
+                cumulativeCounts[digit] += 1;
+            });
+        }
+
+        // Los otros 13 métodos se reproducen desde su pool histórico congelado
+        // o desde su reconstrucción walk-forward, solo para la posición necesaria.
         const historicalPoolByDrawPosition = new Map<string, PoolResult>();
+        const nonFrequencyMethods = poolDefs.filter(method => method.id !== 'frequency');
         for (let pos = 0; pos < 5; pos++) {
             for (let digit = 0; digit < 10; digit++) {
                 occurrences[pos][digit].forEach(occurrence => {
@@ -5200,7 +5222,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                         historicalPositionPool = getPoolsForDraw(allDraws, occurrence.num, poolSize, pos);
                         historicalPoolByDrawPosition.set(cacheKey, historicalPositionPool);
                     }
-                    poolDefs.forEach(method => {
+                    nonFrequencyMethods.forEach(method => {
                         const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
                         const rank = historicalRanks.indexOf(digit);
                         if (rank >= 0 && rank < hits[method.id][pos][digit].length) {
