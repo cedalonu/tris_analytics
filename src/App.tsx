@@ -5187,24 +5187,25 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                 Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
             );
         });
-        // Reconstruir cada sorteo histórico una sola vez aunque contenga
-        // varios dígitos/posiciones que estemos evaluando.
-        const neededDraws = new Map<number, Draw>();
-        occurrences.forEach(byDigit => byDigit.forEach(list => list.forEach(d => neededDraws.set(d.num, d))));
-        const historicalPoolsByDraw = new Map<number, PoolResult[]>();
-        neededDraws.forEach(d => historicalPoolsByDraw.set(d.num, getPoolsForDrawAllPos(allDraws, d.num, poolSize)));
+        // Calcular únicamente la posición que corresponde a cada aparición.
+        // Evita reconstruir las otras cuatro posiciones en cada sorteo y evita
+        // contar dos veces un dígito si una lista histórica tuviera duplicados.
+        const historicalPoolByDrawPosition = new Map<string, PoolResult>();
         for (let pos = 0; pos < 5; pos++) {
             for (let digit = 0; digit < 10; digit++) {
                 occurrences[pos][digit].forEach(occurrence => {
-                    const historicalPositionPools = historicalPoolsByDraw.get(occurrence.num)?.[pos];
-                    if (!historicalPositionPools) return;
+                    const cacheKey = `${occurrence.num}:${pos}`;
+                    let historicalPositionPool = historicalPoolByDrawPosition.get(cacheKey);
+                    if (!historicalPositionPool) {
+                        historicalPositionPool = getPoolsForDraw(allDraws, occurrence.num, poolSize, pos);
+                        historicalPoolByDrawPosition.set(cacheKey, historicalPositionPool);
+                    }
                     poolDefs.forEach(method => {
-                        const historicalRanks: number[] = (historicalPositionPools as any)[method.id] || [];
-                        historicalRanks.forEach((rankDigit, rank) => {
-                            if (rankDigit === digit && rank < hits[method.id][pos][digit].length) {
-                                hits[method.id][pos][digit][rank] += 1;
-                            }
-                        });
+                        const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
+                        const rank = historicalRanks.indexOf(digit);
+                        if (rank >= 0 && rank < hits[method.id][pos][digit].length) {
+                            hits[method.id][pos][digit][rank] += 1;
+                        }
                     });
                 });
             }
