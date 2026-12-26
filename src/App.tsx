@@ -1420,10 +1420,10 @@ function generateWheelingWithFilters(nums: number[], targetCount: number, poolId
 // La misma incidencia siempre recibe el mismo color en las cinco posiciones:
 // 0=azul, 1=cyan, 2=verde, 3=amarillo, 4=naranja, 5+=rojo.
 function contourColor(frequency: number): string {
-    if (frequency >= 5) return '#ff1744';
-    if (frequency >= 4) return '#ff9800';
-    if (frequency >= 3) return '#ffeb3b';
-    if (frequency >= 2) return '#76ff03';
+    if (frequency >= 17) return '#ff1744';
+    if (frequency >= 13) return '#ff9800';
+    if (frequency >= 9) return '#ffeb3b';
+    if (frequency >= 5) return '#76ff03';
     if (frequency >= 1) return '#00e5ff';
     return '#00b0ff';
 }
@@ -5166,30 +5166,50 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
         { name: 'Primer Dígito', hit: topFinalMods.primer, chance: '1/10' },
     ];
     const poolDefs = getPoolDefinitions();
-    // Frecuencia de cada dígito dentro del rank (método) y posición.
-    // En cada uno de los últimos 20 sorteos previos se reconstruye el pool
-    // histórico de cada método; contamos cuántas veces incluyó cada dígito
-    // en esa misma posición. Así cada método tiene su propia distribución.
-    const methodDigitPositionFrequency = React.useMemo(() => {
-        const priorDraws = allDraws.filter(d => d.num < draw.num).slice(-20);
-        const counts: Record<string, number[][]> = {};
+    // Frecuencia condicional por método + posición + rank + dígito:
+    // para cada dígito n, tomar sus últimas 20 apariciones reales en esa
+    // posición y contar en cuántas de ellas el método había colocado n
+    // exactamente en el rank (índice) que ocupa ahora en su pool.
+    const methodDigitRankFrequency = React.useMemo(() => {
+        const priorDraws = allDraws.filter(d => d.num < draw.num);
+        const occurrences: Draw[][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
+        for (let pos = 0; pos < 5; pos++) {
+            for (let digit = 0; digit < 10; digit++) {
+                occurrences[pos][digit] = priorDraws.filter(d => d.digits[pos] === digit).slice(-20);
+            }
+        }
+        const samples = Array.from({ length: 5 }, (_, pos) =>
+            Array.from({ length: 10 }, (_, digit) => occurrences[pos][digit].length)
+        );
+        const hits: Record<string, number[][][]> = {};
         poolDefs.forEach(method => {
-            counts[method.id] = Array.from({ length: 5 }, () => Array(10).fill(0));
+            hits[method.id] = Array.from({ length: 5 }, () =>
+                Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
+            );
         });
-        priorDraws.forEach(priorDraw => {
-            const historicalPools = getPoolsForDrawAllPos(allDraws, priorDraw.num, poolSize);
-            historicalPools.forEach((positionPools, pos) => {
-                poolDefs.forEach(method => {
-                    const historicalDigits: number[] = (positionPools as any)[method.id] || [];
-                    historicalDigits.forEach(digit => {
-                        if (Number.isInteger(digit) && digit >= 0 && digit <= 9) {
-                            counts[method.id][pos][digit] += 1;
-                        }
+        // Reconstruir cada sorteo histórico una sola vez aunque contenga
+        // varios dígitos/posiciones que estemos evaluando.
+        const neededDraws = new Map<number, Draw>();
+        occurrences.forEach(byDigit => byDigit.forEach(list => list.forEach(d => neededDraws.set(d.num, d))));
+        const historicalPoolsByDraw = new Map<number, PoolResult[]>();
+        neededDraws.forEach(d => historicalPoolsByDraw.set(d.num, getPoolsForDrawAllPos(allDraws, d.num, poolSize)));
+        for (let pos = 0; pos < 5; pos++) {
+            for (let digit = 0; digit < 10; digit++) {
+                occurrences[pos][digit].forEach(occurrence => {
+                    const historicalPositionPools = historicalPoolsByDraw.get(occurrence.num)?.[pos];
+                    if (!historicalPositionPools) return;
+                    poolDefs.forEach(method => {
+                        const historicalRanks: number[] = (historicalPositionPools as any)[method.id] || [];
+                        historicalRanks.forEach((rankDigit, rank) => {
+                            if (rankDigit === digit && rank < hits[method.id][pos][digit].length) {
+                                hits[method.id][pos][digit][rank] += 1;
+                            }
+                        });
                     });
                 });
-            });
-        });
-        return { counts, sampleSize: priorDraws.length };
+            }
+        }
+        return { hits, samples };
     }, [allDraws, draw.num, poolSize]);
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
@@ -5335,9 +5355,10 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                         return (
                                             <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={has ? `${d.name} · Pos ${pos + 1}: contiene al ganador (${win})` : `${d.name} · Pos ${pos + 1}: no contiene al ganador (${win})`}>
                                                 {nums.map((n: number, idx: number) => {
-                                                    const frequency = methodDigitPositionFrequency.counts[d.id]?.[pos]?.[n] ?? 0;
+                                                    const frequency = methodDigitRankFrequency.hits[d.id]?.[pos]?.[n]?.[idx] ?? 0;
+                                                    const sampleSize = methodDigitRankFrequency.samples[pos]?.[n] ?? 0;
                                                     return (
-                                                        <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Método ${d.name} · dígito ${n} · Posición ${pos + 1}: apareció en su pool ${frequency} veces durante los últimos ${methodDigitPositionFrequency.sampleSize} sorteos`}>
+                                                        <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Método ${d.name} · dígito ${n} · R${pos + 1} · rank ${idx + 1}: ${frequency} de las últimas ${sampleSize} apariciones de este dígito en R${pos + 1} cayó en este rank`}>
                                                             <span
                                                                 className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black ${n === win ? 'bg-[#ffeb3b] text-black' : 'bg-[#1e1e1e] text-[#ccc] border border-[#333]'}`}
                                                             >
@@ -5363,12 +5384,12 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                             ))}
                         </div>
                         <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
-                            <span className="font-bold">Frecuencia de cada dígito en el pool del método y su posición · últimos {methodDigitPositionFrequency.sampleSize} sorteos:</span>
+                            <span className="font-bold">Frecuencia del dígito en el mismo rank del método, durante sus últimas 20 apariciones en esa posición:</span>
                             <span>0</span>
                             {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
                                 <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
                             ))}
-                            <span>1 · 2 · 3 · 4 · 5+</span>
+                            <span>1–4 · 5–8 · 9–12 · 13–16 · 17–20</span>
                         </div>
                     </div>
 
