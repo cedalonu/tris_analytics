@@ -5258,24 +5258,11 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                     Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
                 );
             });
-            for (let pos = 0; pos < 5; pos++) {
-                const wantedDrawNums = new Set(occurrences[pos].flatMap(list => list.map(d => d.num)));
-                const cumulativeCounts = Array(10).fill(0);
-                priorDraws.forEach(priorDraw => {
-                    const digit = priorDraw.digits[pos];
-                    if (wantedDrawNums.has(priorDraw.num)) {
-                        const frequencyRanking = Array.from({ length: 10 }, (_, n) => n)
-                            .sort((a, b) => cumulativeCounts[b] - cumulativeCounts[a] || a - b);
-                        const rank = frequencyRanking.indexOf(digit);
-                        if (rank >= 0 && rank < hits.frequency[pos][digit].length) hits.frequency[pos][digit][rank] += 1;
-                    }
-                    cumulativeCounts[digit] += 1;
-                });
-                await yieldToBrowser();
-                if (cancelled) return;
-            }
+            // Todos los métodos, incluido Pool 1, se evalúan con el mismo
+            // conjunto de hasta 20 apariciones reales por dígito y posición.
+            // Para cada aparición se consulta la predicción histórica propia
+            // del método; el índice del dígito dentro de su pool es su rank.
             const historicalPoolByDrawPosition = new Map<string, PoolResult>();
-            const nonFrequencyMethods = poolDefs.filter(method => method.id !== 'frequency');
             let processed = 0;
             for (let pos = 0; pos < 5; pos++) {
                 const uniqueOccurrences = new Map<number, Draw>();
@@ -5283,26 +5270,28 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                     for (const occurrence of occurrences[pos][digit]) uniqueOccurrences.set(occurrence.num, occurrence);
                 }
                 for (const occurrence of uniqueOccurrences.values()) {
+                    const digit = occurrence.digits[pos];
                     const cacheKey = `${occurrence.num}:${pos}`;
                     let historicalPositionPool = historicalPoolByDrawPosition.get(cacheKey);
                     if (!historicalPositionPool) {
                         historicalPositionPool = getPoolsForDraw(allDraws, occurrence.num, poolSize, pos);
                         historicalPoolByDrawPosition.set(cacheKey, historicalPositionPool);
                     }
-                    for (let digit = 0; digit < 10; digit++) {
-                        if (!occurrences[pos][digit].some(d => d.num === occurrence.num)) continue;
-                        nonFrequencyMethods.forEach(method => {
-                            const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
-                            const rank = historicalRanks.indexOf(digit);
-                            if (rank >= 0 && rank < hits[method.id][pos][digit].length) hits[method.id][pos][digit][rank] += 1;
-                        });
-                    }
+                    poolDefs.forEach(method => {
+                        const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
+                        const rank = historicalRanks.indexOf(digit);
+                        if (rank >= 0 && rank < hits[method.id][pos][digit].length) {
+                            hits[method.id][pos][digit][rank] += 1;
+                        }
+                    });
                     processed++;
                     if (processed % 8 === 0) {
                         await yieldToBrowser();
                         if (cancelled) return;
                     }
                 }
+                await yieldToBrowser();
+                if (cancelled) return;
             }
             const value = { hits, samples };
             methodDigitRankFrequencyCache = { allDraws, drawNum: draw.num, poolSize, value };
