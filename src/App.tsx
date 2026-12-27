@@ -5285,7 +5285,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
             if (!cancelled) setMethodDigitRankFrequency(value);
         })();
         return () => { cancelled = true; };
-    }, [allDraws, draw.num, poolSize, poolDefs]);
+    }, [allDraws, draw.num, poolSize]);
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
         const pr = preds[pos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
