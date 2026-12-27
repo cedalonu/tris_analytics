@@ -5274,7 +5274,15 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                     const cacheKey = `${occurrence.num}:${pos}`;
                     let historicalPositionPool = historicalPoolByDrawPosition.get(cacheKey);
                     if (!historicalPositionPool) {
-                        historicalPositionPool = getPoolsForDraw(allDraws, occurrence.num, poolSize, pos);
+                        // Evaluación limpia walk-forward: no leer localStorage ni
+                        // snapshots/cachés que pudieron haberse creado con otra versión.
+                        // Reconstruir cada método solo con sorteos anteriores al objetivo.
+                        const positionDraws = posDraws(allDraws, pos);
+                        const targetIndex = indexOfNum(positionDraws, occurrence.num);
+                        const priorDraws = targetIndex >= 0
+                            ? positionDraws.slice(0, targetIndex)
+                            : positionDraws.filter(d => d.num < occurrence.num);
+                        historicalPositionPool = calculateMLPools(priorDraws, poolSize);
                         historicalPoolByDrawPosition.set(cacheKey, historicalPositionPool);
                     }
                     poolDefs.forEach(method => {
