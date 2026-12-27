@@ -1653,6 +1653,28 @@ function safeLSSet(key: string, value: string): boolean {
 
 const predCacheMap = new Map<string, PoolResult>();
 
+// La identidad del sorteo/posición no basta para reutilizar una predicción:
+// un CSV corregido puede conservar los mismos números de sorteo y cambiar
+// dígitos anteriores. La firma se calcula una vez por arreglo de historial.
+const predictionHistorySignatures = new WeakMap<Draw[], string>();
+function predictionHistorySignature(draws: Draw[]): string {
+    const cached = predictionHistorySignatures.get(draws);
+    if (cached) return cached;
+    let hashA = 0x811c9dc5;
+    let hashB = 0x9e3779b9;
+    for (const draw of draws) {
+        const values = [draw.num, ...(draw.digits || draw.win || [])];
+        for (const value of values) {
+            const n = Number(value) >>> 0;
+            hashA = Math.imul(hashA ^ n, 0x01000193) >>> 0;
+            hashB = Math.imul(hashB ^ (n + 0x7ed55d16), 0x85ebca6b) >>> 0;
+        }
+    }
+    const signature = `${draws.length}_${hashA.toString(16)}_${hashB.toString(16)}`;
+    predictionHistorySignatures.set(draws, signature);
+    return signature;
+}
+
 // Una caché anterior podía conservar solo el top-1 por posición aunque la fila
 // solicitara poolSize=9. Nunca aceptar un PoolResult incompleto para ese tamaño.
 const POOL_RESULT_ARRAY_KEYS: (keyof PoolResult)[] = [
@@ -1670,13 +1692,14 @@ function isPoolResultForSize(value: any, poolSize: number): value is PoolResult 
 }
 
 function savePredictionIfNotExists(concurso: number, draws: Draw[], poolSize: number = 6, pos: number = 0): PoolResult | null {
-    const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
+    const historyKey = predictionHistorySignature(draws);
+    const cacheKey = `${historyKey}:sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v11_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v12_${historyKey}_sz_${poolSize}_p${pos}_${concurso}`;
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     if (saved) {
-        try { 
+        try {
             const parsed = JSON.parse(saved);
             if (isPoolResultForSize(parsed, poolSize)) {
                 predCacheMap.set(cacheKey, parsed);
@@ -1698,19 +1721,20 @@ function savePredictionIfNotExists(concurso: number, draws: Draw[], poolSize: nu
 }
 
 function getPrediction(concurso: number, draws: Draw[], poolSize: number = 6, pos: number = 0): PoolResult | null {
-    const cacheKey = `sz_${poolSize}_p${pos}_${concurso}`;
+    const historyKey = predictionHistorySignature(draws);
+    const cacheKey = `${historyKey}:sz_${poolSize}_p${pos}_${concurso}`;
     if (predCacheMap.has(cacheKey)) return predCacheMap.get(cacheKey)!;
 
-    const key = `tris_pred_v11_sz_${poolSize}_p${pos}_` + concurso;
+    const key = `tris_pred_v12_${historyKey}_sz_${poolSize}_p${pos}_${concurso}`;
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
     if (saved) {
-        try { 
+        try {
             const parsed = JSON.parse(saved);
             if (isPoolResultForSize(parsed, poolSize)) {
                 predCacheMap.set(cacheKey, parsed);
                 return parsed;
             }
-            localStorage.removeItem(key); 
+            localStorage.removeItem(key);
         } catch(e){}
     }
     return savePredictionIfNotExists(concurso, draws, poolSize, pos);
