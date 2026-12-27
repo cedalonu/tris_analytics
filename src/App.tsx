@@ -5207,74 +5207,85 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
     // para cada dígito n, tomar sus últimas 20 apariciones reales en esa
     // posición y contar en cuántas de ellas el método había colocado n
     // exactamente en el rank (índice) que ocupa ahora en su pool.
-    const methodDigitRankFrequency = React.useMemo(() => {
+    const emptyMethodDigitRankFrequency = React.useMemo(() => ({ hits: {} as Record<string, number[][][]>, samples: Array.from({ length: 5 }, () => Array(10).fill(0)) }), []);
+    const [methodDigitRankFrequency, setMethodDigitRankFrequency] = React.useState(emptyMethodDigitRankFrequency);
+    React.useEffect(() => {
+        let cancelled = false;
         const cached = methodDigitRankFrequencyCache;
-        if (cached && cached.allDraws === allDraws && cached.drawNum === draw.num && cached.poolSize === poolSize) return cached.value;
-        const priorDraws = allDraws.filter(d => d.num < draw.num);
-        const occurrences: Draw[][][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
-        for (let pos = 0; pos < 5; pos++) {
-            for (let digit = 0; digit < 10; digit++) {
-                occurrences[pos][digit] = priorDraws.filter(d => d.digits[pos] === digit).slice(-20);
+        if (cached && cached.allDraws === allDraws && cached.drawNum === draw.num && cached.poolSize === poolSize) {
+            setMethodDigitRankFrequency(cached.value);
+            return () => { cancelled = true; };
+        }
+        // Construye el índice en pequeños lotes para que el navegador pueda
+        // pintar y responder mientras reconstruye el histórico.
+        const yieldToBrowser = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+        (async () => {
+            const priorDraws = allDraws.filter(d => d.num < draw.num);
+            const occurrences: Draw[][][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
+            for (let pos = 0; pos < 5; pos++) {
+                const byDigit: Draw[][] = Array.from({ length: 10 }, () => []);
+                for (const prior of priorDraws) byDigit[prior.digits[pos]].push(prior);
+                for (let digit = 0; digit < 10; digit++) occurrences[pos][digit] = byDigit[digit].slice(-20);
             }
-        }
-        const samples = Array.from({ length: 5 }, (_, pos) =>
-            Array.from({ length: 10 }, (_, digit) => occurrences[pos][digit].length)
-        );
-        const hits: Record<string, number[][][]> = {};
-        poolDefs.forEach(method => {
-            hits[method.id] = Array.from({ length: 5 }, () =>
-                Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
-            );
-        });
-        // Pool 1 (frequency) se calcula de forma directa y verificable:
-        // reproduce su ranking histórico de frecuencia absoluta sobre TODO el
-        // prefijo anterior al sorteo, con desempate por dígito ascendente.
-        // Así no depende de snapshots/localStorage antiguos y su rank queda
-        // exactamente alineado con buildResearchPool("frequency").
-        for (let pos = 0; pos < 5; pos++) {
-            const wantedDrawNums = new Set(occurrences[pos].flatMap(list => list.map(d => d.num)));
-            const cumulativeCounts = Array(10).fill(0);
-            priorDraws.forEach(priorDraw => {
-                const digit = priorDraw.digits[pos];
-                if (wantedDrawNums.has(priorDraw.num)) {
-                    const frequencyRanking = Array.from({ length: 10 }, (_, n) => n)
-                        .sort((a, b) => cumulativeCounts[b] - cumulativeCounts[a] || a - b);
-                    const rank = frequencyRanking.indexOf(digit);
-                    if (rank >= 0 && rank < hits.frequency[pos][digit].length) {
-                        hits.frequency[pos][digit][rank] += 1;
-                    }
-                }
-                cumulativeCounts[digit] += 1;
+            const samples = Array.from({ length: 5 }, (_, pos) => Array.from({ length: 10 }, (_, digit) => occurrences[pos][digit].length));
+            const hits: Record<string, number[][][]> = {};
+            poolDefs.forEach(method => {
+                hits[method.id] = Array.from({ length: 5 }, () =>
+                    Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
+                );
             });
-        }
-
-        // Los otros 13 métodos se reproducen desde su pool histórico congelado
-        // o desde su reconstrucción walk-forward, solo para la posición necesaria.
-        const historicalPoolByDrawPosition = new Map<string, PoolResult>();
-        const nonFrequencyMethods = poolDefs.filter(method => method.id !== 'frequency');
-        for (let pos = 0; pos < 5; pos++) {
-            for (let digit = 0; digit < 10; digit++) {
-                occurrences[pos][digit].forEach(occurrence => {
+            for (let pos = 0; pos < 5; pos++) {
+                const wantedDrawNums = new Set(occurrences[pos].flatMap(list => list.map(d => d.num)));
+                const cumulativeCounts = Array(10).fill(0);
+                priorDraws.forEach(priorDraw => {
+                    const digit = priorDraw.digits[pos];
+                    if (wantedDrawNums.has(priorDraw.num)) {
+                        const frequencyRanking = Array.from({ length: 10 }, (_, n) => n)
+                            .sort((a, b) => cumulativeCounts[b] - cumulativeCounts[a] || a - b);
+                        const rank = frequencyRanking.indexOf(digit);
+                        if (rank >= 0 && rank < hits.frequency[pos][digit].length) hits.frequency[pos][digit][rank] += 1;
+                    }
+                    cumulativeCounts[digit] += 1;
+                });
+                await yieldToBrowser();
+                if (cancelled) return;
+            }
+            const historicalPoolByDrawPosition = new Map<string, PoolResult>();
+            const nonFrequencyMethods = poolDefs.filter(method => method.id !== 'frequency');
+            let processed = 0;
+            for (let pos = 0; pos < 5; pos++) {
+                const uniqueOccurrences = new Map<number, Draw>();
+                for (let digit = 0; digit < 10; digit++) {
+                    for (const occurrence of occurrences[pos][digit]) uniqueOccurrences.set(occurrence.num, occurrence);
+                }
+                for (const occurrence of uniqueOccurrences.values()) {
                     const cacheKey = `${occurrence.num}:${pos}`;
                     let historicalPositionPool = historicalPoolByDrawPosition.get(cacheKey);
                     if (!historicalPositionPool) {
                         historicalPositionPool = getPoolsForDraw(allDraws, occurrence.num, poolSize, pos);
                         historicalPoolByDrawPosition.set(cacheKey, historicalPositionPool);
                     }
-                    nonFrequencyMethods.forEach(method => {
-                        const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
-                        const rank = historicalRanks.indexOf(digit);
-                        if (rank >= 0 && rank < hits[method.id][pos][digit].length) {
-                            hits[method.id][pos][digit][rank] += 1;
-                        }
-                    });
-                });
+                    for (let digit = 0; digit < 10; digit++) {
+                        if (!occurrences[pos][digit].some(d => d.num === occurrence.num)) continue;
+                        nonFrequencyMethods.forEach(method => {
+                            const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
+                            const rank = historicalRanks.indexOf(digit);
+                            if (rank >= 0 && rank < hits[method.id][pos][digit].length) hits[method.id][pos][digit][rank] += 1;
+                        });
+                    }
+                    processed++;
+                    if (processed % 8 === 0) {
+                        await yieldToBrowser();
+                        if (cancelled) return;
+                    }
+                }
             }
-        }
-        const value = { hits, samples };
-        methodDigitRankFrequencyCache = { allDraws, drawNum: draw.num, poolSize, value };
-        return value;
-    }, [allDraws, draw.num, poolSize]);
+            const value = { hits, samples };
+            methodDigitRankFrequencyCache = { allDraws, drawNum: draw.num, poolSize, value };
+            if (!cancelled) setMethodDigitRankFrequency(value);
+        })();
+        return () => { cancelled = true; };
+    }, [allDraws, draw.num, poolSize, poolDefs]);
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
         const pr = preds[pos] || { final: [], p2: [], p3: [], p4: [], p5: [], p6: [], p7: [], anti: [] };
