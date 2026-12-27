@@ -5184,6 +5184,10 @@ function ContourModal({ poolId, poolPos, poolLabel, poolNums, poolBorder, poolAc
     );
 }
 
+// Conserva el índice costoso entre aperturas del popout. Se invalida al cambiar
+// el historial, sorteo objetivo o tamaño de pool; no modifica ningún método.
+let methodDigitRankFrequencyCache: { allDraws: Draw[]; drawNum: number; poolSize: number; value: { hits: Record<string, number[][][]>; samples: number[][] } } | null = null;
+
 function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose, onCopyConsensus, onOpenWheeling, onOpenMultipool }: { draw: Draw; preds: PoolResult[]; allDraws: Draw[]; poolSize: number; initialPos?: number; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum: number, customSlice: number[]) => void; onOpenMultipool: (draw: Draw) => void }) {
     const [selPos, setSelPos] = useState((initialPos !== undefined && initialPos >= 0 && initialPos <= 4) ? initialPos : 0);
     // Predicción top Final (top-1 del Pool Final por posición) y sus modalidades.
@@ -5204,6 +5208,8 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
     // posición y contar en cuántas de ellas el método había colocado n
     // exactamente en el rank (índice) que ocupa ahora en su pool.
     const methodDigitRankFrequency = React.useMemo(() => {
+        const cached = methodDigitRankFrequencyCache;
+        if (cached && cached.allDraws === allDraws && cached.drawNum === draw.num && cached.poolSize === poolSize) return cached.value;
         const priorDraws = allDraws.filter(d => d.num < draw.num);
         const occurrences: Draw[][][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
         for (let pos = 0; pos < 5; pos++) {
@@ -5265,7 +5271,9 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                 });
             }
         }
-        return { hits, samples };
+        const value = { hits, samples };
+        methodDigitRankFrequencyCache = { allDraws, drawNum: draw.num, poolSize, value };
+        return value;
     }, [allDraws, draw.num, poolSize]);
     // Óptimo por posición (búsqueda exhaustiva, in-sample por construcción).
     const optimals = React.useMemo(() => [0, 1, 2, 3, 4].map(pos => {
@@ -5441,12 +5449,10 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                         </div>
                         <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
                             <span className="font-bold">Frecuencia del dígito en el mismo rank del método, durante sus últimas 20 apariciones en esa posición:</span>
-                            {METHOD_RANK_FREQUENCY_BANDS.map(band => (
-                                <span key={band.color} className="inline-flex items-center gap-1">
-                                    <span className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: band.color }} />
-                                    <span>{band.label}</span>
-                                </span>
-                            ))}
+                            <span className="inline-flex items-center gap-2">
+                                <span className="inline-block" style={{ width: 150, height: 7, borderRadius: 999, background: 'linear-gradient(to right, #144bff 0%, #00e1ff 20%, #23ff2d 40%, #ffee00 60%, #ff6900 80%, #ff1437 100%)' }} />
+                                <span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span>
+                            </span>
                         </div>
                     </div>
 
