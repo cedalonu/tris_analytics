@@ -5453,6 +5453,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                                 {n}
                                                             </span>
                                                             <span className="block" style={{ width: 20, height: 5, borderRadius: 999, background: methodRankFrequencyColor(frequency), boxShadow: `0 0 5px ${methodRankFrequencyColor(frequency)}` }} />
+                                                            <span className="text-[7px] leading-none font-mono text-[#aaa]" title={`${frequency} veces en ${sampleSize} apariciones`}>{frequency}/{sampleSize}</span>
                                                         </div>
                                                     );
                                                 })}
