@@ -1441,11 +1441,24 @@ const METHOD_RANK_FREQUENCY_BANDS = [
 ] as const;
 
 function methodRankFrequencyColor(frequency: number): string {
-    const safeFrequency = Math.max(0, Math.min(20, Math.floor(frequency || 0)));
-    for (let i = METHOD_RANK_FREQUENCY_BANDS.length - 1; i >= 0; i--) {
-        if (safeFrequency >= METHOD_RANK_FREQUENCY_BANDS[i].min) return METHOD_RANK_FREQUENCY_BANDS[i].color;
-    }
-    return '#00b0ff';
+    // Gradiente continuo y de alto contraste: cada incremento de frecuencia
+    // modifica el tono, evitando que valores distintos parezcan iguales.
+    const stops = [
+        { value: 0, color: [20, 75, 255] },
+        { value: 4, color: [0, 225, 255] },
+        { value: 8, color: [35, 255, 45] },
+        { value: 12, color: [255, 238, 0] },
+        { value: 16, color: [255, 105, 0] },
+        { value: 20, color: [255, 20, 55] },
+    ];
+    const value = Math.max(0, Math.min(20, Number.isFinite(frequency) ? frequency : 0));
+    let upper = stops.findIndex(stop => stop.value >= value);
+    if (upper <= 0) upper = 1;
+    const low = stops[upper - 1];
+    const high = stops[upper];
+    const t = (value - low.value) / (high.value - low.value);
+    const rgb = low.color.map((channel, index) => Math.round(channel + (high.color[index] - channel) * t));
+    return '#' + rgb.map(channel => channel.toString(16).padStart(2, '0')).join('');
 }
 
 // Índice de un sorteo por número en un arreglo ordenado ascendente por num
@@ -5407,7 +5420,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                             >
                                                                 {n}
                                                             </span>
-                                                            <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: methodRankFrequencyColor(frequency) }} />
+                                                            <span className="block" style={{ width: 20, height: 5, borderRadius: 999, background: methodRankFrequencyColor(frequency), boxShadow: `0 0 5px ${methodRankFrequencyColor(frequency)}` }} />
                                                         </div>
                                                     );
                                                 })}
