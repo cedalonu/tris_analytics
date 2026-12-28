@@ -5258,7 +5258,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                 const evaluationDraws = positionDraws.filter(d => d.num < draw.num).slice(-20);
                 samples[pos] = evaluationDraws.length;
                 for (const occurrence of evaluationDraws) {
-                    const winningDigit = occurrence.digits[pos];
+                    const winningDigit = occurrence.digits[0]; // posDraws() proyecta la posición evaluada al índice 0.
                     const cacheKey = `${occurrence.num}:${pos}`;
                     let historicalPositionPool = historicalPoolByDrawPosition.get(cacheKey);
                     if (!historicalPositionPool) {
