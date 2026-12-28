@@ -5211,7 +5211,7 @@ function ContourModal({ poolId, poolPos, poolLabel, poolNums, poolBorder, poolAc
 
 // Conserva el índice costoso entre aperturas del popout. Se invalida al cambiar
 // el historial, sorteo objetivo o tamaño de pool; no modifica ningún método.
-let methodDigitRankFrequencyCache: { allDraws: Draw[]; drawNum: number; poolSize: number; value: { hits: Record<string, number[][][]>; samples: number[][] } } | null = null;
+let methodDigitRankFrequencyCache: { allDraws: Draw[]; drawNum: number; poolSize: number; value: { hits: Record<string, number[][]>; samples: number[] } } | null = null;
 
 function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose, onCopyConsensus, onOpenWheeling, onOpenMultipool }: { draw: Draw; preds: PoolResult[]; allDraws: Draw[]; poolSize: number; initialPos?: number; onClose: () => void; onCopyConsensus: (nums: number[]) => void; onOpenWheeling: (id: string, k: number, sorteoNum: number, customSlice: number[]) => void; onOpenMultipool: (draw: Draw) => void }) {
     const [selPos, setSelPos] = useState((initialPos !== undefined && initialPos >= 0 && initialPos <= 4) ? initialPos : 0);
