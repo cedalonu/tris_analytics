@@ -1428,30 +1428,20 @@ function contourColor(frequency: number): string {
     return '#00b0ff';
 }
 
-// Escala única para las barras de frecuencia por rank de TODOS los métodos,
-// incluido Pool 1. Se expresa en apariciones (de un máximo de 20), no en
-// frecuencia global del dígito ni en el nombre/tipo de método.
-const METHOD_RANK_FREQUENCY_BANDS = [
-    { min: 0, color: '#00b0ff', label: '0' },
-    { min: 1, color: '#00e5ff', label: '1–4' },
-    { min: 5, color: '#76ff03', label: '5–8' },
-    { min: 9, color: '#ffeb3b', label: '9–12' },
-    { min: 13, color: '#ff9800', label: '13–16' },
-    { min: 17, color: '#ff1744', label: '17–20' },
-] as const;
-
+// Escala única para las barras de frecuencia por rank de TODOS los métodos.
+// 0–6 recorren el gradiente; 7 o más queda en rojo.
 function methodRankFrequencyColor(frequency: number): string {
-    // Gradiente continuo y de alto contraste: cada incremento de frecuencia
-    // modifica el tono, evitando que valores distintos parezcan iguales.
     const stops = [
         { value: 0, color: [20, 75, 255] },
-        { value: 4, color: [0, 225, 255] },
-        { value: 8, color: [35, 255, 45] },
-        { value: 12, color: [255, 238, 0] },
-        { value: 16, color: [255, 105, 0] },
-        { value: 20, color: [255, 20, 55] },
+        { value: 1, color: [0, 225, 255] },
+        { value: 2, color: [35, 255, 45] },
+        { value: 3, color: [255, 238, 0] },
+        { value: 4, color: [255, 190, 0] },
+        { value: 5, color: [255, 135, 0] },
+        { value: 6, color: [255, 75, 0] },
+        { value: 7, color: [255, 20, 55] },
     ];
-    const value = Math.max(0, Math.min(20, Number.isFinite(frequency) ? frequency : 0));
+    const value = Math.max(0, Math.min(7, Number.isFinite(frequency) ? frequency : 0));
     let upper = stops.findIndex(stop => stop.value >= value);
     if (upper <= 0) upper = 1;
     const low = stops[upper - 1];
@@ -5464,10 +5454,10 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                             ))}
                         </div>
                         <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
-                            <span className="font-bold">Frecuencia del dígito en el mismo rank del método, durante sus últimas 20 apariciones en esa posición:</span>
+                            <span className="font-bold">Coincidencias del ganador por rank en los últimos 20 sorteos:</span>
                             <span className="inline-flex items-center gap-2">
-                                <span className="inline-block" style={{ width: 150, height: 7, borderRadius: 999, background: 'linear-gradient(to right, #144bff 0%, #00e1ff 20%, #23ff2d 40%, #ffee00 60%, #ff6900 80%, #ff1437 100%)' }} />
-                                <span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span>
+                                <span className="inline-block" style={{ width: 150, height: 7, borderRadius: 999, background: 'linear-gradient(to right, #144bff 0%, #00e1ff 14.28%, #23ff2d 28.56%, #ffee00 42.84%, #ffbe00 57.12%, #ff8700 71.4%, #ff4b00 85.68%, #ff1437 100%)' }} />
+                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7 o más</span>
                             </span>
                         </div>
                     </div>
