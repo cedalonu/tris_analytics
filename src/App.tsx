@@ -5177,26 +5177,27 @@ function ContourModal({ poolId, poolPos, poolLabel, poolNums, poolBorder, poolAc
                         {/* Color Scale Legend */}
                         <div className="mt-3 w-full flex flex-col gap-1">
                             <div className="flex justify-between items-center text-[9px] font-bold text-[#aaa]">
-                                <span>Escala de Color Z (Aciertos en 20 Sorteos):</span>
-                                <span className="text-[#ffeb3b]">Mín: {minZ} ac. → Máx: {maxZ} ac.</span>
+                                <span>Persistencia de rango (últimas 20 apariciones del dígito):</span>
+                                <span className="text-[#ffeb3b]">Mín: {minZ} veces → Máx: {maxZ} veces</span>
                             </div>
                             <div className="h-4 w-full rounded-md flex overflow-hidden border border-[#444] shadow-inner">
-                                <div className="flex-1 bg-[#00b0ff]" title="Muy baja incidencia"></div>
-                                <div className="flex-1 bg-[#00e5ff]" title="Baja incidencia"></div>
-                                <div className="flex-1 bg-[#76ff03]" title="Incidencia media-baja"></div>
-                                <div className="flex-1 bg-[#ffeb3b]" title="Incidencia media-alta"></div>
-                                <div className="flex-1 bg-[#ff9800]" title="Alta incidencia"></div>
-                                <div className="flex-1 bg-[#ff1744]" title="Máxima incidencia (Hot)"></div>
+                                <div className="flex-1 bg-[#00b0ff]" title="Muy baja persistencia de rango"></div>
+                                <div className="flex-1 bg-[#00e5ff]" title="Baja persistencia de rango"></div>
+                                <div className="flex-1 bg-[#76ff03]" title="Persistencia de rango media-baja"></div>
+                                <div className="flex-1 bg-[#ffeb3b]" title="Persistencia de rango media-alta"></div>
+                                <div className="flex-1 bg-[#ff9800]" title="Alta persistencia de rango"></div>
+                                <div className="flex-1 bg-[#ff1744]" title="Máxima persistencia de rango"></div>
                             </div>
                             <div className="flex justify-between text-[8px] text-[#888] px-1 font-mono">
-                                <span>0 ac.</span>
-                                <span>{Math.round(maxZ * 0.2)} ac.</span>
-                                <span>{Math.round(maxZ * 0.4)} ac.</span>
-                                <span>{Math.round(maxZ * 0.6)} ac.</span>
-                                <span>{Math.round(maxZ * 0.8)} ac.</span>
-                                <span>{maxZ} ac.</span>
+                                <span>0 veces</span>
+                                <span>{Math.round(maxZ * 0.2)} veces</span>
+                                <span>{Math.round(maxZ * 0.4)} veces</span>
+                                <span>{Math.round(maxZ * 0.6)} veces</span>
+                                <span>{Math.round(maxZ * 0.8)} veces</span>
+                                <span>{maxZ} veces</span>
                             </div>
                         </div>
+                            <div className="text-[8px] leading-snug text-[#888]">El valor cuenta cuántas de las últimas 20 apariciones reales del dígito el método lo colocó en ese mismo rank; no representa aciertos del sorteo. Pool 1 usa frecuencia acumulada histórica, por lo que su orden puede permanecer estable.</div>
                     </div>
                 </div>
 
