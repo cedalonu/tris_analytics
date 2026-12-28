@@ -5228,11 +5228,10 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
         { name: 'Primer Dígito', hit: topFinalMods.primer, chance: '1/10' },
     ];
     const poolDefs = getPoolDefinitions();
-    // Frecuencia condicional por método + posición + rank + dígito:
-    // para cada dígito n, tomar sus últimas 20 apariciones reales en esa
-    // posición y contar en cuántas de ellas el método había colocado n
-    // exactamente en el rank (índice) que ocupa ahora en su pool.
-    const emptyMethodDigitRankFrequency = React.useMemo(() => ({ hits: {} as Record<string, number[][][]>, samples: Array.from({ length: 5 }, () => Array(10).fill(0)) }), []);
+    // Aciertos por método + posición + rank en los últimos 20 sorteos
+    // anteriores al sorteo evaluado: cada rank suma 1 cuando el dígito que
+    // el método colocó allí coincide con el ganador real de esa posición.
+    const emptyMethodDigitRankFrequency = React.useMemo(() => ({ hits: {} as Record<string, number[][]>, samples: Array(5).fill(0) as number[] }), []);
     const [methodDigitRankFrequency, setMethodDigitRankFrequency] = React.useState(emptyMethodDigitRankFrequency);
     React.useEffect(() => {
         let cancelled = false;
@@ -5241,60 +5240,45 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
             setMethodDigitRankFrequency(cached.value);
             return () => { cancelled = true; };
         }
-        // Construye el índice en pequeños lotes para que el navegador pueda
-        // pintar y responder mientras reconstruye el histórico.
+        // Construye el índice en pequeños lotes para mantener fluida la interfaz.
         const yieldToBrowser = () => new Promise<void>(resolve => setTimeout(resolve, 0));
         (async () => {
             const priorDraws = allDraws.filter(d => d.num < draw.num);
-            const occurrences: Draw[][][] = Array.from({ length: 5 }, () => Array.from({ length: 10 }, () => [] as Draw[]));
-            for (let pos = 0; pos < 5; pos++) {
-                const byDigit: Draw[][] = Array.from({ length: 10 }, () => []);
-                for (const prior of priorDraws) byDigit[prior.digits[pos]].push(prior);
-                for (let digit = 0; digit < 10; digit++) occurrences[pos][digit] = byDigit[digit].slice(-20);
-            }
-            const samples = Array.from({ length: 5 }, (_, pos) => Array.from({ length: 10 }, (_, digit) => occurrences[pos][digit].length));
-            const hits: Record<string, number[][][]> = {};
+            const samples = Array.from({ length: 5 }, () => Math.min(20, priorDraws.length));
+            const hits: Record<string, number[][]> = {};
             poolDefs.forEach(method => {
-                hits[method.id] = Array.from({ length: 5 }, () =>
-                    Array.from({ length: 10 }, () => Array(Math.max(poolSize, 10)).fill(0))
-                );
+                hits[method.id] = Array.from({ length: 5 }, () => Array(Math.max(poolSize, 10)).fill(0));
             });
-            // Todos los métodos, incluido Pool 1, se evalúan con el mismo
-            // conjunto de hasta 20 apariciones reales por dígito y posición.
-            // Para cada aparición se consulta la predicción histórica propia
-            // del método; el índice del dígito dentro de su pool es su rank.
             const historicalPoolByDrawPosition = new Map<string, PoolResult>();
             let processed = 0;
             for (let pos = 0; pos < 5; pos++) {
-                const uniqueOccurrences = new Map<number, Draw>();
-                for (let digit = 0; digit < 10; digit++) {
-                    for (const occurrence of occurrences[pos][digit]) uniqueOccurrences.set(occurrence.num, occurrence);
-                }
-                for (const occurrence of uniqueOccurrences.values()) {
-                    const digit = occurrence.digits[pos];
+                // Misma ventana cronológica para todos los métodos: los 20
+                // sorteos previos más recientes, no las apariciones de cada dígito.
+                const positionDraws = posDraws(allDraws, pos);
+                const evaluationDraws = positionDraws.filter(d => d.num < draw.num).slice(-20);
+                samples[pos] = evaluationDraws.length;
+                for (const occurrence of evaluationDraws) {
+                    const winningDigit = occurrence.digits[pos];
                     const cacheKey = `${occurrence.num}:${pos}`;
                     let historicalPositionPool = historicalPoolByDrawPosition.get(cacheKey);
                     if (!historicalPositionPool) {
-                        // Evaluación limpia walk-forward: no leer localStorage ni
-                        // snapshots/cachés que pudieron haberse creado con otra versión.
-                        // Reconstruir cada método solo con sorteos anteriores al objetivo.
-                        const positionDraws = posDraws(allDraws, pos);
+                        // Evaluación walk-forward sin snapshots: cada método solo
+                        // recibe los sorteos anteriores al que se está evaluando.
                         const targetIndex = indexOfNum(positionDraws, occurrence.num);
-                        const priorDraws = targetIndex >= 0
+                        const historyBeforeOccurrence = targetIndex >= 0
                             ? positionDraws.slice(0, targetIndex)
                             : positionDraws.filter(d => d.num < occurrence.num);
-                        historicalPositionPool = calculateMLPools(priorDraws, poolSize);
+                        historicalPositionPool = calculateMLPools(historyBeforeOccurrence, poolSize);
                         historicalPoolByDrawPosition.set(cacheKey, historicalPositionPool);
                     }
                     poolDefs.forEach(method => {
                         const historicalRanks: number[] = (historicalPositionPool as any)[method.id] || [];
-                        const rank = historicalRanks.indexOf(digit);
-                        if (rank >= 0 && rank < hits[method.id][pos][digit].length) {
-                            hits[method.id][pos][digit][rank] += 1;
+                        for (let rank = 0; rank < historicalRanks.length && rank < hits[method.id][pos].length; rank++) {
+                            if (historicalRanks[rank] === winningDigit) hits[method.id][pos][rank] += 1;
                         }
                     });
                     processed++;
-                    if (processed % 8 === 0) {
+                    if (processed % 5 === 0) {
                         await yieldToBrowser();
                         if (cancelled) return;
                     }
@@ -5452,17 +5436,15 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                         return (
                                             <div key={pos} className="flex items-start gap-[3px] flex-wrap" title={has ? `${d.name} · Pos ${pos + 1}: contiene al ganador (${win})` : `${d.name} · Pos ${pos + 1}: no contiene al ganador (${win})`}>
                                                 {nums.map((n: number, idx: number) => {
-                                                    const frequency = methodDigitRankFrequency.hits[d.id]?.[pos]?.[n]?.[idx] ?? 0;
-                                                    const sampleSize = methodDigitRankFrequency.samples[pos]?.[n] ?? 0;
+                                                    const frequency = methodDigitRankFrequency.hits[d.id]?.[pos]?.[idx] ?? 0;
                                                     return (
-                                                        <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Método ${d.name} · dígito ${n} · R${pos + 1} · rank ${idx + 1}: ${frequency} de las últimas ${sampleSize} apariciones de este dígito en R${pos + 1} cayó en este rank`}>
+                                                        <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Método ${d.name} · R${pos + 1} · rank ${idx + 1}: coincidencias del ganador en los últimos 20 sorteos`}>
                                                             <span
                                                                 className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black ${n === win ? 'bg-[#ffeb3b] text-black' : 'bg-[#1e1e1e] text-[#ccc] border border-[#333]'}`}
                                                             >
                                                                 {n}
                                                             </span>
                                                             <span className="block" style={{ width: 20, height: 5, borderRadius: 999, background: methodRankFrequencyColor(frequency), boxShadow: `0 0 5px ${methodRankFrequencyColor(frequency)}` }} />
-                                                            <span className="text-[7px] leading-none font-mono text-[#aaa]" title={`${frequency} veces en ${sampleSize} apariciones`}>{frequency}/{sampleSize}</span>
                                                         </div>
                                                     );
                                                 })}
