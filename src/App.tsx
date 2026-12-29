@@ -9147,15 +9147,15 @@ ${breakdownRows30.slice(20).join('\n')}
                             >
                                 📊 Comparativa
                             </button>
-                            <button <button onClick={() => setActiveTab("trends")} className={"px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition " + (activeTab === "trends" ? "bg-[#7c4dff] text-white" : "bg-[#222] text-[#aaa]")}>📈 Tendencias</button>
-                            onClick={onClose} className="bg-[#7c4dff] text-white text-[11px] font-black rounded-lg px-3.5 py-1 cursor-pointer hover:opacity-90 transition ml-2 shadow-sm">Cerrar [Esc]</button>
+                            <button onClick={() => setActiveTab("trends")} className={"px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition " + (activeTab === "trends" ? "bg-[#7c4dff] text-white" : "bg-[#222] text-[#aaa]")}>📈 Tendencias</button>
+                            <button onClick={onClose} className="bg-[#7c4dff] text-white text-[11px] font-black rounded-lg px-3.5 py-1 cursor-pointer hover:opacity-90 transition ml-2 shadow-sm">Cerrar [Esc]</button>
                         </div>
                     </div>
 
                     <div className="px-3 py-2 flex items-center justify-between flex-wrap gap-2">
                         {activeTab === 'trends' ? (
                             <div><div className="text-[10px] font-black text-[#ffeb3b]">📈 Análisis de Tendencias</div><div className="text-[8px] text-[#888]">Comparación cromática de ranks y tendencias históricas.</div></div>
-                        ) : 
+                        ) : activeTab === 'thesis' ? (
                             <div>
                                 <div className="text-[10px] font-black text-[#ffeb3b]">📜 Tesis de Análisis Predictivo & Científico V4 ML</div>
                                 <div className="text-[8px] text-[#888]">Estudio formal basado en escaneo de Simulador C e Iteraciones.</div>
