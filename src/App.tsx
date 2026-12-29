@@ -5440,7 +5440,14 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                     return (
                                                         <div key={idx} className="flex flex-col items-center gap-[2px]" title={`Método ${d.name} · R${pos + 1} · rank ${idx + 1}: coincidencias del ganador en los últimos 20 sorteos`}>
                                                             <span
-                                                                className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black ${n === win ? 'bg-[#ffeb3b] text-black' : 'bg-[#1e1e1e] text-[#ccc] border border-[#333]'}`}
+                                                                className="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black"
+                                                                style={{
+                                                                    background: methodRankFrequencyColor(frequency),
+                                                                    color: '#080808',
+                                                                    border: n === win ? '2px solid #ffffff' : '1px solid rgba(255,255,255,.16)',
+                                                                    boxShadow: n === win ? '0 0 0 1px #ffeb3b, 0 0 7px rgba(255,235,59,.65)' : 'none',
+                                                                }}
+                                                                title={`Rank ${idx + 1}: ${frequency} coincidencias del ganador en los últimos 20 sorteos${n === win ? ' · ganador de este sorteo' : ''}`}
                                                             >
                                                                 {n}
                                                             </span>
