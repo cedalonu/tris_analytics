@@ -5224,6 +5224,15 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
     // el método colocó allí coincide con el ganador real de esa posición.
     const emptyMethodDigitRankFrequency = React.useMemo(() => ({ hits: {} as Record<string, number[][]>, samples: Array(5).fill(0) as number[] }), []);
     const [methodDigitRankFrequency, setMethodDigitRankFrequency] = React.useState(emptyMethodDigitRankFrequency);
+    // Orden visual de los pools por eficiencia observada: suma de coincidencias
+    // reales del ganador en sus ranks, en las cinco posiciones y últimos 20 sorteos.
+    // Solo cambia el orden de las filas; no modifica predicciones ni algoritmos.
+    const orderedPoolDefs = [...poolDefs].sort((a, b) => {
+        const totalHits = (id: string) => (methodDigitRankFrequency.hits[id] || []).reduce(
+            (sum, ranks) => sum + ranks.reduce((rankSum, count) => rankSum + count, 0), 0
+        );
+        return totalHits(b.id) - totalHits(a.id);
+    });
     React.useEffect(() => {
         let cancelled = false;
         const cached = methodDigitRankFrequencyCache;
@@ -5417,7 +5426,7 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                     Pos {pos + 1} · <span className="text-[#ffeb3b]">{draw.digits[pos]}</span>
                                 </div>
                             ))}
-                            {poolDefs.map(d => (
+                            {orderedPoolDefs.map(d => (
                                 <React.Fragment key={d.id}>
                                     <span className="text-[10px] font-bold" style={{ color: d.color }}>{d.name}</span>
                                     {[0, 1, 2, 3, 4].map(pos => {
