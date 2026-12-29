@@ -2526,12 +2526,13 @@ export default function App() {
                                                             // No normalizar contra el máximo del pool: eso hacía que dígitos
                                                             // con frecuencias distintas recibieran el mismo color relativo.
                                                             return p.nums.map((n: number, idx: number) => {
-                                                                const z = contourZByPos[pos]?.[n] ?? 0;
+                                                                const rankHits = methodRankFrequency.hits[rowPool.id]?.[pos]?.[idx] ?? 0;
+                                                                const rankColor = methodRankFrequencyColor(rankHits);
                                                                 return (
                                                                     <div
                                                                         key={idx}
                                                                         className="flex flex-col items-center gap-[2px]"
-                                                                        title={isAnti ? undefined : `Dígito ${n}: ${z} aciertos en R${pos + 1}, últimos 20 sorteos (${short})`}
+                                                                        title={isAnti ? undefined : `Rank ${idx + 1}: ${rankHits} coincidencias del ganador en los últimos 20 sorteos (${short}, Pos ${pos + 1})`}
                                                                     >
                                                                         <span
                                                                             className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black border ${isAnti ? 'bg-[#3a1212] border-[#5a1a1a]' : 'bg-[#1e1e1e]'}`}
@@ -2539,7 +2540,7 @@ export default function App() {
                                                                         >
                                                                             {n}
                                                                         </span>
-                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: contourColor(z) }} />}
+                                                                        {!isAnti && <span className="block" style={{ width: 20, height: 3, borderRadius: 999, background: rankColor, boxShadow: `0 0 5px ${rankColor}` }} />}
                                                                     </div>
                                                                 );
                                                             });
@@ -2552,12 +2553,9 @@ export default function App() {
                                 })}
                             </div>
                             <div className="mt-3 flex items-center gap-2 text-[9px] text-[#888] flex-wrap">
-                                <span className="font-bold">🏔️ Contorno Z · incidencia del dígito en su posición, últimos 20 sorteos (barra bajo cada dígito):</span>
-                                <span>baja</span>
-                                {['#00b0ff', '#00e5ff', '#76ff03', '#ffeb3b', '#ff9800', '#ff1744'].map(c => (
-                                    <span key={c} className="inline-block" style={{ width: 24, height: 4, borderRadius: 999, background: c }} />
-                                ))}
-                                <span>19–20 aciertos</span>
+                                <span className="font-bold">Coincidencias del ganador por rank en los últimos 20 sorteos (barra bajo cada dígito):</span>
+                                <span className="inline-block" style={{ width: 150, height: 7, borderRadius: 999, background: 'linear-gradient(to right, #144bff 0%, #00e1ff 14.28%, #23ff2d 28.56%, #ffee00 42.84%, #ffbe00 57.12%, #ff8700 71.4%, #ff4b00 85.68%, #ff1437 100%)' }} />
+                                <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7 o más</span>
                             </div>
                         </div>
 
