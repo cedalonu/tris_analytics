@@ -2526,7 +2526,7 @@ export default function App() {
                                                             // No normalizar contra el máximo del pool: eso hacía que dígitos
                                                             // con frecuencias distintas recibieran el mismo color relativo.
                                                             return p.nums.map((n: number, idx: number) => {
-                                                                const rankHits = methodRankFrequency.hits[rowPool.id]?.[pos]?.[idx] ?? 0;
+                                                                const rankHits = methodDigitRankFrequency.hits[rowPool.id]?.[pos]?.[idx] ?? 0;
                                                                 const rankColor = methodRankFrequencyColor(rankHits);
                                                                 return (
                                                                     <div
