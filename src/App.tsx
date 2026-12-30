@@ -2578,7 +2578,7 @@ export default function App() {
                                                                     >
                                                                         <span
                                                                             className={`inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black border ${isAnti ? 'bg-[#3a1212] border-[#5a1a1a]' : 'bg-[#1e1e1e]'}`}
-                                                                            style={isAnti ? { color: '#ff5252' } : { color: p.accent, borderColor: `${p.border}66` }}
+                                                                            style={isAnti ? { color: '#ff5252' } : { color: '#d8d8d8', borderColor: '#444' }}
                                                                         >
                                                                             {n}
                                                                         </span>
@@ -5482,10 +5482,10 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                             <span
                                                                 className="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black"
                                                                 style={{
-                                                                    background: n === win ? methodRankFrequencyColor(frequency) : '#1e1e1e',
-                                                                    color: n === win ? '#080808' : '#ccc',
-                                                                    border: n === win ? '2px solid #ffffff' : '1px solid #333',
-                                                                    boxShadow: n === win ? '0 0 0 1px #ffeb3b, 0 0 7px rgba(255,235,59,.65)' : 'none',
+                                                                    background: '#1e1e1e',
+                                                                    color: '#d8d8d8',
+                                                                    border: n === win ? '2px solid #ffeb3b' : '1px solid #333',
+                                                                    boxShadow: n === win ? '0 0 7px rgba(255,235,59,.55)' : 'none',
                                                                 }}
                                                                 title={`Rank ${idx + 1}: ${frequency} coincidencias del ganador en los últimos 20 sorteos${n === win ? ' · ganador de este sorteo' : ''}`}
                                                             >
