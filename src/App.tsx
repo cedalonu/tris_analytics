@@ -1941,6 +1941,46 @@ export default function App() {
     const [drawTime, setDrawTime] = useState('3pm');
     const [lastDrawInfo, setLastDrawInfo] = useState({ num: 0, date: '' });
     const [poolSize, setPoolSize] = useState<number>(6);
+
+    // Precalcula las coincidencias por rank para la predicción principal.
+    // Así las barras no dependen de abrir primero el popout de resultados.
+    const [, setMainRankFrequencyReady] = useState(0);
+    useEffect(() => {
+        if (!allDraws.length || !nextNum) return;
+        const cached = methodDigitRankFrequencyCache;
+        if (cached && cached.allDraws === allDraws && cached.drawNum === nextNum && cached.poolSize === poolSize) {
+            setMainRankFrequencyReady(v => v + 1);
+            return;
+        }
+        let cancelled = false;
+        const yieldToBrowser = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+        (async () => {
+            const defs = getPoolDefinitions();
+            const hits: Record<string, number[][]> = {};
+            defs.forEach(method => { hits[method.id] = Array.from({ length: 5 }, () => Array(Math.max(poolSize, 10)).fill(0)); });
+            const samples = Array(5).fill(0);
+            for (let pos = 0; pos < 5; pos++) {
+                const positionDraws = posDraws(allDraws, pos);
+                const evaluationDraws = positionDraws.slice(-20);
+                samples[pos] = evaluationDraws.length;
+                for (const occurrence of evaluationDraws) {
+                    const targetIndex = indexOfNum(positionDraws, occurrence.num);
+                    const history = targetIndex >= 0 ? positionDraws.slice(0, targetIndex) : positionDraws.filter(d => d.num < occurrence.num);
+                    const historicalPools = calculateMLPools(history, poolSize);
+                    const winningDigit = occurrence.digits[0];
+                    defs.forEach(method => {
+                        const ranks: number[] = (historicalPools as any)[method.id] || [];
+                        ranks.forEach((digit, rank) => { if (digit === winningDigit && rank < hits[method.id][pos].length) hits[method.id][pos][rank]++; });
+                    });
+                    await yieldToBrowser();
+                    if (cancelled) return;
+                }
+            }
+            methodDigitRankFrequencyCache = { allDraws, drawNum: nextNum, poolSize, value: { hits, samples } };
+            if (!cancelled) setMainRankFrequencyReady(v => v + 1);
+        })();
+        return () => { cancelled = true; };
+    }, [allDraws, nextNum, poolSize]);
     
     // Modal states
     const [modalConfig, setModalConfig] = useState<any>(null); // { type: 'wheeling' | 'cell' | 'backtest', ... }
