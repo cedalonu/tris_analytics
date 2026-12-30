@@ -1946,9 +1946,11 @@ export default function App() {
     // Así las barras no dependen de abrir primero el popout de resultados.
     const [, setMainRankFrequencyReady] = useState(0);
     useEffect(() => {
-        if (!allDraws.length || !nextNum) return;
+        if (!allDraws.length) return;
+        // La misma referencia de sorteo que usa el popout: último resultado cerrado.
+        const evaluatedDrawNum = allDraws[allDraws.length - 1].num;
         const cached = methodDigitRankFrequencyCache;
-        if (cached && cached.allDraws === allDraws && cached.drawNum === nextNum && cached.poolSize === poolSize) {
+        if (cached && cached.allDraws === allDraws && cached.drawNum === evaluatedDrawNum && cached.poolSize === poolSize) {
             setMainRankFrequencyReady(v => v + 1);
             return;
         }
@@ -1961,7 +1963,7 @@ export default function App() {
             const samples = Array(5).fill(0);
             for (let pos = 0; pos < 5; pos++) {
                 const positionDraws = posDraws(allDraws, pos);
-                const evaluationDraws = positionDraws.slice(-20);
+                const evaluationDraws = positionDraws.filter(d => d.num < evaluatedDrawNum).slice(-20);
                 samples[pos] = evaluationDraws.length;
                 for (const occurrence of evaluationDraws) {
                     const targetIndex = indexOfNum(positionDraws, occurrence.num);
@@ -1976,11 +1978,11 @@ export default function App() {
                     if (cancelled) return;
                 }
             }
-            methodDigitRankFrequencyCache = { allDraws, drawNum: nextNum, poolSize, value: { hits, samples } };
+            methodDigitRankFrequencyCache = { allDraws, drawNum: evaluatedDrawNum, poolSize, value: { hits, samples } };
             if (!cancelled) setMainRankFrequencyReady(v => v + 1);
         })();
         return () => { cancelled = true; };
-    }, [allDraws, nextNum, poolSize]);
+    }, [allDraws, poolSize]);
     
     // Modal states
     const [modalConfig, setModalConfig] = useState<any>(null); // { type: 'wheeling' | 'cell' | 'backtest', ... }
