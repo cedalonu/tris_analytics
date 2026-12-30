@@ -2650,6 +2650,75 @@ export default function App() {
                         </>
                         )}
 
+                        {/* Conteo de barras por dígito y posición. Cada barra visible de los pools
+                            aporta una observación, clasificada por su frecuencia histórica de rank. */}
+                        <div className="mt-4 bg-[#141414] border border-[#2e2e2e] rounded-xl p-3">
+                            <div className="mb-3">
+                                <h3 className="text-[13px] font-black text-[#00e5ff]">📊 Frecuencia cromática por dígito y posición</h3>
+                                <p className="text-[10px] text-[#888]">Número de barras de cada color asociadas a cada dígito, contabilizadas entre los 14 métodos y el tamaño de pool seleccionado. Se excluye Anti porque no tiene barras de frecuencia.</p>
+                            </div>
+                            {(() => {
+                                const colorBands = [
+                                    { label: '0', color: '#144bff' },
+                                    { label: '1', color: '#00e1ff' },
+                                    { label: '2', color: '#23ff2d' },
+                                    { label: '3', color: '#ffee00' },
+                                    { label: '4', color: '#ffbe00' },
+                                    { label: '5', color: '#ff8700' },
+                                    { label: '6', color: '#ff4b00' },
+                                    { label: '7+', color: '#ff1437' },
+                                ];
+                                const counts = Array.from({ length: 5 }, (_, pos) =>
+                                    Array.from({ length: 10 }, () => Array(8).fill(0) as number[])
+                                );
+                                pools.filter(p => p.id !== 'anti').forEach(p => {
+                                    const pos = Number(p.pos);
+                                    if (pos < 0 || pos > 4) return;
+                                    (p.nums || []).forEach((digit: number, rank: number) => {
+                                        if (!Number.isInteger(digit) || digit < 0 || digit > 9) return;
+                                        const raw = methodDigitRankFrequencyCache?.value.hits[p.id]?.[pos]?.[rank] ?? 0;
+                                        const band = Math.min(7, Math.max(0, raw));
+                                        counts[pos][digit][band] += 1;
+                                    });
+                                });
+                                return (
+                                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                                        {counts.map((positionCounts, pos) => (
+                                            <div key={pos} className="min-w-0 overflow-x-auto rounded-lg border border-[#333]">
+                                                <div className="px-2 py-1.5 bg-[#1d1d1d] text-[10px] font-black text-white">Posición R{pos + 1}</div>
+                                                <table className="w-full min-w-[420px] text-[9px] border-collapse">
+                                                    <thead>
+                                                        <tr className="bg-[#191919] text-[#aaa] text-center">
+                                                            <th className="p-1 border border-[#333]">Dígito</th>
+                                                            {colorBands.map(band => (
+                                                                <th key={band.label} className="p-1 border border-[#333]" title={`Barras con frecuencia histórica ${band.label}`}>
+                                                                    <span className="inline-block w-3 h-3 rounded-sm align-middle mr-1" style={{ background: band.color }} />
+                                                                    {band.label}
+                                                                </th>
+                                                            ))}
+                                                            <th className="p-1 border border-[#333]">Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {positionCounts.map((digitCounts, digit) => (
+                                                            <tr key={digit} className="text-center text-[#ddd]">
+                                                                <td className="p-1 border border-[#333] font-black text-white">{digit}</td>
+                                                                {digitCounts.map((count, band) => (
+                                                                    <td key={band} className="p-1 border border-[#333] tabular-nums" style={{ color: count ? colorBands[band].color : '#666' }}>{count}</td>
+                                                                ))}
+                                                                <td className="p-1 border border-[#333] font-black text-[#00e5ff]">{digitCounts.reduce((sum, count) => sum + count, 0)}</td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
+                            <div className="mt-2 text-[9px] text-[#777]">Color = coincidencias del ganador registradas para ese rank en la ventana de los últimos 20 sorteos; cada barra se cuenta una sola vez. La tabla se actualiza al cambiar el tamaño del pool y al actualizarse el histórico.</div>
+                        </div>
+
                         {/* ========================================================= */}
                         {/* NEW SECTION: Cross-Pool Consensus Frequency Filter        */}
                         {/* ========================================================= */}
