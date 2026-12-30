@@ -5482,8 +5482,8 @@ function DrawPopoutModal({ draw, preds, allDraws, poolSize, initialPos, onClose,
                                                             <span
                                                                 className="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black"
                                                                 style={{
-                                                                    background: '#1e1e1e',
-                                                                    color: '#d8d8d8',
+                                                                    background: n === win ? methodRankFrequencyColor(frequency) : '#1e1e1e',
+                                                                    color: n === win ? '#080808' : '#d8d8d8',
                                                                     border: n === win ? '2px solid #ffeb3b' : '1px solid #333',
                                                                     boxShadow: n === win ? '0 0 7px rgba(255,235,59,.55)' : 'none',
                                                                 }}
