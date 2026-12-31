@@ -2655,7 +2655,7 @@ export default function App() {
                         <div className="mt-1.5 bg-[#141414] border border-[#2e2e2e] rounded-md p-1.5">
                             <div className="mb-1">
                                 <h3 className="text-[10px] font-black text-[#00e5ff]">📊 Frecuencia cromática por dígito y posición</h3>
-                                <p className="text-[8px] leading-tight text-[#888]">Barras por color y dígito entre los 14 métodos; se excluye Anti.</p>
+                                <p className="text-[7px] leading-none text-[#888]">Barras por color y dígito entre los 14 métodos; se excluye Anti.</p>
                             </div>
                             {(() => {
                                 const colorBands = [
@@ -2682,31 +2682,31 @@ export default function App() {
                                     });
                                 });
                                 return (
-                                    <div className="grid grid-cols-2 gap-1.5">
+                                    <div className="grid grid-cols-2 gap-1">
                                         {counts.map((positionCounts, pos) => (
                                             <div key={pos} className="min-w-0 overflow-x-auto rounded border border-[#333]">
-                                                <div className="px-1.5 py-[2px] bg-[#1d1d1d] text-[8px] font-black text-white">Posición R{pos + 1}</div>
-                                                <table className="w-full min-w-0 text-[7px] leading-none border-collapse">
+                                                <div className="px-1 py-[1px] bg-[#1d1d1d] text-[7px] font-black text-white">Posición R{pos + 1}</div>
+                                                <table className="w-full min-w-0 text-[6px] leading-none border-collapse">
                                                     <thead>
                                                         <tr className="bg-[#191919] text-[#aaa] text-center">
                                                             <th className="px-[2px] py-[2px] border border-[#333]">Dígito</th>
                                                             {colorBands.map(band => (
-                                                                <th key={band.label} className="px-1 py-[3px] border border-[#333]" title={`Barras con frecuencia histórica ${band.label}`}>
+                                                                <th key={band.label} className="px-[1px] py-0 border border-[#333]" title={`Barras con frecuencia histórica ${band.label}`}>
                                                                     <span className="inline-block w-2 h-2 rounded-sm align-middle mr-[2px]" style={{ background: band.color }} />
                                                                     {band.label}
                                                                 </th>
                                                             ))}
-                                                            <th className="px-1 py-[3px] border border-[#333]">Total</th>
+                                                            <th className="px-[1px] py-0 border border-[#333]">Total</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         {positionCounts.map((digitCounts, digit) => (
                                                             <tr key={digit} className="text-center text-[#ddd]">
-                                                                <td className="p-1 border border-[#333] font-black text-white">{digit}</td>
+                                                                <td className="px-[1px] py-0 border border-[#333] font-black text-white">{digit}</td>
                                                                 {digitCounts.map((count, band) => (
-                                                                    <td key={band} className="p-1 border border-[#333] tabular-nums" style={{ color: count ? colorBands[band].color : '#666' }}>{count}</td>
+                                                                    <td key={band} className="px-[1px] py-0 border border-[#333] tabular-nums" style={{ color: count ? colorBands[band].color : '#666' }}>{count}</td>
                                                                 ))}
-                                                                <td className="p-1 border border-[#333] font-black text-[#00e5ff]">{digitCounts.reduce((sum, count) => sum + count, 0)}</td>
+                                                                <td className="px-[1px] py-0 border border-[#333] font-black text-[#00e5ff]">{digitCounts.reduce((sum, count) => sum + count, 0)}</td>
                                                             </tr>
                                                         ))}
                                                     </tbody>
@@ -2716,7 +2716,7 @@ export default function App() {
                                     </div>
                                 );
                             })()}
-                            <div className="mt-1 text-[7px] leading-tight text-[#777]">Color = coincidencias del ganador registradas para ese rank en la ventana de los últimos 20 sorteos; cada barra se cuenta una sola vez. La tabla se actualiza al cambiar el tamaño del pool y al actualizarse el histórico.</div>
+                            <div className="mt-1 text-[6px] leading-none text-[#777]">Color = coincidencias del ganador registradas para ese rank en la ventana de los últimos 20 sorteos; cada barra se cuenta una sola vez. La tabla se actualiza al cambiar el tamaño del pool y al actualizarse el histórico.</div>
                         </div>
 
                         {/* ========================================================= */}
