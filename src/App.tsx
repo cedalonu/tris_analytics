@@ -2682,31 +2682,31 @@ export default function App() {
                                     });
                                 });
                                 return (
-                                    <div className="grid grid-cols-2 gap-1">
+                                    <div className="grid grid-cols-5 gap-1">
                                         {counts.map((positionCounts, pos) => (
                                             <div key={pos} className="min-w-0 overflow-x-auto rounded border border-[#333]">
-                                                <div className="px-1 py-[1px] bg-[#1d1d1d] text-[7px] font-black text-white">Posición R{pos + 1}</div>
-                                                <table className="w-full min-w-0 text-[6px] leading-none border-collapse">
+                                                <div className="px-1 py-[1px] bg-[#1d1d1d] text-[6px] font-black text-white">R R{pos + 1}</div>
+                                                <table className="w-full min-w-0 table-fixed text-[6px] leading-tight border-collapse">
                                                     <thead>
                                                         <tr className="bg-[#191919] text-[#aaa] text-center">
-                                                            <th className="px-[2px] py-[2px] border border-[#333]">Dígito</th>
+                                                            <th className="px-0 py-[2px] border border-[#333]">Dígito</th>
                                                             {colorBands.map(band => (
-                                                                <th key={band.label} className="px-[1px] py-0 border border-[#333]" title={`Barras con frecuencia histórica ${band.label}`}>
-                                                                    <span className="inline-block w-2 h-2 rounded-sm align-middle mr-[2px]" style={{ background: band.color }} />
+                                                                <th key={band.label} className="px-0 py-[2px] border border-[#333]" title={`Barras con frecuencia histórica ${band.label}`}>
+                                                                    <span className="inline-block w-1 h-1 rounded-sm align-middle mr-[2px]" style={{ background: band.color }} />
                                                                     {band.label}
                                                                 </th>
                                                             ))}
-                                                            <th className="px-[1px] py-0 border border-[#333]">Total</th>
+                                                            <th className="px-0 py-[2px] border border-[#333]">Total</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
                                                         {positionCounts.map((digitCounts, digit) => (
                                                             <tr key={digit} className="text-center text-[#ddd]">
-                                                                <td className="px-[1px] py-0 border border-[#333] font-black text-white">{digit}</td>
+                                                                <td className="px-0 py-[2px] border border-[#333] font-black text-white">{digit}</td>
                                                                 {digitCounts.map((count, band) => (
-                                                                    <td key={band} className="px-[1px] py-0 border border-[#333] tabular-nums" style={{ color: count ? colorBands[band].color : '#666' }}>{count}</td>
+                                                                    <td key={band} className="px-0 py-[2px] border border-[#333] tabular-nums" style={{ color: count ? colorBands[band].color : '#666' }}>{count}</td>
                                                                 ))}
-                                                                <td className="px-[1px] py-0 border border-[#333] font-black text-[#00e5ff]">{digitCounts.reduce((sum, count) => sum + count, 0)}</td>
+                                                                <td className="px-0 py-[2px] border border-[#333] font-black text-[#00e5ff]">{digitCounts.reduce((sum, count) => sum + count, 0)}</td>
                                                             </tr>
                                                         ))}
                                                     </tbody>
